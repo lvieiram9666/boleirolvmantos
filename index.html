@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="Boleiro LV Mantos — camisas de futebol para quem vive a paixão pelo seu clube. Consulte modelos, tamanhos e disponibilidade.">
+  <meta property="og:title" content="Boleiro LV Mantos | Vista sua paixão">
+  <meta property="og:description" content="Camisas de futebol. Consulte modelos e disponibilidade pelo atendimento.">
+  <meta property="og:type" content="website">
+  <title>Boleiro LV Mantos | Vista sua paixão</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="announcement"><span class="announcement-dot"></span> O MANTO DE QUEM VIVE O FUTEBOL <span class="announcement-sep">•</span> <span>CATÁLOGO INICIAL</span></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#inicio" aria-label="Boleiro LV Mantos — início">
+        <img src="assets/logo-boleiro-lv-mantos.webp" alt="Logo Boleiro LV Mantos">
+        <span class="brand-fallback"><strong>BOLEIRO LV</strong><small>MANTOS</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="mainNav" aria-label="Menu principal">
+        <a href="#inicio" class="nav-link active">Início</a>
+        <a href="#camisas" class="nav-link">Camisas</a>
+        <a href="#sobre" class="nav-link">A loja</a>
+        <a href="#duvidas" class="nav-link">Dúvidas</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cart-trigger" id="openCart" aria-label="Abrir lista de interesse">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+          <span>Minha lista</span><b id="cartCount">0</b>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-bg-lines"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span></span> BOLEIRO LV MANTOS</div>
+        <h1>VISTA SUA<br><em>PAIXÃO.</em></h1>
+        <p>O futebol faz parte da nossa história. Encontre a camisa do seu time e consulte os modelos disponíveis com a gente.</p>
+        <div class="hero-buttons">
+          <a class="btn btn-primary" href="#camisas">VER CAMISAS <span aria-hidden="true">↗</span></a>
+          <button class="btn btn-ghost" data-contact>FALAR COM A LOJA</button>
+        </div>
+        <div class="hero-note"><span class="note-icon">★</span> Seu time. Suas cores. Seu manto.</div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-art-ring"></div>
+        <img src="assets/logo-boleiro-lv-mantos.webp" alt="Mascote e escudo da Boleiro LV Mantos">
+        <div class="hero-stamp"><strong>13</strong><span>CLUBES<br>NO CATÁLOGO</span></div>
+      </div>
+      <div class="hero-bottom"><span>FUTEBOL</span><i></i><span>TORCIDA</span><i></i><span>IDENTIDADE</span></div>
+    </section>
+
+    <section class="benefits" aria-label="Informações de atendimento">
+      <div class="benefit"><span class="benefit-icon">⌕</span><div><strong>Consulte o modelo</strong><small>Veja as opções disponíveis</small></div></div>
+      <div class="benefit"><span class="benefit-icon">尺</span><div><strong>Confira os tamanhos</strong><small>Confirmação antes do pedido</small></div></div>
+      <div class="benefit"><span class="benefit-icon">✆</span><div><strong>Atendimento direto</strong><small>Tire suas dúvidas com a loja</small></div></div>
+    </section>
+
+    <section class="catalog section-wrap" id="camisas">
+      <div class="section-heading">
+        <div><div class="eyebrow dark-eyebrow"><span></span> ESCOLHA SEU MANTO</div><h2>CAMISAS <em>EM DESTAQUE</em></h2><p>Uma seleção inicial de clubes tradicionais do futebol brasileiro.</p></div>
+        <div class="catalog-count"><strong id="visibleCount">13</strong><span>clubes<br>no catálogo</span></div>
+      </div>
+      <div class="catalog-toolbar">
+        <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Buscar seu time..." aria-label="Buscar time"></label>
+        <div class="toolbar-right"><span class="toolbar-label">ORDENAR</span><select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Seleção inicial</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></div>
+      </div>
+      <div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"><button class="filter-chip selected" data-filter="all">Todos os clubes</button><button class="filter-chip" data-filter="RJ">Rio de Janeiro</button><button class="filter-chip" data-filter="SP">São Paulo</button><button class="filter-chip" data-filter="MG">Minas Gerais</button><button class="filter-chip" data-filter="RS">Rio Grande do Sul</button><button class="filter-chip" data-filter="BA">Bahia</button></div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="catalog-footnote"><span>ⓘ</span> As imagens das camisas são ilustrações provisórias. Os modelos, fotos, tamanhos, preços e disponibilidade devem ser confirmados com o fornecedor antes da divulgação.</div>
+    </section>
+
+    <section class="passion-banner" id="sobre">
+      <div class="passion-copy"><div class="eyebrow"><span></span> BOLEIRO LV MANTOS</div><h2>O MANTO É MAIS<br>QUE UMA <em>CAMISA.</em></h2><p>É memória, arquibancada, família e paixão. A Boleiro LV Mantos nasce para aproximar você das cores que fazem parte da sua história.</p><a href="#camisas" class="text-link">ENCONTRE SEU TIME <span>→</span></a></div>
+      <div class="passion-number"><span>LV</span><strong>01</strong><small>PAIXÃO PELO<br>FUTEBOL</small></div>
+    </section>
+
+    <section class="faq section-wrap" id="duvidas">
+      <div class="section-heading compact"><div><div class="eyebrow dark-eyebrow"><span></span> ANTES DE PEDIR</div><h2>PERGUNTAS <em>FREQUENTES</em></h2><p>As informações são confirmadas com você antes de fechar o pedido.</p></div></div>
+      <div class="faq-list">
+        <details><summary>Quais modelos de camisa estão disponíveis?<span>+</span></summary><p>O catálogo apresenta os clubes da seleção inicial. Modelos e versões disponíveis precisam ser confirmados com o fornecedor antes da compra.</p></details>
+        <details><summary>Como consulto tamanhos e valores?<span>+</span></summary><p>Adicione a camisa à sua lista e envie a consulta pelo atendimento. O preço e os tamanhos serão informados conforme a disponibilidade do fornecedor.</p></details>
+        <details><summary>Como funciona a entrega?<span>+</span></summary><p>Prazo, modalidade e valor de entrega devem ser confirmados no atendimento antes de concluir o pedido.</p></details>
+        <details><summary>As imagens são as fotos exatas dos produtos?<span>+</span></summary><p>Ainda não. As imagens atuais são ilustrações genéricas para apresentar o catálogo. Elas devem ser substituídas pelas fotos reais e autorizadas do fornecedor antes do lançamento comercial.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand"><img src="assets/logo-boleiro-lv-mantos.webp" alt="Boleiro LV Mantos"><p>O manto de quem vive o futebol.</p></div>
+      <div class="footer-links"><strong>NAVEGAÇÃO</strong><a href="#inicio">Início</a><a href="#camisas">Camisas</a><a href="#sobre">A loja</a><a href="#duvidas">Dúvidas</a></div>
+      <div class="footer-links"><strong>ATENDIMENTO</strong><button data-contact>Fale com a loja</button><span>Consulte valores, tamanhos e entrega.</span></div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Boleiro LV Mantos. Todos os direitos reservados.</span><span>Uma loja independente para quem vive futebol.</span></div>
+    <p class="trademark-note">Nomes de clubes e eventuais marcas de terceiros são utilizados apenas para identificar os produtos pretendidos. A Boleiro LV Mantos não representa nem declara vínculo oficial com os clubes. A publicação de produtos deve observar a procedência e as autorizações aplicáveis.</p>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Minha lista de interesse" aria-hidden="true">
+    <div class="drawer-head"><div><span class="eyebrow dark-eyebrow"><span></span> SUA SELEÇÃO</span><h3>MINHA LISTA</h3></div><button class="icon-button" id="closeCart" aria-label="Fechar lista">×</button></div>
+    <div class="drawer-items" id="drawerItems"><div class="empty-cart"><span>⚽</span><strong>Sua lista está vazia.</strong><p>Adicione as camisas que você quer consultar.</p></div></div>
+    <div class="drawer-footer"><p>Esta lista é uma solicitação de consulta, não uma compra confirmada. Preço, estoque, tamanho e entrega serão confirmados no atendimento.</p><button class="btn btn-primary full-width" id="checkoutButton">CONSULTAR PELO WHATSAPP ↗</button><button class="clear-list" id="clearCart">Limpar minha lista</button></div>
+  </aside>
+
+  <div class="modal-backdrop" id="productModalBackdrop">
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="icon-button modal-close" id="closeProductModal" aria-label="Fechar">×</button>
+      <div class="modal-image" id="modalImage"></div>
+      <div class="modal-content"><div class="eyebrow dark-eyebrow"><span></span> CONSULTA DE PRODUTO</div><h3 id="modalTitle">Camisa</h3><p id="modalDescription"></p><div class="modal-meta"><span>PREÇO <strong id="modalPrice">A CONSULTAR</strong></span><span>TAMANHOS <strong id="modalSizes">A CONFIRMAR</strong></span></div><label class="quantity-label" for="modalQuantity">Quantidade</label><div class="quantity-control"><button id="qtyMinus" aria-label="Diminuir quantidade">−</button><input id="modalQuantity" type="number" value="1" min="1" max="10"><button id="qtyPlus" aria-label="Aumentar quantidade">+</button></div><button class="btn btn-primary full-width" id="modalAddButton">ADICIONAR À MINHA LISTA</button><small class="modal-footnote">Ilustração provisória. Consulte a foto real e a disponibilidade antes de fechar.</small></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
