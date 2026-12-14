@@ -7,9 +7,9 @@
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), loadMore = $('#loadMoreProducts');
   const clubs = [
-    ['atletico-mineiro','Atlético Mineiro'],['bahia','Bahia'],['botafogo','Botafogo'],['corinthians','Corinthians'],
-    ['cruzeiro','Cruzeiro'],['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],
-    ['internacional','Internacional'],['palmeiras','Palmeiras'],['santos','Santos'],['sao-paulo','São Paulo'],['vasco','Vasco da Gama']
+    ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
+    ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
+    ['palmeiras','Palmeiras'],['santos','Santos'],['sao-paulo','São Paulo'],['vasco','Vasco da Gama']
   ];
   let activeFilter = 'all', activeProduct = null, visibleLimit = 36, toastTimer;
   function loadCart() {
