@@ -52,7 +52,7 @@ O projeto é estático. Pode ser publicado no GitHub Pages ou Cloudflare Pages s
 - `index.html`: interface da loja.
 - `css/styles.css`: identidade visual e layout responsivo.
 - `js/config.js`: canais de atendimento.
-- `js/products.js`: catálogo compactado com os 248 registros do índice.
+- `js/products.js`: catálogo direto com os 248 registros do índice; não depende de descompressão no navegador.
 - `js/app.js`: busca, filtros, lista de interesse e WhatsApp.
 
 A Boleiro LV Mantos é uma loja independente e não deve sugerir vínculo oficial com os clubes. A publicação comercial deve respeitar a legislação aplicável e os direitos de terceiros.
