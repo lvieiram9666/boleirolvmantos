@@ -15,19 +15,30 @@
   const imageCounts = {"252134610":1,"252136870":5,"252137059":7,"252138187":4,"252138227":8,"252140677":3,"252140681":13,"252144059":6,"252144144":8,"252144149":6,"256254076":1,"256254190":8,"256254192":9,"256254194":8,"256254227":6,"256254229":7,"256254273":8,"256254367":7,"261453102":6,"261453108":7,"261453109":9,"261453112":8,"261453118":2,"261453120":2,"261453134":6,"261453135":7,"261453139":1,"261453141":2,"261453143":7,"261453146":7,"261453152":6,"261453157":10,"261453227":8,"261453228":8,"261453231":9,"261453315":2,"261453323":2,"261453346":2,"261453387":2,"261453390":2,"261453396":2,"261453400":6,"261453403":2,"261453411":7,"261453415":6,"263911072":2,"263911074":5,"263911077":6,"263911221":9,"263911223":1,"263911225":1,"263911276":2,"263911279":2,"263911414":8,"263911417":7,"263911423":7,"263911426":8,"263911427":6,"263911563":8,"266267886":2,"266267901":2,"266267906":2,"266267908":2,"266267914":2,"266267919":2,"266267925":2,"266267939":2,"266267950":2,"266267976":2,"266268029":2,"266268038":2,"266268047":2,"266268050":2,"266268066":2,"266268137":1,"266268148":2,"266268152":2,"266268229":2,"266268258":2,"266268263":2,"266268318":2,"266268330":2,"266269082":2,"266269262":2,"266278669":2,"266278726":2,"266278739":2,"266278773":2,"266278775":2};
   const imageFolders = {"252134610":"10_Atletico_Mineiro","252136870":"05_Vasco_da_Gama","252137059":"03_Corinthians","252138187":"03_Corinthians","252138227":"03_Corinthians","252140677":"07_Sao_Paulo","252140681":"07_Sao_Paulo","252144059":"06_Cruzeiro","252144144":"08_Internacional","252144149":"08_Internacional","256254076":"01_Flamengo_lote_1","256254190":"06_Cruzeiro","256254192":"06_Cruzeiro","256254194":"06_Cruzeiro","256254227":"01_Flamengo_lote_1","256254229":"01_Flamengo_lote_1","256254273":"04_Palmeiras","256254367":"05_Vasco_da_Gama","261453102":"03_Corinthians","261453108":"03_Corinthians","261453109":"03_Corinthians","261453112":"03_Corinthians","261453118":"03_Corinthians","261453120":"03_Corinthians","261453134":"01_Flamengo_lote_1","261453135":"01_Flamengo_lote_1","261453139":"01_Flamengo_lote_1","261453141":"01_Flamengo_lote_1","261453143":"01_Flamengo_lote_1","261453146":"01_Flamengo_lote_1","261453152":"01_Flamengo_lote_1","261453157":"01_Flamengo_lote_1","261453227":"04_Palmeiras","261453228":"04_Palmeiras","261453231":"04_Palmeiras","261453315":"08_Internacional","261453323":"04_Palmeiras","261453346":"05_Vasco_da_Gama","261453387":"09_Santos","261453390":"09_Santos","261453396":"07_Sao_Paulo","261453400":"07_Sao_Paulo","261453403":"07_Sao_Paulo","261453411":"05_Vasco_da_Gama","261453415":"05_Vasco_da_Gama","263911072":"01_Flamengo_lote_1","263911074":"01_Flamengo_lote_1","263911077":"01_Flamengo_lote_1","263911221":"09_Santos","263911223":"07_Sao_Paulo","263911225":"07_Sao_Paulo","263911276":"05_Vasco_da_Gama","263911279":"05_Vasco_da_Gama","263911414":"03_Corinthians","263911417":"03_Corinthians","263911423":"01_Flamengo_lote_1","263911426":"01_Flamengo_lote_1","263911427":"01_Flamengo_lote_1","263911563":"09_Santos","266267886":"03_Corinthians","266267901":"01_Flamengo_lote_1","266267906":"01_Flamengo_lote_1","266267908":"01_Flamengo_lote_1","266267914":"02_Flamengo_lote_2","266267919":"11_Grêmio","266267925":"08_Internacional","266267939":"08_Internacional","266267950":"08_Internacional","266267976":"04_Palmeiras","266268029":"05_Vasco_da_Gama","266268038":"05_Vasco_da_Gama","266268047":"02_Flamengo_lote_2","266268050":"11_Grêmio","266268066":"07_Sao_Paulo","266268137":"08_Internacional","266268148":"10_Atletico_Mineiro","266268152":"10_Atletico_Mineiro","266268229":"02_Flamengo_lote_2","266268258":"08_Internacional","266268263":"08_Internacional","266268318":"09_Santos","266268330":"09_Santos","266269082":"06_Cruzeiro","266269262":"04_Palmeiras","266278669":"10_Atletico_Mineiro","266278726":"03_Corinthians","266278739":"02_Flamengo_lote_2","266278773":"04_Palmeiras","266278775":"04_Palmeiras"};
   function localizeProductTitle(rawTitle) {
-    let title = String(rawTitle || "").replace(/\*\*/g, "").trim();
-    title = title.replace(/\s*[–-]\s*(?:Replica Football|Replica Baseball|Football Soccer|Football Training|Football Lifestyle|Player Version Football).*/i, "");
-    title = title.replace(/\s*[–-]\s*S[–-].*$/i, "");
-    title = title.replace(/\s+/g, " ");
+    const original = String(rawTitle || "").replace(/\*\*/g, "").trim();
+    const isShort = /\bShorts?\b/i.test(original);
+    const isVest = /\bVest\b/i.test(original);
+    const isTshirt = /\bT-shirt\b/i.test(original);
+    const isKit = /\bKids Kit|Baby Jersey|Football Soccer Kit/i.test(original);
+    const isBaseball = /Baseball/i.test(original);
+
+    let source = original
+      .replace(/\s*[–-]\s*(?:Replica Football|Replica Baseball|Football Soccer|Football Training|Football Lifestyle|Player Version Football).*/i, "")
+      .replace(/\s*(?:–\s*)?S[–-]\s*[A-Z0-9]+.*$/i, "")
+      .replace(/\s+Size\s+\d.*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
     const yearMap = [["2026_27","2026/27"],["26_27","2026/27"],["25_26","2025/26"],["95_96","1995/96"],["97_98","1997/98"],["91_93","1991/93"],["98_99","1998/99"],["02_03","2002/03"],["11_12","2011/12"],["19_81","1981"]];
-    yearMap.forEach(([from,to]) => { title = title.split(from).join(to); });
+    yearMap.forEach(([from,to]) => { source = source.split(from).join(to); });
 
-    title = title
+    source = source
       .replace(/Sao Paulo/gi, "São Paulo")
       .replace(/Atletico Mineiro/gi, "Atlético Mineiro")
       .replace(/Gremio/gi, "Grêmio")
       .replace(/Vasco Da Gama/gi, "Vasco da Gama")
+      .replace(/(\d+)(st|nd|rd|th)\s+Anniversary/gi, "$1º aniversário")
+      .replace(/Version with Sponsor Logos|With sponsor advertising|Sponsor Logos/gi, "com patrocinadores")
       .replace(/Home\s*&\s*Away/gi, "titular e visitante")
       .replace(/Third\s+Away/gi, "terceira camisa")
       .replace(/Pre[- ]Match/gi, "pré-jogo")
@@ -35,8 +46,8 @@
       .replace(/Player Version/gi, "versão jogador")
       .replace(/Signature Version/gi, "versão assinada")
       .replace(/League Version/gi, "versão de jogo")
-      .replace(/Champion Edition/gi, "edição campeã")
-      .replace(/Special Edition/gi, "edição especial")
+      .replace(/Champion Edition|Special Edition/gi, "edição especial")
+      .replace(/Limited Edition/gi, "edição limitada")
       .replace(/Commemorative/gi, "comemorativa")
       .replace(/Centenary/gi, "centenária")
       .replace(/Goalkeeper/gi, "goleiro")
@@ -62,33 +73,57 @@
       .replace(/\bBeige\b/gi, "bege")
       .replace(/\bBrown\b/gi, "marrom")
       .replace(/\bGrey\b|\bGray\b/gi, "cinza")
-      .replace(/\bJerseys?\b/gi, "camisa")
-      .replace(/\bT-shirt\b/gi, "camiseta")
-      .replace(/\bShirt\b/gi, "camiseta")
-      .replace(/\bShorts\b/gi, "short")
-      .replace(/\bShort\b/gi, "short")
-      .replace(/\bVest\b/gi, "colete")
-      .replace(/\bKit\b/gi, "conjunto")
-      .replace(/\bRetro\b/gi, "retrô")
+      .replace(/\bBrazil Edition\b/gi, "edição Brasil")
+      .replace(/\bChampionship\b/gi, "campeã")
+      .replace(/\bOriginals 2 Trefoil\b/gi, "Originals 2 Trevo")
+      .replace(/\bTraining\b/gi, "de treino")
+      .replace(/\bBaseball Style\b/gi, "estilo beisebol")
       .replace(/\bSeason\b/gi, "")
+      .replace(/\bEdition\b/gi, "edição")
+      .replace(/\bVersion\b/gi, "")
+      .replace(/\bWith\b/gi, "")
+      .replace(/\bApparel\b/gi, "")
+      .replace(/\bFootball\b|\bSoccer\b/gi, "")
+      .replace(/\bReplica\b/gi, "")
+      .replace(/\bJerseys?\b|\bShirt\b/gi, "")
+      .replace(/\bT-shirt\b/gi, "")
+      .replace(/\bShorts?\b/gi, "")
+      .replace(/\bVest\b/gi, "")
+      .replace(/\bKit\b/gi, "")
       .replace(/\s+/g, " ")
       .replace(/\s+([,.;])/g, "$1")
+      .replace(/,\s*,/g, ",")
       .trim();
 
-    const clubNames = ["Atlético Mineiro","Corinthians","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Palmeiras","Santos Laguna","Santos","São Paulo","Vasco da Gama"];
-    const retroPrefix = title.match(/^retrô\s+(.+?)\s+(\d{4}|\d{4}\/\d{2})\s+(.*)$/i);
-    if (retroPrefix) {
-      title = "Camisa retrô do " + retroPrefix[1] + " " + retroPrefix[2] + " " + retroPrefix[3];
-    } else {
-      for (const club of clubNames) {
-        if (title.toLocaleLowerCase("pt-BR").startsWith(club.toLocaleLowerCase("pt-BR") + " ")) {
-          title = "Camisa do " + club + title.slice(club.length);
-          break;
-        }
+    const clubs = ["Atlético Mineiro","Corinthians","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Palmeiras","Santos Laguna","Santos","São Paulo","Vasco da Gama"];
+    let club = "";
+    let retroAtStart = false;
+    for (const candidate of clubs) {
+      const lower = source.toLocaleLowerCase("pt-BR");
+      const clubLower = candidate.toLocaleLowerCase("pt-BR");
+      if (lower.startsWith("retro " + clubLower + " ")) {
+        club = candidate;
+        source = source.slice(("retro " + candidate + " ").length);
+        retroAtStart = true;
+        break;
+      }
+      if (lower.startsWith(clubLower + " ")) {
+        club = candidate;
+        source = source.slice((candidate + " ").length);
+        break;
       }
     }
-    title = title.replace(/^Camisa do São Paulo/i, "Camisa do São Paulo").replace(/^Camisa do Atlético Mineiro/i, "Camisa do Atlético Mineiro");
-    return title.charAt(0).toLocaleUpperCase("pt-BR") + title.slice(1);
+    const type = isShort ? "Short" : isVest ? "Colete" : isTshirt ? "Camiseta" : isKit ? "Conjunto" : isBaseball ? "Camisa estilo beisebol" : "Camisa";
+    if (source.includes("titular infantil")) source = source.replace("titular infantil", "infantil titular");
+    source = source
+      .replace(/\bterceira camisa\s+terceira camisa\b/gi, "terceira camisa")
+      .replace(/\bcomemorativa edição\b/gi, "edição comemorativa")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const clubPrefix = club ? (retroAtStart ? type + " retrô do " : type + " do ") + club : type;
+    const result = (clubPrefix + (source ? " " + source : "")).replace(/\s+/g, " ").trim();
+    return result.charAt(0).toLocaleUpperCase("pt-BR") + result.slice(1);
   }
 
   function productImagePaths(albumId) {
