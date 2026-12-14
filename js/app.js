@@ -3,11 +3,11 @@
   const config = window.STORE_CONFIG || {};
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const grid = $('#productGrid'), count = $('#visibleCount'), search = $('#searchInput'), sort = $('#sortSelect');
+  const grid = $('#productGrid'), count = $('#visibleCount'), search = $('#headerSearch'), sort = $('#sortSelect');
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), pagination = $('#catalogPagination');
   const headerSearch = $('#headerSearch');
-  const homeLaunchGrid = $('#homeLaunchGrid'), homeRetroGrid = $('#homeRetroGrid'), homePromoGrid = $('#homePromoGrid');
+  const homeLaunchGrid = $('#homeLaunchGrid');
   const clubs = [
     ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
@@ -40,16 +40,15 @@
   function productGalleryMarkup(product) {
     const images = Array.isArray(product.images) ? product.images : [];
     if (!images.length) {
-      return '<div class="product-image image-unavailable"><div class="image-placeholder"><strong>' + esc(product.club) + '</strong><small>FOTO EM BREVE</small></div><span class="image-label">EM BREVE</span></div>';
+      return '<div class="product-image image-unavailable"><div class="image-placeholder"><strong>' + esc(product.club) + '</strong><small>FOTO EM BREVE</small></div></div>';
     }
-    const count = images.length;
+    const total = images.length;
     const slides = images.map((src, index) =>
       '<img src="' + esc(src) + '" alt="' + esc(product.name) + ' — foto ' + (index + 1) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async">'
     ).join("");
-    return '<div class="product-image" data-image-rotator data-image-count="' + count + '">' +
-      '<div class="product-image-track" style="--slide-count:' + count + '">' + slides + '</div>' +
-      '<span class="image-label">' + (count > 1 ? '+' + (count - 1) + ' FOTOS' : 'MODELO') + '</span>' +
-      (count > 1 ? '<span class="image-hover-hint">PASSE O MOUSE PARA VER MAIS</span>' : '') +
+    return '<div class="product-image" data-image-rotator data-image-count="' + total + '">' +
+      '<div class="product-image-track" style="--slide-count:' + total + '">' + slides + '</div>' +
+      '<span class="favorite-mark" aria-hidden="true">♡</span>' +
       '</div>';
   }
   function bindCardImageMotion(root=grid) {
@@ -90,25 +89,31 @@
   function productCardMarkup(p, promotional=false) {
     return '<article class="product-card' + (promotional ? ' promo-product-card' : '') + '">' +
       productGalleryMarkup(p) +
-      '<div class="product-info"><div class="product-state">' + esc(p.club) + ' <span>• BOLEIRO LV MANTOS</span></div>' +
-      '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><p class="product-desc">' + esc(describeProduct(p)) + '</p>' +
-      '<div class="product-bottom"><span class="price-text">' + (promotional ? 'R$ 100,00 cada' : 'Valor sob consulta') + '</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">' + (promotional ? 'VER OFERTA' : 'VER DETALHES') + ' <span aria-hidden="true">↗</span></button></div></div></article>';
+      '<div class="product-info"><div class="product-state">' + esc(p.club) + '</div>' +
+      '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3>' +
+      '<div class="product-bottom"><button class="add-button" type="button" data-open="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
   }
   function renderHomeShelves() {
-    const eligible = products.filter(p => !/(shorts|kit|feminina|infantil|bebê|colete|polo|beisebol)/i.test(p.name));
-    const featured = ['flamengo','palmeiras','corinthians'].flatMap(key =>
-      eligible.filter(p => p.clubKey === key).sort((a,b) => a.order - b.order).slice(0, 3)
-    );
-    const promoIds = ['album-252137948','album-252138302','album-261453415','album-252139596'];
-    const promo = promoIds.map(id => products.find(p => p.id === id)).filter(Boolean);
-    const retroIds = ['album-261453146','album-252138302','album-261453415'];
-    const retro = retroIds.map(id => products.find(p => p.id === id)).filter(Boolean);
-    homeLaunchGrid.innerHTML = featured.map(p => productCardMarkup(p)).join('');
-    homePromoGrid.innerHTML = promo.map(p => productCardMarkup(p, true)).join('');
+    const clubCards = [
+      {key:'flamengo', name:'FLAMENGO', logo:'assets/camisas/flamengo.svg', productId:'album-261453146', accent:'#8e1029', subtitle:'O MANTO RUBRO-NEGRO'},
+      {key:'palmeiras', name:'PALMEIRAS', logo:'assets/camisas/palmeiras.svg', productId:'album-261453231', accent:'#087744', subtitle:'AVANTI, PALESTRA'},
+      {key:'corinthians', name:'CORINTHIANS', logo:'assets/camisas/corinthians.svg', productId:'album-261453112', accent:'#25252a', subtitle:'A FIEL TEM HISTÓRIA'}
+    ];
+    homeLaunchGrid.innerHTML = clubCards.map(choice => {
+      const product = products.find(p => p.id === choice.productId && p.images && p.images.length);
+      if (!product) return '';
+      return '<a class="club-feature-card" href="#camisas" data-club-jump="' + choice.key + '" style="--club-accent:' + choice.accent + '">' +
+        '<img class="club-feature-logo" src="' + choice.logo + '" alt="" loading="lazy">' +
+        '<div class="club-feature-copy"><strong>' + choice.name + '</strong><span>' + choice.subtitle + '</span><b>VER CAMISAS <i>›</i></b></div>' +
+        '<img class="club-feature-shirt" src="' + esc(product.images[0]) + '" alt="Camisa do ' + choice.name + '" loading="lazy"></a>';
+    }).join('');
+
+    const retroIds = ['album-261453146','album-261453231','album-261453415'];
+    const retro = retroIds.map(id => products.find(p => p.id === id && p.images && p.images.length)).filter(Boolean);
     const retroFeature = $('#retroFeature');
-    retroFeature.innerHTML = retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc((p.images || [])[0] || '') + '" alt="' + esc(p.name) + '" loading="lazy"><span>' + esc(p.club) + '</span></div>').join('') + '<div class="retro-feature-copy"><span>MEMÓRIAS QUE NÃO SAEM DE MODA</span><strong>MANTOS<br><em>ETERNOS</em></strong><p>Camisas históricas de clubes que marcaram gerações.</p><a href="#camisas">VER CAMISAS RETRÔ ↗</a></div>';
+    retroFeature.innerHTML = '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
+      retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy"><span>' + esc(p.club) + '</span></div>').join('');
     bindCardImageMotion(homeLaunchGrid);
-    bindCardImageMotion(homePromoGrid);
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
@@ -165,7 +170,19 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
-  clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
+  clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
+  homeLaunchGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-club-jump]');
+    if (!card) return;
+    e.preventDefault();
+    activeFilter = card.dataset.clubJump;
+    search.value = '';
+    currentPage = 1;
+    $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
+    renderProducts();
+    $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
   function applySearch(value) {
     const query = String(value || '');
     search.value = query;
@@ -178,14 +195,11 @@
     renderProducts();
   }
   search.addEventListener('input', () => applySearch(search.value));
-  if (headerSearch) {
-    headerSearch.addEventListener('input', () => applySearch(headerSearch.value));
-    $('#headerSearchForm').addEventListener('submit', e => {
-      e.preventDefault();
-      applySearch(headerSearch.value, 'header');
-      $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
-    });
-  }
+  $('#headerSearchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    applySearch(search.value);
+    $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+  });
   sort.addEventListener('change', () => { currentPage = 1; renderProducts(); });
   pagination.addEventListener('click', e => { const b=e.target.closest('[data-page]'); if(!b||b.disabled)return; currentPage=Number(b.dataset.page)||1; renderProducts(); $('#camisas').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#openCart').addEventListener('click', openDrawer); $('#closeCart').addEventListener('click', closeDrawer); backdrop.addEventListener('click', closeDrawer);
