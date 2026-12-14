@@ -189,7 +189,7 @@
     const b = e.target.closest('[data-filter]');
     if (!b || b.disabled) return;
     activeFilter = b.dataset.filter;
-    $('.filter-chip').forEach(x => x.classList.toggle('selected', x === b));
+    $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b));
     currentPage = 1;
     renderProducts();
     $('#clubMenu').classList.remove('open');
