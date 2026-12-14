@@ -7,7 +7,7 @@
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), loadMore = $('#loadMoreProducts');
   const headerSearch = $('#headerSearch');
-  const homeLaunchGrid = $('#homeLaunchGrid'), homeRetroGrid = $('#homeRetroGrid');
+  const homeLaunchGrid = $('#homeLaunchGrid'), homeRetroGrid = $('#homeRetroGrid'), homePromoGrid = $('#homePromoGrid');
   const clubs = [
     ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
@@ -87,19 +87,26 @@
       imageBox.addEventListener('focusout', () => showSlide(0));
     });
   }
-  function productCardMarkup(p) {
-    return '<article class="product-card">' +
+  function productCardMarkup(p, promotional=false) {
+    return '<article class="product-card' + (promotional ? ' promo-product-card' : '') + '">' +
       productGalleryMarkup(p) +
       '<div class="product-info"><div class="product-state">' + esc(p.club) + ' <span>• BOLEIRO LV MANTOS</span></div>' +
       '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><p class="product-desc">' + esc(describeProduct(p)) + '</p>' +
-      '<div class="product-bottom"><span class="price-text">Valor sob consulta</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">VER DETALHES <span aria-hidden="true">↗</span></button></div></div></article>';
+      '<div class="product-bottom"><span class="price-text">' + (promotional ? 'R$ 100,00 cada' : 'Valor sob consulta') + '</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">' + (promotional ? 'VER OFERTA' : 'VER DETALHES') + ' <span aria-hidden="true">↗</span></button></div></div></article>';
   }
   function renderHomeShelves() {
-    const featured = products.slice().sort((a,b) => a.order - b.order).slice(0, 8);
+    const eligible = products.filter(p => !/(shorts|kit|feminina|infantil|bebê|colete|polo|beisebol)/i.test(p.name));
+    const featured = ['flamengo','palmeiras','corinthians'].flatMap(key =>
+      eligible.filter(p => p.clubKey === key).sort((a,b) => a.order - b.order).slice(0, 3)
+    );
+    const promoIds = ['album-252137948','album-252138302','album-252139596'];
+    const promo = promoIds.map(id => products.find(p => p.id === id)).filter(Boolean);
     const retro = products.filter(p => /retrô/i.test(p.name)).slice(0, 8);
-    homeLaunchGrid.innerHTML = featured.map(productCardMarkup).join('');
+    homeLaunchGrid.innerHTML = featured.map(p => productCardMarkup(p)).join('');
+    homePromoGrid.innerHTML = promo.map(p => productCardMarkup(p, true)).join('');
     homeRetroGrid.innerHTML = retro.map(productCardMarkup).join('');
     bindCardImageMotion(homeLaunchGrid);
+    bindCardImageMotion(homePromoGrid);
     bindCardImageMotion(homeRetroGrid);
   }
   function renderProducts() {
