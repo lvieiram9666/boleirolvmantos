@@ -122,7 +122,7 @@
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
     if (q) {
-      const terms = q.split(/\\s+/).filter(Boolean);
+      const terms = q.split(/\s+/).filter(Boolean);
       list = list.filter(p => {
         const haystack = normalizeSearch([p.name, p.club, p.clubKey, p.state, p.id, p.category, p.model].filter(Boolean).join(' '));
         return terms.every(term => haystack.includes(term));
@@ -166,7 +166,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
-  function applySearch(value, source) {
+  function applySearch(value) {
     const query = String(value || '');
     search.value = query;
     if (headerSearch) headerSearch.value = query;
@@ -177,9 +177,9 @@
     currentPage = 1;
     renderProducts();
   }
-  search.addEventListener('input', () => applySearch(search.value, 'catalog'));
+  search.addEventListener('input', () => applySearch(search.value));
   if (headerSearch) {
-    headerSearch.addEventListener('input', () => applySearch(headerSearch.value, 'header'));
+    headerSearch.addEventListener('input', () => applySearch(headerSearch.value));
     $('#headerSearchForm').addEventListener('submit', e => {
       e.preventDefault();
       applySearch(headerSearch.value, 'header');
