@@ -106,7 +106,7 @@
     for (const candidate of clubs) {
       const lower = source.toLocaleLowerCase("pt-BR");
       const clubLower = candidate.toLocaleLowerCase("pt-BR");
-      if (lower.startsWith("retro " + clubLower + " ")) {
+      if (lower.startsWith("retrô " + clubLower + " ")) {
         club = candidate;
         source = source.slice(("retro " + candidate + " ").length);
         retroAtStart = true;
