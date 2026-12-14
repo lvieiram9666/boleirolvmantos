@@ -90,8 +90,8 @@
     return '<article class="product-card' + (promotional ? ' promo-product-card' : '') + '">' +
       productGalleryMarkup(p) +
       '<div class="product-info"><div class="product-state">' + esc(p.club) + '</div>' +
-      '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3>' +
-      '<div class="product-bottom"><button class="add-button" type="button" data-open="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
+      '<h3 title="' + esc(p.name) + '"><button class="product-title-button" type="button" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button></h3>' +
+      '<div class="product-bottom"><button class="add-button" type="button" data-add-card="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
   }
   function renderHomeShelves() {
     const clubCards = [
@@ -168,7 +168,12 @@
     const lines = cart.map(item => { const p = products.find(x => x.id === item.id); return p ? '• ' + p.name + ' — quantidade: ' + item.qty : ''; }).filter(Boolean);
     openWhatsApp('Olá! Quero consultar estes itens da Boleiro LV Mantos:\n\n' + lines.join('\n\n') + '\n\nPor favor, confirme preço, versão, tamanhos, disponibilidade e entrega. Esta mensagem não confirma compra.');
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
+  document.addEventListener('click', e => {
+    const addButton = e.target.closest('[data-add-card]');
+    if (addButton) { addToCart(addButton.dataset.addCard, 1); return; }
+    const detailButton = e.target.closest('[data-open]');
+    if (detailButton) openProduct(detailButton.dataset.open);
+  });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
   homeLaunchGrid.addEventListener('click', e => {
