@@ -41,7 +41,7 @@
     }
     const count = images.length;
     const slides = images.map((src, index) =>
-      '<img src="' + esc(src) + '" alt="' + esc(product.name) + ' — foto ' + (index + 1) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async" onerror="this.remove();this.closest(\\'.product-image\\').classList.add(\\'image-missing\\')">'
+      '<img src="' + esc(src) + '" alt="' + esc(product.name) + ' — foto ' + (index + 1) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '" decoding="async">'
     ).join("");
     return '<div class="product-image" data-image-rotator data-image-count="' + count + '">' +
       '<div class="product-image-track" style="--slide-count:' + count + '">' + slides + '</div>' +
@@ -53,6 +53,7 @@
     $$('[data-image-rotator]', grid).forEach(imageBox => {
       const track = $('.product-image-track', imageBox);
       const total = Number(imageBox.dataset.imageCount || 1);
+      $('img', imageBox).forEach(img => img.addEventListener('error', () => { img.remove(); imageBox.classList.add('image-missing'); }));
       if (!track || total < 2) return;
       let current = 0;
       let timer = null;
