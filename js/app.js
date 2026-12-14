@@ -175,7 +175,26 @@
     if (detailButton) openProduct(detailButton.dataset.open);
   });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
-  clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
+  $('#clubMenuToggle').addEventListener('click', () => {
+    const menu = $('#clubMenu');
+    const open = menu.classList.toggle('open');
+    $('#clubMenuToggle').setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('.nav-club-dropdown')) return;
+    $('#clubMenu').classList.remove('open');
+    $('#clubMenuToggle').setAttribute('aria-expanded', 'false');
+  });
+  clubFilters.addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (!b || b.disabled) return;
+    activeFilter = b.dataset.filter;
+    $('.filter-chip').forEach(x => x.classList.toggle('selected', x === b));
+    currentPage = 1;
+    renderProducts();
+    $('#clubMenu').classList.remove('open');
+    $('#clubMenuToggle').setAttribute('aria-expanded', 'false');
+  });
   homeLaunchGrid.addEventListener('click', e => {
     const card = e.target.closest('[data-club-jump]');
     if (!card) return;
