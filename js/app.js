@@ -113,7 +113,13 @@
     let list = products.slice();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
-    if (q) list = list.filter(p => normalizeSearch(p.name + ' ' + p.club + ' ' + (p.state || '')).includes(q));
+    if (q) {
+      const terms = q.split(/\\s+/).filter(Boolean);
+      list = list.filter(p => {
+        const haystack = normalizeSearch([p.name, p.club, p.clubKey, p.state, p.id, p.category, p.model].filter(Boolean).join(' '));
+        return terms.every(term => haystack.includes(term));
+      });
+    }
     if (sort.value === 'az') list.sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
     if (sort.value === 'za') list.sort((a,b) => b.name.localeCompare(a.name, 'pt-BR'));
     if (sort.value === 'default') list.sort((a,b) => a.order - b.order);
@@ -154,10 +160,25 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); visibleLimit = 36; renderProducts(); });
-  search.addEventListener('input', () => { if (headerSearch) headerSearch.value = search.value; visibleLimit = 36; renderProducts(); });
+  function applySearch(value, source) {
+    const query = String(value || '');
+    search.value = query;
+    if (headerSearch) headerSearch.value = query;
+    if (normalizeSearch(query)) {
+      activeFilter = 'all';
+      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
+    }
+    visibleLimit = 36;
+    renderProducts();
+  }
+  search.addEventListener('input', () => applySearch(search.value, 'catalog'));
   if (headerSearch) {
-    headerSearch.addEventListener('input', () => { search.value = headerSearch.value; visibleLimit = 36; renderProducts(); });
-    $('#headerSearchForm').addEventListener('submit', e => { e.preventDefault(); search.value = headerSearch.value; visibleLimit = 36; renderProducts(); $('#camisas').scrollIntoView({behavior:'smooth'}); });
+    headerSearch.addEventListener('input', () => applySearch(headerSearch.value, 'header'));
+    $('#headerSearchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      applySearch(headerSearch.value, 'header');
+      $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+    });
   }
   sort.addEventListener('change', () => { visibleLimit = 36; renderProducts(); });
   loadMore.addEventListener('click', () => { visibleLimit += 36; renderProducts(); });
