@@ -1,0 +1,15 @@
+FOTOS BOLEIRO LV MANTOS — SEPARADAS POR TIME
+Cada pasta contém no máximo 100 imagens. As imagens são WebP otimizadas e mantêm os nomes esperados pelo site.
+No GitHub, abra assets/camisas e envie SOMENTE os arquivos de cada pasta. Todas as imagens devem ficar diretamente em assets/camisas (não crie subpastas por time no repositório).
+Ordem sugerida:
+01_Flamengo_lote_1: 100 imagens — Flamengo
+02_Flamengo_lote_2: 8 imagens — Flamengo
+03_Corinthians: 72 imagens — Corinthians
+04_Palmeiras: 43 imagens — Palmeiras
+05_Vasco_da_Gama: 35 imagens — Vasco da Gama
+06_Cruzeiro: 33 imagens — Cruzeiro
+07_Sao_Paulo: 30 imagens — São Paulo
+08_Internacional: 27 imagens — Internacional
+09_Santos: 25 imagens — Santos
+10_Atletico_Mineiro: 7 imagens — Atlético Mineiro
+11_Grêmio: 4 imagens — Grêmio
