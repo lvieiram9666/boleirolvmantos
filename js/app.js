@@ -6,6 +6,8 @@
   const grid = $('#productGrid'), count = $('#visibleCount'), search = $('#searchInput'), sort = $('#sortSelect');
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), loadMore = $('#loadMoreProducts');
+  const headerSearch = $('#headerSearch');
+  const homeLaunchGrid = $('#homeLaunchGrid'), homeRetroGrid = $('#homeRetroGrid');
   const clubs = [
     ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
@@ -49,8 +51,8 @@
       (count > 1 ? '<span class="image-hover-hint">PASSE O MOUSE PARA VER MAIS</span>' : '') +
       '</div>';
   }
-  function bindCardImageMotion() {
-    $('[data-image-rotator]', grid).forEach(imageBox => {
+  function bindCardImageMotion(root=grid) {
+    $('[data-image-rotator]', root).forEach(imageBox => {
       const track = $('.product-image-track', imageBox);
       const total = Number(imageBox.dataset.imageCount || 1);
       $('img', imageBox).forEach(img => img.addEventListener('error', () => {
@@ -84,6 +86,21 @@
       imageBox.addEventListener('focusout', () => showSlide(0));
     });
   }
+  function productCardMarkup(p) {
+    return '<article class="product-card">' +
+      productGalleryMarkup(p) +
+      '<div class="product-info"><div class="product-state">' + esc(p.club) + ' <span>• BOLEIRO LV MANTOS</span></div>' +
+      '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><p class="product-desc">' + esc(describeProduct(p)) + '</p>' +
+      '<div class="product-bottom"><span class="price-text">Valor sob consulta</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">VER DETALHES <span aria-hidden="true">↗</span></button></div></div></article>';
+  }
+  function renderHomeShelves() {
+    const featured = products.slice().sort((a,b) => a.order - b.order).slice(0, 8);
+    const retro = products.filter(p => /retrô/i.test(p.name)).slice(0, 8);
+    homeLaunchGrid.innerHTML = featured.map(productCardMarkup).join('');
+    homeRetroGrid.innerHTML = retro.map(productCardMarkup).join('');
+    bindCardImageMotion(homeLaunchGrid);
+    bindCardImageMotion(homeRetroGrid);
+  }
   function renderProducts() {
     let list = products.slice();
     const q = (search.value || '').trim().toLocaleLowerCase('pt-BR');
@@ -95,11 +112,7 @@
     count.textContent = String(list.length);
     if (!list.length) { grid.innerHTML = '<div class="no-results"><strong>Nenhum modelo encontrado.</strong>Experimente outro clube ou termo de busca.</div>'; loadMore.hidden = true; return; }
     const visible = list.slice(0, visibleLimit);
-    grid.innerHTML = visible.map(p => '<article class="product-card">' +
-      productGalleryMarkup(p) +
-      '<div class="product-info"><div class="product-state">' + esc(p.club) + ' <span>• BOLEIRO LV MANTOS</span></div>' +
-      '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><p class="product-desc">' + esc(describeProduct(p)) + '</p>' +
-      '<div class="product-bottom"><span class="price-text">Valor sob consulta</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">VER DETALHES <span aria-hidden="true">↗</span></button></div></div></article>').join('');
+    grid.innerHTML = visible.map(productCardMarkup).join('');
     bindCardImageMotion();
     loadMore.hidden = visible.length >= list.length;
   }
@@ -130,10 +143,15 @@
     const lines = cart.map(item => { const p = products.find(x => x.id === item.id); return p ? '• ' + p.name + ' — quantidade: ' + item.qty : ''; }).filter(Boolean);
     openWhatsApp('Olá! Quero consultar estes itens da Boleiro LV Mantos:\n\n' + lines.join('\n\n') + '\n\nPor favor, confirme preço, versão, tamanhos, disponibilidade e entrega. Esta mensagem não confirma compra.');
   }
-  grid.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); visibleLimit = 36; renderProducts(); });
-  search.addEventListener('input', () => { visibleLimit = 36; renderProducts(); }); sort.addEventListener('change', () => { visibleLimit = 36; renderProducts(); });
+  search.addEventListener('input', () => { if (headerSearch) headerSearch.value = search.value; visibleLimit = 36; renderProducts(); });
+  if (headerSearch) {
+    headerSearch.addEventListener('input', () => { search.value = headerSearch.value; visibleLimit = 36; renderProducts(); });
+    $('#headerSearchForm').addEventListener('submit', e => { e.preventDefault(); search.value = headerSearch.value; visibleLimit = 36; renderProducts(); $('#camisas').scrollIntoView({behavior:'smooth'}); });
+  }
+  sort.addEventListener('change', () => { visibleLimit = 36; renderProducts(); });
   loadMore.addEventListener('click', () => { visibleLimit += 36; renderProducts(); });
   $('#openCart').addEventListener('click', openDrawer); $('#closeCart').addEventListener('click', closeDrawer); backdrop.addEventListener('click', closeDrawer);
   $('#closeProductModal').addEventListener('click', closeProduct); $('#productModalBackdrop').addEventListener('click', e => { if (e.target.id === 'productModalBackdrop') closeProduct(); });
@@ -146,5 +164,5 @@
   $('#menuToggle').addEventListener('click', () => { const nav = $('#mainNav'); const open = nav.classList.toggle('open'); $('#menuToggle').setAttribute('aria-expanded', String(open)); });
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => { $('#mainNav').classList.remove('open'); $('#menuToggle').setAttribute('aria-expanded','false'); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeProduct(); $('#mainNav').classList.remove('open'); } });
-  renderClubFilters(); renderProducts(); updateCart();
+  renderClubFilters(); renderProducts(); renderHomeShelves(); updateCart();
 })();
