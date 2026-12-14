@@ -40,7 +40,10 @@
       <nav class="main-nav" id="mainNav" aria-label="Menu principal">
         <a href="#inicio" class="nav-link active">Início</a>
         <a href="#camisas" class="nav-link">Categorias</a>
-        <a href="#clubes" class="nav-link">Clubes</a>
+        <div class="nav-club-dropdown">
+          <button class="nav-link nav-club-toggle" id="clubMenuToggle" type="button" aria-expanded="false">Clubes <span>⌄</span></button>
+          <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
+        </div>
         <a href="#inicio" class="nav-link">Promoções</a>
         <a href="#mantos-retro" class="nav-link">Mantos Retrô</a>
         <a href="#sobre" class="nav-link">Sobre Nós</a>
@@ -84,7 +87,6 @@
         <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Nossos produtos</h2></div>
         <label class="sort-control">ORDENAR POR <select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Mais recentes</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
       </div>
-      <div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div>
       <div class="product-grid" id="productGrid" aria-live="polite"></div><nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
       <div class="catalog-footnote"><span>ⓘ</span> Consulte tamanhos, valores e disponibilidade com a nossa equipe.</div>
     </section>
