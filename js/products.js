@@ -16,7 +16,7 @@
   const imageFolders = {"252134610":"10_Atletico_Mineiro","252136870":"05_Vasco_da_Gama","252137059":"03_Corinthians","252138187":"03_Corinthians","252138227":"03_Corinthians","252140677":"07_Sao_Paulo","252140681":"07_Sao_Paulo","252144059":"06_Cruzeiro","252144144":"08_Internacional","252144149":"08_Internacional","256254076":"01_Flamengo_lote_1","256254190":"06_Cruzeiro","256254192":"06_Cruzeiro","256254194":"06_Cruzeiro","256254227":"01_Flamengo_lote_1","256254229":"01_Flamengo_lote_1","256254273":"04_Palmeiras","256254367":"05_Vasco_da_Gama","261453102":"03_Corinthians","261453108":"03_Corinthians","261453109":"03_Corinthians","261453112":"03_Corinthians","261453118":"03_Corinthians","261453120":"03_Corinthians","261453134":"01_Flamengo_lote_1","261453135":"01_Flamengo_lote_1","261453139":"01_Flamengo_lote_1","261453141":"01_Flamengo_lote_1","261453143":"01_Flamengo_lote_1","261453146":"01_Flamengo_lote_1","261453152":"01_Flamengo_lote_1","261453157":"01_Flamengo_lote_1","261453227":"04_Palmeiras","261453228":"04_Palmeiras","261453231":"04_Palmeiras","261453315":"08_Internacional","261453323":"04_Palmeiras","261453346":"05_Vasco_da_Gama","261453387":"09_Santos","261453390":"09_Santos","261453396":"07_Sao_Paulo","261453400":"07_Sao_Paulo","261453403":"07_Sao_Paulo","261453411":"05_Vasco_da_Gama","261453415":"05_Vasco_da_Gama","263911072":"01_Flamengo_lote_1","263911074":"01_Flamengo_lote_1","263911077":"01_Flamengo_lote_1","263911221":"09_Santos","263911223":"07_Sao_Paulo","263911225":"07_Sao_Paulo","263911276":"05_Vasco_da_Gama","263911279":"05_Vasco_da_Gama","263911414":"03_Corinthians","263911417":"03_Corinthians","263911423":"01_Flamengo_lote_1","263911426":"01_Flamengo_lote_1","263911427":"01_Flamengo_lote_1","263911563":"09_Santos","266267886":"03_Corinthians","266267901":"01_Flamengo_lote_1","266267906":"01_Flamengo_lote_1","266267908":"01_Flamengo_lote_1","266267914":"02_Flamengo_lote_2","266267919":"11_Grêmio","266267925":"08_Internacional","266267939":"08_Internacional","266267950":"08_Internacional","266267976":"04_Palmeiras","266268029":"05_Vasco_da_Gama","266268038":"05_Vasco_da_Gama","266268047":"02_Flamengo_lote_2","266268050":"11_Grêmio","266268066":"07_Sao_Paulo","266268137":"08_Internacional","266268148":"10_Atletico_Mineiro","266268152":"10_Atletico_Mineiro","266268229":"02_Flamengo_lote_2","266268258":"08_Internacional","266268263":"08_Internacional","266268318":"09_Santos","266268330":"09_Santos","266269082":"06_Cruzeiro","266269262":"04_Palmeiras","266278669":"10_Atletico_Mineiro","266278726":"03_Corinthians","266278739":"02_Flamengo_lote_2","266278773":"04_Palmeiras","266278775":"04_Palmeiras"};
   function localizeProductTitle(rawTitle) {
     const original = String(rawTitle || "").replace(/\*\*/g, "").trim();
-    const isShort = /\bShorts?\b/i.test(original);
+    const isShort = /\bShorts\b/i.test(original);
     const isVest = /\bVest\b/i.test(original);
     const isTshirt = /\bT-shirt\b/i.test(original);
     const isKit = /\bKids Kit|Baby Jersey|Football Soccer Kit/i.test(original);
@@ -43,6 +43,7 @@
       .replace(/Third\s+Away/gi, "terceira camisa")
       .replace(/Pre[- ]Match/gi, "pré-jogo")
       .replace(/Long[- ]Sleeved|Long[- ]Sleeve|Long Sleeves/gi, "manga longa")
+      .replace(/Player Edition/gi, "edição de jogador")
       .replace(/Player Version/gi, "versão jogador")
       .replace(/Signature Version/gi, "versão assinada")
       .replace(/League Version/gi, "versão de jogo")
@@ -51,6 +52,8 @@
       .replace(/Commemorative/gi, "comemorativa")
       .replace(/Centenary/gi, "centenária")
       .replace(/Goalkeeper/gi, "goleiro")
+      .replace(/\bShort\b/gi, "manga curta")
+      .replace(/\bRetro\b/gi, "retrô")
       .replace(/\bGK\b/gi, "goleiro")
       .replace(/Women's|Womens/gi, "feminina")
       .replace(/\bKids\b/gi, "infantil")
@@ -93,6 +96,8 @@
       .replace(/\s+/g, " ")
       .replace(/\s+([,.;])/g, "$1")
       .replace(/,\s*,/g, ",")
+      .replace(/goleiro\s+retrô\s+goleiro/gi, "goleiro retrô")
+      .replace(/retrô\s+retrô/gi, "retrô")
       .trim();
 
     const clubs = ["Atlético Mineiro","Corinthians","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Palmeiras","Santos Laguna","Santos","São Paulo","Vasco da Gama"];
