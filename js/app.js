@@ -95,24 +95,22 @@
   }
   function renderHomeShelves() {
     const clubCards = [
-      {key:'flamengo', name:'FLAMENGO', logo:'assets/camisas/flamengo.svg', productId:'album-261453146', accent:'#8e1029', subtitle:'O MANTO RUBRO-NEGRO'},
-      {key:'palmeiras', name:'PALMEIRAS', logo:'assets/camisas/palmeiras.svg', productId:'album-261453231', accent:'#087744', subtitle:'AVANTI, PALESTRA'},
-      {key:'corinthians', name:'CORINTHIANS', logo:'assets/camisas/corinthians.svg', productId:'album-261453112', accent:'#25252a', subtitle:'A FIEL TEM HISTÓRIA'}
+      {key:'flamengo', productId:'album-261453146', accent:'#8e1029'},
+      {key:'palmeiras', productId:'album-261453231', accent:'#087744'},
+      {key:'corinthians', productId:'album-261453112', accent:'#25252a'}
     ];
     homeLaunchGrid.innerHTML = clubCards.map(choice => {
       const product = products.find(p => p.id === choice.productId && p.images && p.images.length);
       if (!product) return '';
-      return '<a class="club-feature-card" href="#camisas" data-club-jump="' + choice.key + '" style="--club-accent:' + choice.accent + '">' +
-        '<img class="club-feature-logo" src="' + choice.logo + '" alt="" loading="lazy">' +
-        '<div class="club-feature-copy"><strong>' + choice.name + '</strong><span>' + choice.subtitle + '</span><b>VER CAMISAS <i>›</i></b></div>' +
-        '<img class="club-feature-shirt" src="' + esc(product.images[0]) + '" alt="Camisa do ' + choice.name + '" loading="lazy"></a>';
+      return '<a class="club-feature-card shirt-only-card" href="#camisas" data-club-jump="' + choice.key + '" aria-label="Ver camisa em destaque" style="--club-accent:' + choice.accent + '">' +
+        '<img class="club-feature-shirt" src="' + esc(product.images[0]) + '" alt="' + esc(product.name) + '" loading="lazy" decoding="async"></a>';
     }).join('');
 
     const retroIds = ['album-261453146','album-261453231','album-261453415'];
     const retro = retroIds.map(id => products.find(p => p.id === id && p.images && p.images.length)).filter(Boolean);
     const retroFeature = $('#retroFeature');
     retroFeature.innerHTML = '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
-      retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy"><span>' + esc(p.club) + '</span></div>').join('');
+      retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>').join('');
     bindCardImageMotion(homeLaunchGrid);
   }
   function renderPagination(totalPages) {
