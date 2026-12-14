@@ -170,7 +170,7 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
-  clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
+  clubFilters.addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (!b || b.disabled) return; activeFilter = b.dataset.filter; $$$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b)); currentPage = 1; renderProducts(); });
   homeLaunchGrid.addEventListener('click', e => {
     const card = e.target.closest('[data-club-jump]');
     if (!card) return;
@@ -178,7 +178,7 @@
     activeFilter = card.dataset.clubJump;
     search.value = '';
     currentPage = 1;
-    $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
+    $$('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
     renderProducts();
     $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
   });
@@ -189,7 +189,7 @@
     if (headerSearch) headerSearch.value = query;
     if (normalizeSearch(query)) {
       activeFilter = 'all';
-      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
+      $$('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
     }
     currentPage = 1;
     renderProducts();
