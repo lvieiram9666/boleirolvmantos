@@ -33,10 +33,10 @@
     if (sort.value === 'za') list.sort((a,b) => b.name.localeCompare(a.name, 'pt-BR'));
     if (sort.value === 'default') list.sort((a,b) => a.order - b.order);
     count.textContent = String(list.length);
-    if (!list.length) { grid.innerHTML = '<div class="no-results"><strong>Nenhum álbum encontrado.</strong>Tente outro nome ou clube.</div>'; loadMore.hidden = true; return; }
+    if (!list.length) { grid.innerHTML = '<div class="no-results"><strong>Nenhum modelo encontrado.</strong>Tente outro nome ou clube.</div>'; loadMore.hidden = true; return; }
     const visible = list.slice(0, visibleLimit);
     grid.innerHTML = visible.map(p => '<article class="product-card">' +
-      '<div class="product-image">' + (p.images && p.images.length ? '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' : '<div class="image-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTO EM BREVE</small></div>') + '<span class="image-label">' + (p.images && p.images.length ? p.images.length + ' FOTOS' : 'SEM FOTO') + '</span></div>' +
+      '<div class="product-image">' + (p.images && p.images.length ? '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" onerror="this.remove();this.parentElement.classList.add(\'image-missing\')">' : '<div class="image-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTO EM BREVE</small></div>') + '<span class="image-label">' + (p.images && p.images.length ? p.images.length + ' FOTOS' : 'SEM FOTO') + '</span></div>' +
       '<div class="product-info"><div class="product-state">' + esc(p.club) + ' · REFERÊNCIA #' + esc(p.supplierAlbumId) + '</div>' +
       '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><div class="product-desc">Confira as fotos originais, a versão e os tamanhos no álbum do fornecedor.</div>' +
       '<div class="product-bottom"><span class="price-text">Preço a consultar</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">CONSULTAR +</button></div></div></article>').join('');
@@ -45,16 +45,16 @@
   function updateCart() {
     countBadge.textContent = cart.reduce((sum,item) => sum + item.qty, 0);
     const target = $('#drawerItems');
-    if (!cart.length) { target.innerHTML = '<div class="empty-cart"><span>⚽</span><strong>Sua lista está vazia.</strong><p>Adicione os álbuns que deseja consultar.</p></div>'; return; }
+    if (!cart.length) { target.innerHTML = '<div class="empty-cart"><span>⚽</span><strong>Sua lista está vazia.</strong><p>Adicione os modelos que deseja consultar.</p></div>'; return; }
     target.innerHTML = cart.map(item => { const p = products.find(x => x.id === item.id); if (!p) return ''; return '<div class="cart-line"><div class="cart-line-mark">LV</div><div><strong>' + esc(p.name) + '</strong><small>Quantidade: ' + item.qty + ' · preço a consultar</small></div><button type="button" data-remove="' + esc(p.id) + '" aria-label="Remover item">×</button></div>'; }).join('');
   }
   function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.classList.add('no-scroll'); }
   function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); document.body.classList.remove('no-scroll'); }
   function openProduct(id) {
     const p = products.find(x => x.id === id); if (!p) return; activeProduct = p;
-    $('#modalImage').innerHTML = p.images && p.images.length ? '<div class="modal-gallery">' + p.images.map((src, i) => '<img src="' + esc(src) + '" alt="' + esc(p.name) + ' — foto ' + (i + 1) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">').join('') + '</div>' : '<div class="image-placeholder modal-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTOS AINDA NÃO DISPONÍVEIS</small></div>';
+    $('#modalImage').innerHTML = p.images && p.images.length ? '<div class="modal-gallery">' + p.images.map((src, i) => '<img src="' + esc(src) + '" alt="' + esc(p.name) + ' — foto ' + (i + 1) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async" onerror="this.remove()">').join('') + '</div>' : '<div class="image-placeholder modal-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTOS AINDA NÃO DISPONÍVEIS</small></div>';
     $('#modalTitle').textContent = p.name;
-    $('#modalDescription').textContent = (p.images && p.images.length ? p.images.length + ' fotos deste modelo.' : 'Ainda não há fotos recuperadas deste modelo.') + ' Confirme versão, tamanhos, preço e disponibilidade com a loja antes de fazer o pedido.';
+    $('#modalDescription').textContent = (p.images && p.images.length ? p.images.length + ' fotos cadastradas para este modelo.' : 'Ainda não há fotos recuperadas deste modelo.') + ' Confirme versão, tamanhos, preço e disponibilidade com a loja antes de fazer o pedido.';
     $('#modalPrice').textContent = 'A CONSULTAR'; $('#modalSizes').textContent = 'A CONFIRMAR'; $('#modalQuantity').value = 1;
     $('.modal-footnote').textContent = 'Adicionar à lista registra apenas uma solicitação de consulta; não confirma estoque ou compra.';
     $('#productModalBackdrop').classList.add('open'); document.body.classList.add('no-scroll');
