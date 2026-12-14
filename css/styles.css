@@ -131,3 +131,31 @@
 @media(hover:hover) and (pointer:fine){
   .product-image:hover .image-hover-hint{opacity:1;transform:translateY(0)}
 }
+
+
+/* Busca no cabeçalho e vitrines da página inicial */
+.header-search{height:42px;display:flex;align-items:center;gap:9px;max-width:340px;min-width:210px;flex:1;padding:0 5px 0 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:#fff}
+.header-search svg{width:17px;min-width:17px;fill:none;stroke:#8a858b;stroke-width:1.8}
+.header-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#211b22;font-size:11px}
+.header-search input::placeholder{color:#969099}
+.header-search button{height:32px;padding:0 13px;border:0;border-radius:999px;background:linear-gradient(100deg,#c8102e,#f12645);color:#fff;font-size:8px;font-weight:900;letter-spacing:.6px}
+.home-shelf{padding-top:66px;padding-bottom:20px}
+.home-shelf .section-heading{margin-bottom:26px}
+.home-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shelf-link{flex-shrink:0;color:#bd1737;font-size:9px;font-weight:900;letter-spacing:.7px;border-bottom:2px solid #ffc94f;padding-bottom:8px}
+.retro-shelf{padding-top:55px;padding-bottom:75px}
+.retro-shelf .product-card{background:#fffdfd}
+@media(max-width:980px){.header-search{max-width:260px;min-width:170px}.main-nav{gap:14px}.home-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){
+  .header-inner{height:auto;min-height:70px;flex-wrap:wrap;gap:8px;padding:7px 15px 10px}
+  .brand{width:105px;height:53px}
+  .header-actions{order:2;margin-left:auto}
+  .menu-toggle{order:3}
+  .header-search{order:4;flex:0 0 100%;max-width:none;height:40px;margin:0 0 2px}
+  .main-nav{top:120px}
+  .home-shelf{padding:52px 17px 12px}
+  .home-shelf .section-heading{display:block;margin-bottom:20px}
+  .shelf-link{display:inline-block;margin-top:16px}
+  .home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .retro-shelf{padding-bottom:50px}
+}
