@@ -1,184 +1,34 @@
-window.STORE_PRODUCTS = [
-  {
-    "id": "atletico-mg",
-    "name": "Camisa Atlético Mineiro",
-    "club": "Atlético Mineiro",
-    "state": "MG",
-    "image": "assets/camisas/atletico-mg.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Atlético Mineiro com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 1
-  },
-  {
-    "id": "bahia",
-    "name": "Camisa Bahia",
-    "club": "Bahia",
-    "state": "BA",
-    "image": "assets/camisas/bahia.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Bahia com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 2
-  },
-  {
-    "id": "botafogo",
-    "name": "Camisa Botafogo",
-    "club": "Botafogo",
-    "state": "RJ",
-    "image": "assets/camisas/botafogo.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Botafogo com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 3
-  },
-  {
-    "id": "corinthians",
-    "name": "Camisa Corinthians",
-    "club": "Corinthians",
-    "state": "SP",
-    "image": "assets/camisas/corinthians.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Corinthians com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 4
-  },
-  {
-    "id": "cruzeiro",
-    "name": "Camisa Cruzeiro",
-    "club": "Cruzeiro",
-    "state": "MG",
-    "image": "assets/camisas/cruzeiro.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Cruzeiro com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 5
-  },
-  {
-    "id": "flamengo",
-    "name": "Camisa Flamengo",
-    "club": "Flamengo",
-    "state": "RJ",
-    "image": "assets/camisas/flamengo.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Flamengo com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 6
-  },
-  {
-    "id": "fluminense",
-    "name": "Camisa Fluminense",
-    "club": "Fluminense",
-    "state": "RJ",
-    "image": "assets/camisas/fluminense.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Fluminense com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 7
-  },
-  {
-    "id": "gremio",
-    "name": "Camisa Grêmio",
-    "club": "Grêmio",
-    "state": "RS",
-    "image": "assets/camisas/gremio.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Grêmio com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 8
-  },
-  {
-    "id": "internacional",
-    "name": "Camisa Internacional",
-    "club": "Internacional",
-    "state": "RS",
-    "image": "assets/camisas/internacional.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Internacional com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 9
-  },
-  {
-    "id": "palmeiras",
-    "name": "Camisa Palmeiras",
-    "club": "Palmeiras",
-    "state": "SP",
-    "image": "assets/camisas/palmeiras.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Palmeiras com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 10
-  },
-  {
-    "id": "santos",
-    "name": "Camisa Santos",
-    "club": "Santos",
-    "state": "SP",
-    "image": "assets/camisas/santos.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Santos com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 11
-  },
-  {
-    "id": "sao-paulo",
-    "name": "Camisa São Paulo",
-    "club": "São Paulo",
-    "state": "SP",
-    "image": "assets/camisas/sao-paulo.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do São Paulo com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 12
-  },
-  {
-    "id": "vasco",
-    "name": "Camisa Vasco da Gama",
-    "club": "Vasco da Gama",
-    "state": "RJ",
-    "image": "assets/camisas/vasco.svg",
-    "price": null,
-    "sizes": [],
-    "available": null,
-    "description": "Consulte os modelos, tamanhos e disponibilidade da camisa do Vasco da Gama com nosso atendimento.",
-    "tag": "Catálogo inicial",
-    "illustrative": true,
-    "order": 13
+(() => {
+  const clubs = [
+    "Atlético Mineiro", "Corinthians", "Cruzeiro", "Flamengo", "Fluminense",
+    "Grêmio", "Internacional", "Palmeiras", "Santos", "São Paulo", "Vasco da Gama"
+  ];
+  const clubKeys = [
+    "atletico-mineiro", "corinthians", "cruzeiro", "flamengo", "fluminense",
+    "gremio", "internacional", "palmeiras", "santos", "sao-paulo", "vasco"
+  ];
+  const states = ["MG", "SP", "MG", "RJ", "RJ", "RS", "RS", "SP", "SP", "SP", "RJ"];
+  const rows = JSON.parse("[[\"266278775\",7,\"Palmeiras 26_27 season dark green special edition championship jersey – S–4X\"],[\"266278773\",7,\"Palmeiras 26_27 Red 113th Anniversary Jersey – S–4XL\"],[\"266278739\",3,\"Flamengo 26_27 Black Special Edition Women's Jersey – S–XXL\"],[\"266278726\",1,\"Corinthians 26_27 Third Away Women's Jersey – S–XXL\"],[\"266278669\",0,\"Atlético Mineiro 2008 Green Goalkeeper Retro Jersey Goalkeeper Jersey – S–4XL\"],[\"266269262\",7,\"Palmeiras 26_27 Dark Green Special Edition Jersey S–4XL\"],[\"266269082\",2,\"Cruzeiro 2003 Home Retro Jersey – S–XXL\"],[\"266268330\",8,\"Santos 26_27 Third Away Black Sponsor Logos Jersey – S–4XL\"],[\"266268318\",8,\"Santos 26_27 Third Away (Version with Sponsor Logos) Player Version Football Jersey – S–XXL\"],[\"266268263\",6,\"Internacional 2006 Away Signature Version Long-Sleeve Retro Jersey – S–XXL\"],[\"266268229\",3,\"Flamengo 26_27 Champion Edition White and Brown Short Women's Jersey – S–XXL\"],[\"266268258\",6,\"Internacional 2006 Away League Version Long-Sleeve Retro Jersey – S–4XL\"],[\"266268152\",0,\"Atlético Mineiro 2008 Black and White Centenary Long-Sleeve Retro Jersey – S–XXL\"],[\"266268148\",0,\"Atletico Mineiro 2008 Black Centenary Long-Sleeve Retro Jersey – S–XXL\"],[\"266268066\",9,\"Sao Paulo 26_27 Black Special Edition Player Version Jersey – Player Version Football Jersey – S–3XL\"],[\"266268137\",6,\"Internacional 2006 Away League Version Retro Jersey – S–4XL\"],[\"266268050\",5,\"Gremio 95_96 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"266268038\",10,\"Vasco da Gama 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266268047\",3,\"Flamengo 1987 Away Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266268029\",10,\"Vasco da Gama 26_27 Black Commemorative Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267976\",7,\"Palmeiras 26_27 (With sponsor advertising) Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267950\",6,\"Internacional 2006 Home League Version Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267939\",6,\"Internacional 2006 Away Signature Version Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"266267925\",6,\"Internacional 2006 Away Long-Sleeve Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267919\",5,\"Gremio 95_96 Home Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267914\",3,\"Flamengo 26_27 Black Special Edition Player Version Jersey – Player Version Football Jersey – S–XXL\"],[\"266267906\",3,\"Flamengo 1999 Black Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267908\",3,\"Flamengo 2002 Home Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"266267886\",1,\"Corinthians 2009 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"266267901\",3,\"Flamengo 02_03 Grey Long-Sleeve Goalkeeper Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"263911563\",8,\"Santos 26_27 Third Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"263911427\",3,\"Flamengo 26_27 Pre-Match Jersey – Replica Football Soccer Training Shirt – S–4XL\"],[\"263911426\",3,\"Flamengo 26_27 Black Commemorative Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"263911221\",8,\"Santos 26_27 Third Away Player Edition Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"263911423\",3,\"Flamengo 26_27 Beige Commemorative Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"263911077\",3,\"Flamengo 26_27 EQT White Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"263911074\",3,\"Flamengo 26_27 EQT red Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"263911417\",1,\"Corinthians 26_27 Third Away Long-Sleeved Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261453146\",3,\"**Flamengo 1997 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453415\",10,\"**Vasco Da Gama 1988 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"263911072\",3,\"Flamengo 26_27 EQT Red Player Version Retro Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"263911414\",1,\"Corinthians 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261453143\",3,\"**Flamengo 26_27 Home Shorts – Replica Football Soccer Shorts – S–XXL**\"],[\"261453411\",10,\"**Vasco Da Gama 1988 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"263911276\",10,\"Vasco da Gama 26_27 White Special Edition Player Version Jersey – Replica Football Soccer Shirt – S–\"],[\"263911279\",10,\"Vasco da Gama 26_27 White Special Edition Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"261453403\",9,\"**Sao Paulo 91_93 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453141\",3,\"**Flamengo 26_27 Home Long Sleeve Jersey – Replica Football Soccer Shirt – S–4XL**\"],[\"263911225\",9,\"Sao Paulo 25_26 Home Baby Jersey – Replica Football Soccer Kit – Size 9–12\"],[\"263911223\",9,\"Sao Paulo 25_26 Away Baby Jersey – Replica Football Soccer Kit – Size 9–12\"],[\"261453400\",9,\"**Sao Paulo 26_27 Pre-Match Jersey – Replica Football Soccer Shirt – S–4XL**\"],[\"261453135\",3,\"**Flamengo 26_27 Away Shorts – Replica Football Soccer Shorts – S–XXL**\"],[\"261453139\",3,\"**Flamengo 26_27 Dry Jacquard Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453396\",9,\"**Sao Paulo 26_27 Away Womens Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453134\",3,\"**Flamengo 19_81 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453390\",8,\"**Santos 1990 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453387\",8,\"**Santos 11_12 Home Retro Shorts – Replica Football Soccer Shirt – S–XXL**\"],[\"261453323\",7,\"**Retro Palmeiras 1999 Marcos Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453346\",10,\"**Retro Vasco da Gama 1998 Away – Replica Football Soccer Shirt – S–XXL**\"],[\"261453120\",1,\"**Corinthians 2012 Away HUMAN EVAGELION Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453315\",6,\"**Retro Internacional 1997 Home Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453231\",7,\"**Palmeiras 1996 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453118\",1,\"**Corinthians 1998 Third Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453112\",1,\"**Corinthians 1998 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453228\",7,\"**Palmeiras 97_98 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453109\",1,\"**Corinthians 1998 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453227\",7,\"**Palmeiras 26_27 Away Womens Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453108\",1,\"**Corinthians 1995 Away Retro Goalkeeper Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453157\",3,\"**Flamengo 2010 Third Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453102\",1,\"**Corinthians 1994 Third Away Game Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453152\",3,\"**Flamengo 1999 Blue Goalkeeper Uniform Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"256254367\",10,\"Vasco da Gama 26_27 Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"256254273\",7,\"Palmeiras 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"256254229\",3,\"Flamengo 26_27 Third Away Women's Crop Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252144149\",6,\"Internacional 26_27 Brazil Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"256254227\",3,\"Flamengo 26_27 Originals 2 Trefoil Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140681\",9,\"São Paulo 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252144144\",6,\"Internacional 26_27 Away Long-sleeved Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138227\",1,\"Corinthians 98_99 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"256254194\",2,\"Cruzeiro 26_27 Third Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"256254192\",2,\"Cruzeiro 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252144059\",2,\"Cruzeiro 26_27 Special Edition Women's Yellow Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"256254190\",2,\"Cruzeiro 26_27 Away Long Sleeve Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138187\",1,\"Corinthians 1996 Third Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252140677\",9,\"Sao Paulo 26_27 Goalkeeper Jersey – Deep Burgundy – Replica Football Soccer Shirt – S–4XL\"],[\"256254076\",3,\"Flamengo 26_27 Third Away Vest Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137059\",1,\"Corinthians 2012 Special Edition Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252136870\",10,\"Vasco da Gama 2000 Home&Away Retro Shorts – Replica Football Soccer Shirt – S–XXL\"],[\"252134610\",0,\"Atlético Mineiro 25_26 Limited Edition - Black Kids Kit Jersey – Replica Football Soccer Shirt – SIZ\"],[\"261453149\",3,\"**Flamengo 1998 Goalkeeper Retro Long Sleeves Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453098\",1,\"**Corinthians 1990 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453097\",1,\"**Corinthians 95_96 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453035\",0,\"Atlético Mineiro 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261453004\",10,\"**Vasco da Gama 26_27 Third away Women's Jersey – Replica Football Soccer Shirt – S–XXL**\"],[\"261453003\",10,\"**Vasco da Gama 26_27 Cirio de Nazare Commemorative Jersey – Replica Football Soccer Shirt – S–4XL**\"],[\"261452854\",3,\"**Flamengo 26_27 EQT White Player Version Retro Jersey – Replica Football Soccer Shirt – S–3XL**\"],[\"261452832\",2,\"**Cruzeiro 26_27 Women's Adidas Originals Blue T-shirt – Replica Football Soccer Shirt – S–XXL**\"],[\"261452830\",1,\"**Corinthians 26_27 Third Away Player Version – Replica Football Soccer Shirt – S–3XL**\"],[\"261452748\",0,\"**Atlético Mineiro 26_27 Third Away – Replica Football Soccer Shirt – S–4XL**\"],[\"261452746\",0,\"**Atlético Mineiro 26_27 Third Away Player Version – Replica Football Soccer Shirt – S–3XL**\"],[\"261452639\",3,\"**Flamengo 26_27 Champion Edition White and Brown Player Version Jersey – Replica Football Soccer Shirt – Sh\"],[\"261452555\",9,\"Sao Paulo 26_27 Third Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"261452552\",9,\"Sao Paulo 26_27 Special Edition Black – Replica Football Soccer Shirt – S–4XL\"],[\"261452548\",8,\"Santos Laguna 26_27 White Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261452547\",8,\"Santos Laguna 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261452545\",8,\"Santos Laguna 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"261452544\",8,\"Santos 25_26 Home Shorts – Replica Football Soccer Shorts – S–XXL\"],[\"261452478\",7,\"Palmeiras 26_27 Third Away Kids Kit – Replica Football Soccer Kit – Size 16–28\"],[\"261452364\",3,\"Flamengo 1997 Long-Sleeve Goalkeeper Jersey – Replica Football Soccer Shirt – S–2XL\"],[\"261452284\",0,\"Atlético Mineiro 2013 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"261452276\",0,\"Atlético Mineiro 2008 Centenary Black and White Commemorative Jersey – Replica Football Soccer Shirt\"],[\"261452272\",0,\"Atlético Mineiro 2008 Black Centenary Commemorative Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"261452268\",0,\"Atlético Mineiro 2000 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"261452265\",0,\"Atlético Mineiro 1971 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"260058873\",10,\"Vasco da Gama 26_27 Third away Player Version Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"260058871\",10,\"Vasco da Gama 26_27 Third away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260058444\",10,\"Vasco da Gama 26_27 Special Edition – Replica Football Soccer Shirt – S–4XL\"],[\"260058441\",10,\"Vasco da Gama 26_27 Special Edition Black – Replica Football Soccer Shirt – S–4XL\"],[\"260058409\",8,\"Santos 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260058236\",7,\"Palmeiras 2026_27 Third Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"260058127\",6,\"Internacional 26_27 Red Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260058079\",3,\"Flamengo 26_27 Special Edition White – Replica Football Soccer Shirt – S–4XL\"],[\"260058071\",3,\"Flamengo 26_27 Special Edition Blue – Replica Football Soccer Shirt – S–4XL\"],[\"260058067\",3,\"Flamengo 26_27 Special Edition Black – Replica Football Soccer Shirt – S–4XL\"],[\"260058063\",3,\"Flamengo 26_27 Special Edition Black – Replica Football Soccer Shirt – S–4XL\"],[\"260057996\",1,\"Corinthians 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260057889\",0,\"Atlético Mineiro 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260057733\",8,\"Santos Laguna 26_27 Home Player Version Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260057627\",7,\"Palmeiras 26_27 Third Away Player Version Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"260057532\",2,\"Cruzeiro 26_27 Adidas Originals Blue T-shirt – Football Lifestyle Apparel – S–4XL\"],[\"256254075\",3,\"Flamengo 26_27 Third Away Kids Kit – Replica Football Soccer Kids Kit – Size 16–28\"],[\"253616873\",9,\"São Paulo 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616819\",3,\"Flamengo 26_27 US Pack Full-Button Baseball Jersey – Replica Baseball Style Shirt – S–4XL\"],[\"253616818\",3,\"Flamengo 26_27 Third Away Women's Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616814\",3,\"Flamengo 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616706\",9,\"São Paulo 26_27 Third Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616554\",3,\"Flamengo 26_27 Third Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"253616552\",3,\"Flamengo 26_27 Third Away Match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616549\",3,\"Flamengo 26_27 Goalkeeper Orange Jersey – Replica Football Soccer Shirt – S–2XL\"],[\"253616548\",3,\"Flamengo 26_27 Away Jersey (Version with Sponsor Logos) – Replica Football Soccer Shirt – S–4XL\"],[\"253616517\",1,\"Corinthians 26_27 Pre-Match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616242\",3,\"Flamengo 26_27 Originals 2 Trefoil Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616203\",1,\"Corinthians 26_27 Special Edition Player Version Jersey - Yellow – Replica Football Soccer Shirt – S\"],[\"253616199\",1,\"Corinthians 26_27 Special Edition Player Version Jersey - Black – Replica Football Soccer Shirt – S–\"],[\"253616192\",1,\"Corinthians 26_27 Special Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"253616184\",1,\"Corinthians 26_27 Pre-Match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252145049\",8,\"Santos 26_27 Away Kids Kit Jersey – Replica Football Soccer Kit – Size 16–28\"],[\"252145001\",3,\"Flamengo 26_27 Third Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252144701\",1,\"Corinthians 26_27 Home Kids Kit Jersey – Replica Football Soccer Kit – Size 16–28\"],[\"252144304\",8,\"Santos 26_27 Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252144298\",8,\"Santos 26_27 Home Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252144153\",6,\"Internacional 26_27 Special Edition Women's Yellow Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252144053\",2,\"Cruzeiro 26_27 Brazil Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252143974\",0,\"Atlético Mineiro 26_27 Away Women's Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252143902\",10,\"Vasco Da Gama 26_27 Home Shorts – Replica Football Soccer Shirt – S–XXL\"],[\"252143900\",10,\"Vasco Da Gama 26_27 Away Shorts – Replica Football Soccer Shirt – S–XXL\"],[\"252143763\",8,\"Santos 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – Size 16-28\"],[\"252143690\",7,\"Palmeiras 26_27 Home Shorts – Replica Football Soccer Shirt – S–XXL\"],[\"252142102\",7,\"Palmeiras 26_27 GK Special Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252142044\",6,\"Internacional 26_27 Vest Training – Replica Football Training Vest – S–4XL\"],[\"252142035\",6,\"Internacional 26_27 Away Long-Sleeved Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252142031\",6,\"Internacional 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252142003\",3,\"Flamengo 26_27 Special Edition - Yellow Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141999\",3,\"Flamengo 26_27 Long Sleeved Training Uniform Brown – Replica Football Soccer Training Shirt – S–XXL\"],[\"252141978\",2,\"Cruzeiro 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141975\",1,\"Corinthians 26_27 GK-Purple Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141973\",1,\"Corinthians 26_27 GK-Grey Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141964\",1,\"Corinthians 26_27 Away Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252141654\",9,\"São Paulo 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141598\",3,\"Flamengo 26_27 Away Long Sleeve Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141570\",1,\"Corinthians 26_27 Away Player Version Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141369\",1,\"Corinthians 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141355\",2,\"Cruzeiro 26_27 GK-Purple Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141308\",3,\"Flamengo 26_27 Home Baby Jersey – Replica Football Soccer Shirt – Size 9–12\"],[\"252141071\",8,\"Santos 26_27 Away Player Version Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"252141066\",8,\"Santos 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252141060\",8,\"Santos 26_27 Home Player Version Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"252140744\",3,\"Flamengo 26_27 Away Player Version Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140740\",3,\"Flamengo 26_27 GK-Orange Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140672\",9,\"Sao Paulo 26_27 Goalkeeper Jersey – Blue – Replica Football Soccer Shirt – S–4XL\"],[\"252140590\",7,\"Palmeiras 26_27 Training Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140585\",7,\"Palmeiras 26_27 Pre-match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140583\",7,\"Palmeiras 26_27 GK Third Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140577\",7,\"Palmeiras 26_27 GK Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252140411\",7,\"Palmeiras 09_10 Third Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252140269\",3,\"Flamengo 26_27 Away Kids Kit Jersey Size 16-28 – Replica Football Soccer Shirt\"],[\"252140265\",3,\"Flamengo 26_27 Away Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252139943\",8,\"Santos 12_13 Away Retro Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252139940\",8,\"Santos 12_13 Home Retro Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252139596\",1,\"Corinthians 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252139574\",2,\"Cruzeiro 93_94 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252139502\",3,\"Flamengo 02_03 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138748\",8,\"Santos 12_13 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138327\",10,\"Vasco da Gama 26_27 Pre-match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138323\",8,\"Santos 26_27 Training Vest Beige – Replica Football Soccer Shirt – S–4XL\"],[\"252138316\",8,\"Santos 26_27 Training Beige Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138302\",7,\"Palmeiras 1999 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138297\",7,\"Palmeiras 1999 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138290\",7,\"Palmeiras 1996 Third Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138278\",7,\"Palmeiras 1996 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138273\",7,\"Palmeiras 94_95 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138266\",7,\"Palmeiras 92_93 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138251\",6,\"Internacional 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252138246\",1,\"Corinthians 2013 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138240\",1,\"Corinthians 2009 Pre-Season Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138235\",1,\"Corinthians 2009 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138232\",1,\"Corinthians 2006 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138185\",1,\"Corinthians 1988 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138177\",1,\"Corinthians 05_06 Home Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252138111\",0,\"Atlético Mineiro 26_27 Training Vest - Purple Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138108\",0,\"Atlético Mineiro 26_27 Training - Purple Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138101\",0,\"Atlético Mineiro 26_27 Pre-match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138094\",10,\"Vasco da Gama 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – Size 16–28\"],[\"252138062\",2,\"Cruzeiro 26_27 Home Long Sleeve Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252138023\",9,\"Sao Paulo 26_27 Player Version Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137948\",3,\"Flamengo 26_27 Special Edition Red Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137717\",6,\"Internacional 26_27 Training - White Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137650\",10,\"Vasco da Gama 26_27 Home Player Version Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"252137649\",10,\"Vasco da Gama 26_27 Away Player Version Jersey – Replica Football Soccer Shirt – S–3XL\"],[\"252137603\",6,\"Internacional 26_27 Training - Red Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137569\",3,\"Flamengo 26_27 Special Edition Red-Black Striped Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137565\",3,\"Flamengo 26_27 Pre-match Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137417\",0,\"Atlético Mineiro 26_27 Away Kids Kit Jersey – Replica Football Soccer Shirt – SIZE 16-28\"],[\"252137328\",3,\"Flamengo 1981 Home Retro Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252137262\",10,\"Vasco da Gama 25_26 Historic Anti-Racism Action Commemorative Edition Jersey – Replica Football Socc\"],[\"252137233\",7,\"Palmeiras 25_26 Special Edition - White and Green Striped Jersey – Replica Football Soccer Shirt – S\"],[\"252137114\",8,\"Santos 12_13 Away Long-Sleeve Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252137073\",3,\"Flamengo 2018 Commemorative Edition Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252137064\",3,\"Flamengo 25_26 Black Diamond Edition Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252134260\",3,\"Flamengo 25_26 POLO - Red S-XXL – Replica Football Soccer Shirt – S–XXL\"],[\"252133696\",3,\"Flamengo 26_27 All sponsors Training - Brown Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133684\",3,\"Flamengo 26_27 All sponsors Training - Apricot Vest Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133672\",3,\"Flamengo 26_27 All Sponsored Training - Brown Vest Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133667\",2,\"Cruzeiro 26_27 All sponsors Training - Dark Blue Vest Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133658\",2,\"Cruzeiro 26_27 All sponsors Training - Dark Blue Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133654\",2,\"Cruzeiro 26_27 All sponsors Training - Blue Vest Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133646\",2,\"Cruzeiro 26_27 All sponsors Training - Blue Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252133053\",3,\"Flamengo 25_26 Special Edition Player Version Black Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252132741\",3,\"ArtisanFootball proudly presents the Flamengo 19_20 Away Retro Jersey, a premium replica-style appar\"],[\"252132734\",3,\"Flamengo 19_20 Away Retro Jersey – Replica Football Soccer Shirt – S–XXL\"],[\"252132699\",3,\"Flamengo 26_27 Home Long-Sleeve Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252132123\",10,\"Vasco da Gama 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – SIZE 16–28\"],[\"252132120\",10,\"Vasco da Gama 26_27 Away Kids Kit Jersey – Replica Football Soccer Shirt – SIZE 16–28\"],[\"252132079\",9,\"Sao Paulo 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252132057\",6,\"Internacional 26_27 Home Jersey – Replica Football Soccer Shirt – S–4XL\"],[\"252132016\",4,\"Fluminense 26_27 Home kids kit Jersey – Replica Football Soccer Shirt – SIZE 16–28\"],[\"252131974\",0,\"Atlético Mineiro 26_27 Home Kids Kit Jersey – Replica Football Soccer Shirt – SIZE 16–28\"],[\"252117481\",8,\"Santos 2013 Home Player Version Jersey – Vintage Replica Football Soccer Shirt – S–4XL\"]]");
+  if (!Array.isArray(rows) || rows.length !== 248) {
+    throw new Error("Catálogo inválido: eram esperados 248 álbuns.");
   }
-];
+  window.STORE_PRODUCTS = rows.map(([albumId, clubIndex, title], index) => {
+    const club = clubs[clubIndex];
+    if (!club || !albumId || !title) {
+      throw new Error("Registro inválido no catálogo, posição " + index);
+    }
+    return {
+      id: "album-" + albumId,
+      name: title,
+      club,
+      clubKey: clubKeys[clubIndex],
+      state: states[clubIndex],
+      supplierAlbumId: albumId,
+      supplierUrl: "https://kakahuaze123.x.yupoo.com/albums/" + albumId + "?uid=1&isSubCate=false&referrercate=5316806",
+      price: null,
+      sizes: [],
+      available: null,
+      order: index + 1
+    };
+  });
+})();
