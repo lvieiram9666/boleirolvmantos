@@ -39,3 +39,6 @@
 .cart-line-mark{width:70px;height:70px;display:grid;place-items:center;background:#15151a;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900}
 @media(max-width:720px){.modal-image{min-height:210px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-info h3{font-size:17px}}
 @media(max-width:430px){.product-grid{grid-template-columns:1fr}}
+
+/* Fotos locais do catálogo */
+.product-image{background:#e9e9ec}.product-image img{width:100%;height:100%;object-fit:contain;display:block;padding:8px}.image-placeholder{width:100%;height:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#202027,#101015);color:#fff;text-align:center;padding:20px}.image-placeholder strong{font-family:'Barlow Condensed';font-size:25px;text-transform:uppercase}.image-placeholder small{font-size:9px;font-weight:900;letter-spacing:1.3px;color:#d2b7b7}.modal-gallery{width:100%;height:100%;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:12px;background:#eee}.modal-gallery img{height:100%;min-width:100%;width:100%;object-fit:contain;scroll-snap-align:center;background:#fff}.modal-placeholder{min-height:300px}
