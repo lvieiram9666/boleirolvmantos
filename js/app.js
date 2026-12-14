@@ -50,26 +50,38 @@
       '</div>';
   }
   function bindCardImageMotion() {
-    $$('[data-image-rotator]', grid).forEach(imageBox => {
+    $('[data-image-rotator]', grid).forEach(imageBox => {
       const track = $('.product-image-track', imageBox);
       const total = Number(imageBox.dataset.imageCount || 1);
-      $('img', imageBox).forEach(img => img.addEventListener('error', () => { img.remove(); imageBox.classList.add('image-missing'); }));
+      $('img', imageBox).forEach(img => img.addEventListener('error', () => {
+        img.remove();
+        imageBox.classList.add('image-missing');
+      }));
       if (!track || total < 2) return;
+
       let current = 0;
-      let timer = null;
-      imageBox.addEventListener('mouseenter', () => {
-        if (timer) return;
-        timer = setInterval(() => {
-          current = (current + 1) % total;
-          track.style.transform = 'translateX(-' + (current * 100 / total) + '%)';
-        }, 1250);
+      const showSlide = index => {
+        current = Math.max(0, Math.min(total - 1, index));
+        track.style.transform = 'translate3d(-' + (current * 100 / total) + '%,0,0)';
+        imageBox.dataset.activeImage = String(current + 1);
+      };
+
+      // A posição horizontal do ponteiro seleciona a foto correspondente.
+      // Isso evita depender de temporizadores que podem falhar durante o hover.
+      imageBox.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        const bounds = imageBox.getBoundingClientRect();
+        if (!bounds.width) return;
+        const progress = Math.max(0, Math.min(0.9999, (event.clientX - bounds.left) / bounds.width));
+        showSlide(Math.floor(progress * total));
       });
-      imageBox.addEventListener('mouseleave', () => {
-        if (timer) clearInterval(timer);
-        timer = null;
-        current = 0;
-        track.style.transform = 'translateX(0)';
+
+      imageBox.addEventListener('pointerleave', () => {
+        showSlide(0);
       });
+
+      imageBox.addEventListener('focusin', () => showSlide(Math.min(1, total - 1)));
+      imageBox.addEventListener('focusout', () => showSlide(0));
     });
   }
   function renderProducts() {
