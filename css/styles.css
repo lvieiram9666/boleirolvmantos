@@ -369,3 +369,15 @@ body{background:#101013;color:#f7f7f7}
  .catalog-pagination{gap:5px}
  .page-number,.page-arrow{min-width:30px;height:30px}
 }
+
+/* Marca horizontal no cabeçalho, usando o símbolo oficial da loja */
+.brand{width:220px;height:64px;display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-shrink:0}
+.brand img{width:58px;height:58px;object-fit:contain;object-position:center;flex:0 0 58px}
+.brand-wordmark{display:flex;flex-direction:column;justify-content:center;color:#fff;font-family:'Barlow Condensed',Impact,sans-serif;font-weight:900;line-height:.86;letter-spacing:.3px}
+.brand-wordmark strong{font-size:23px}
+.brand-wordmark b{font-size:19px;letter-spacing:.6px;color:#fff}
+.product-title-button{border:0;background:transparent;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.product-title-button:hover{text-decoration:underline;text-decoration-color:#ffd21a}
+@media(max-width:1100px){.product-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:820px){.brand{width:166px;height:56px;gap:7px}.brand img{width:48px;height:48px;flex-basis:48px}.brand-wordmark strong{font-size:19px}.brand-wordmark b{font-size:16px}}
+@media(max-width:560px){.brand{width:145px;height:50px}.brand img{width:42px;height:42px;flex-basis:42px}.brand-wordmark strong{font-size:16px}.brand-wordmark b{font-size:13px}.header-search{grid-column:1;grid-row:2;width:100%;margin-bottom:8px}.header-actions{grid-column:2;grid-row:2;justify-content:flex-end;margin:0 0 8px}}
