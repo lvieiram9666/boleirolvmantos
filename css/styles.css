@@ -122,3 +122,12 @@
 @media(prefers-reduced-motion:reduce){
   .product-card,.product-image-track,.product-image-track img,.add-button{transition:none!important}
 }
+
+
+/* Vitrine: trilho de imagens controlado pela posição do mouse */
+.product-image{touch-action:pan-y;cursor:ew-resize}
+.product-image-track{transform:translate3d(0,0,0);transition:transform .42s cubic-bezier(.22,.72,.24,1)}
+.product-image-track img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+@media(hover:hover) and (pointer:fine){
+  .product-image:hover .image-hover-hint{opacity:1;transform:translateY(0)}
+}
