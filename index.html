@@ -30,6 +30,11 @@
         <a href="#sobre" class="nav-link">A loja</a>
         <a href="#duvidas" class="nav-link">Dúvidas</a>
       </nav>
+      <form class="header-search" id="headerSearchForm" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="headerSearch" type="search" placeholder="Buscar time ou camisa..." aria-label="Buscar produtos">
+        <button type="submit" aria-label="Pesquisar">BUSCAR</button>
+      </form>
       <div class="header-actions">
         <button class="cart-trigger" id="openCart" aria-label="Abrir lista de interesse">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
@@ -64,6 +69,22 @@
       <div class="benefit"><span class="benefit-icon">⌕</span><div><strong>Consulte o modelo</strong><small>Veja as opções disponíveis</small></div></div>
       <div class="benefit"><span class="benefit-icon">尺</span><div><strong>Confira os tamanhos</strong><small>Confirmação antes do pedido</small></div></div>
       <div class="benefit"><span class="benefit-icon">✆</span><div><strong>Atendimento direto</strong><small>Tire suas dúvidas com a loja</small></div></div>
+    </section>
+
+    <section class="home-shelf section-wrap" aria-labelledby="launchTitle">
+      <div class="section-heading">
+        <div><div class="eyebrow dark-eyebrow"><span></span> CHEGARAM NA VITRINE</div><h2 id="launchTitle">DESTAQUES <em>DA LOJA</em></h2><p>Confira alguns modelos selecionados do nosso catálogo.</p></div>
+        <a class="shelf-link" href="#camisas">VER CATÁLOGO COMPLETO ↗</a>
+      </div>
+      <div class="product-grid home-product-grid" id="homeLaunchGrid"></div>
+    </section>
+
+    <section class="home-shelf retro-shelf section-wrap" aria-labelledby="retroTitle">
+      <div class="section-heading">
+        <div><div class="eyebrow dark-eyebrow"><span></span> PRA QUEM RESPEITA A HISTÓRIA</div><h2 id="retroTitle">MANTOS <em>RETRÔ</em></h2><p>Camisas que carregam momentos inesquecíveis do futebol.</p></div>
+        <a class="shelf-link" href="#camisas">ENCONTRAR MEU MANTO ↗</a>
+      </div>
+      <div class="product-grid home-product-grid" id="homeRetroGrid"></div>
     </section>
 
     <section class="catalog section-wrap" id="camisas">
