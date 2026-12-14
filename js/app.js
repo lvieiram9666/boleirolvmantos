@@ -28,7 +28,7 @@
     let list = products.slice();
     const q = (search.value || '').trim().toLocaleLowerCase('pt-BR');
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
-    if (q) list = list.filter(p => (p.name + ' ' + p.club + ' ' + p.supplierAlbumId).toLocaleLowerCase('pt-BR').includes(q));
+    if (q) list = list.filter(p => (p.name + ' ' + p.club).toLocaleLowerCase('pt-BR').includes(q));
     if (sort.value === 'az') list.sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
     if (sort.value === 'za') list.sort((a,b) => b.name.localeCompare(a.name, 'pt-BR'));
     if (sort.value === 'default') list.sort((a,b) => a.order - b.order);
@@ -36,7 +36,7 @@
     if (!list.length) { grid.innerHTML = '<div class="no-results"><strong>Nenhum álbum encontrado.</strong>Tente outro nome ou clube.</div>'; loadMore.hidden = true; return; }
     const visible = list.slice(0, visibleLimit);
     grid.innerHTML = visible.map(p => '<article class="product-card">' +
-      '<div class="product-image source-preview"><span class="image-label">ÁLBUM #' + esc(p.supplierAlbumId) + '</span><div class="source-preview-copy"><strong>' + esc(p.club) + '</strong><small>FOTOS E DETALHES NO FORNECEDOR</small><a class="source-preview-link" href="' + esc(p.supplierUrl) + '" target="_blank" rel="noopener noreferrer">ABRIR ÁLBUM ↗</a></div></div>' +
+      '<div class="product-image">' + (p.images && p.images.length ? '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' : '<div class="image-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTO EM BREVE</small></div>') + '<span class="image-label">' + (p.images && p.images.length ? p.images.length + ' FOTOS' : 'SEM FOTO') + '</span></div>' +
       '<div class="product-info"><div class="product-state">' + esc(p.club) + ' · REFERÊNCIA #' + esc(p.supplierAlbumId) + '</div>' +
       '<h3 title="' + esc(p.name) + '">' + esc(p.name) + '</h3><div class="product-desc">Confira as fotos originais, a versão e os tamanhos no álbum do fornecedor.</div>' +
       '<div class="product-bottom"><span class="price-text">Preço a consultar</span><button class="add-button" type="button" data-open="' + esc(p.id) + '">CONSULTAR +</button></div></div></article>').join('');
@@ -52,9 +52,9 @@
   function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); document.body.classList.remove('no-scroll'); }
   function openProduct(id) {
     const p = products.find(x => x.id === id); if (!p) return; activeProduct = p;
-    $('#modalImage').innerHTML = '<div class="supplier-modal-card"><span>BOLEIRO LV MANTOS</span><strong>' + esc(p.club) + '</strong><small>FOTOS ORIGINAIS NO ÁLBUM DO FORNECEDOR</small><a class="supplier-open-link" href="' + esc(p.supplierUrl) + '" target="_blank" rel="noopener noreferrer">VER FOTOS E DETALHES ↗</a></div>';
+    $('#modalImage').innerHTML = p.images && p.images.length ? '<div class="modal-gallery">' + p.images.map((src, i) => '<img src="' + esc(src) + '" alt="' + esc(p.name) + ' — foto ' + (i + 1) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">').join('') + '</div>' : '<div class="image-placeholder modal-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTOS AINDA NÃO DISPONÍVEIS</small></div>';
     $('#modalTitle').textContent = p.name;
-    $('#modalDescription').textContent = 'Referência do catálogo do fornecedor: álbum ' + p.supplierAlbumId + '. Consulte o álbum original para confirmar fotos, versão, tamanhos, preço e disponibilidade antes de fazer o pedido.';
+    $('#modalDescription').textContent = (p.images && p.images.length ? p.images.length + ' fotos deste modelo.' : 'Ainda não há fotos recuperadas deste modelo.') + ' Confirme versão, tamanhos, preço e disponibilidade com a loja antes de fazer o pedido.';
     $('#modalPrice').textContent = 'A CONSULTAR'; $('#modalSizes').textContent = 'A CONFIRMAR'; $('#modalQuantity').value = 1;
     $('.modal-footnote').textContent = 'Adicionar à lista registra apenas uma solicitação de consulta; não confirma estoque ou compra.';
     $('#productModalBackdrop').classList.add('open'); document.body.classList.add('no-scroll');
@@ -66,7 +66,7 @@
   function contactMessage() { openWhatsApp('Olá! Gostaria de consultar os modelos da Boleiro LV Mantos.'); }
   function checkout() {
     if (!cart.length) { toastMsg('Adicione pelo menos um item à sua lista.'); return; }
-    const lines = cart.map(item => { const p = products.find(x => x.id === item.id); return p ? '• ' + p.name + ' — quantidade: ' + item.qty + '\n' + p.supplierUrl : ''; }).filter(Boolean);
+    const lines = cart.map(item => { const p = products.find(x => x.id === item.id); return p ? '• ' + p.name + ' — quantidade: ' + item.qty : ''; }).filter(Boolean);
     openWhatsApp('Olá! Quero consultar estes itens da Boleiro LV Mantos:\n\n' + lines.join('\n\n') + '\n\nPor favor, confirme preço, versão, tamanhos, disponibilidade e entrega. Esta mensagem não confirma compra.');
   }
   grid.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProduct(b.dataset.open); });
