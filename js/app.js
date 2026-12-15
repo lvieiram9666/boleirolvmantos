@@ -244,11 +244,17 @@
       }).join('');
     }
     const summary = $('#cartSummary');
+    const checkoutForm = $('#checkoutForm');
+    if (checkoutForm) checkoutForm.hidden = cart.length === 0;
     if (summary) {
-      const totals = cartTotals();
-      summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-        '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
-        '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>';
+      if (!cart.length) {
+        summary.innerHTML = '';
+      } else {
+        const totals = cartTotals();
+        summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
+          '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
+          '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>';
+      }
     }
   }
   function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.classList.add('no-scroll'); }
