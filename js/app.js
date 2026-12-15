@@ -31,14 +31,22 @@
   }
   function isFavorite(id) { return favorites.includes(id); }
   function syncFavoriteButtons() {
-    $('[data-favorite]').forEach(button => {
+    $$('[data-favorite]').forEach(button => {
       const active = isFavorite(button.dataset.favorite);
       button.classList.toggle('is-favorite', active);
       button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', active ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
       const text = button.querySelector('[data-favorite-label]');
       if (text) text.textContent = active ? 'SALVO NOS FAVORITOS' : 'ADICIONAR AOS FAVORITOS';
-      else button.textContent = active ? '♥' : '♡';
+      else button.innerHTML = '<span aria-hidden="true">' + (active ? '♥' : '♡') + '</span>';
     });
+    const detailButton = $('#modalFavoriteButton');
+    if (detailButton && activeProduct) {
+      const active = isFavorite(activeProduct.id);
+      detailButton.classList.toggle('is-favorite', active);
+      detailButton.setAttribute('aria-pressed', String(active));
+      detailButton.innerHTML = '<span aria-hidden="true">' + (active ? '♥' : '♡') + '</span><span data-favorite-label>' + (active ? 'SALVO NOS FAVORITOS' : 'ADICIONAR AOS FAVORITOS') + '</span>';
+    }
   }
   function toggleFavorite(id) {
     if (!products.some(product => product.id === id)) return;
@@ -314,6 +322,7 @@
     $('#modalQuantity').value = 1;
     $('#modalFavoriteButton').dataset.favorite = p.id;
     $('#modalFavoriteButton').classList.toggle('is-favorite', isFavorite(p.id));
+    $('#modalFavoriteButton').dataset.productId = p.id;
     $('#modalFavoriteButton').setAttribute('aria-pressed', String(isFavorite(p.id)));
     $('#modalFavoriteButton').innerHTML = isFavorite(p.id)
       ? '<span aria-hidden="true">♥</span><span data-favorite-label>SALVO NOS FAVORITOS</span>'
