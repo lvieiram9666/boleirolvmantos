@@ -12,7 +12,7 @@
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
     ['palmeiras','Palmeiras'],['santos','Santos'],['sao-paulo','São Paulo'],['vasco','Vasco da Gama']
   ];
-  let activeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
+  let activeFilter = 'all', activeTypeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
   function loadCart() {
     try { const items = JSON.parse(localStorage.getItem('boleiro_lv_list') || '[]'); return Array.isArray(items) ? items.filter(x => products.some(p => p.id === x.id)) : []; }
     catch { return []; }
@@ -75,11 +75,29 @@
     return new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(cents / 100);
   }
   function cartTotals() {
-    const subtotal = cart.reduce((sum, item) => {
+    const unitPrices = [];
+    cart.forEach(item => {
       const product = products.find(p => p.id === item.id);
-      return sum + (product ? productPriceCents(product) * item.qty : 0);
-    }, 0);
-    return { subtotal, shipping: 0, total: subtotal, quantity: cart.reduce((n,item) => n + item.qty, 0) };
+      if (!product) return;
+      const unit = productPriceCents(product);
+      for (let i = 0; i < item.qty; i++) unitPrices.push(unit);
+    });
+    const subtotal = unitPrices.reduce((sum, price) => sum + price, 0);
+    let total = 0;
+    for (let i = 0; i < unitPrices.length; i += 3) {
+      const group = unitPrices.slice(i, i + 3);
+      const groupSubtotal = group.reduce((sum, price) => sum + price, 0);
+      total += group.length === 3 ? Math.min(groupSubtotal, 30000) : groupSubtotal;
+    }
+    const quantity = unitPrices.length;
+    return {
+      subtotal,
+      discount: subtotal - total,
+      shipping: 0,
+      total,
+      quantity,
+      bundles: Math.floor(quantity / 3)
+    };
   }
   function validCPF(value) {
     const cpf = String(value || '').replace(/\D/g, '');
@@ -112,6 +130,14 @@
         '<button class="filter-chip" data-filter="' + c[0] + '"' +
         (hasClub[c[0]] ? '' : ' disabled') + '>' + esc(c[1]) + '</button>'
       ).join('');
+    const select = $('#catalogClubFilter');
+    if (select) {
+      select.innerHTML = '<option value="all">Todos os times</option>' +
+        clubs.filter(c => hasClub[c[0]]).map(c =>
+          '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'
+        ).join('');
+      select.value = activeFilter;
+    }
   }
   function describeProduct(product) {
     const name = String(product.name || "").toLocaleLowerCase("pt-BR");
@@ -251,6 +277,7 @@
     let list = products.slice();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
+    if (activeTypeFilter !== 'all') list = list.filter(p => normalizeSearch(p.name).includes('retro') === (activeTypeFilter === 'retro'));
     if (q) {
       const terms = q.split(/\s+/).filter(Boolean);
       list = list.filter(p => {
@@ -288,8 +315,10 @@
       } else {
         const totals = cartTotals();
         summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
+          (totals.discount > 0 ? '<div class="combo-discount-line"><span>Combo de 3 camisas (' + totals.bundles + (totals.bundles === 1 ? ' combo' : ' combos') + ')</span><strong>−' + formatPrice(totals.discount) + '</strong></div>' : '') +
           '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
-          '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>';
+          '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>' +
+          (totals.bundles > 0 ? '<small class="combo-note">A cada 3 camisas, o combo sai por R$ 300.</small>' : '<small class="combo-note">Adicione 3 camisas para ativar o combo de R$ 300.</small>');
       }
     }
   }
@@ -387,6 +416,7 @@
       ...lines,
       '',
       'Subtotal: ' + formatPrice(totals.subtotal),
+      ...(totals.discount > 0 ? ['Desconto do combo (' + totals.bundles + ' grupo(s) de 3 camisas por R$ 300): -' + formatPrice(totals.discount)] : []),
       'Frete: GRÁTIS para todo o Brasil',
       'Total estimado: ' + formatPrice(totals.total),
       '',
@@ -447,7 +477,8 @@
     const b = e.target.closest('[data-filter]');
     if (!b || b.disabled) return;
     activeFilter = b.dataset.filter;
-    $$('.filter-chip').forEach(x => x.classList.toggle('selected', x === b));
+    $('#catalogClubFilter').value = activeFilter;
+    $('.filter-chip').forEach(x => x.classList.toggle('selected', x.dataset.filter === activeFilter));
     currentPage = 1;
     renderProducts();
     $('#clubMenu').classList.remove('open');
@@ -459,7 +490,8 @@
     if (headerSearch) headerSearch.value = query;
     if (normalizeSearch(query)) {
       activeFilter = 'all';
-      $$('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
+      $('#catalogClubFilter').value = 'all';
+      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
     }
     currentPage = 1;
     renderProducts();
@@ -471,6 +503,17 @@
     $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
   });
   sort.addEventListener('change', () => { currentPage = 1; renderProducts(); });
+  $('#catalogClubFilter').addEventListener('change', e => {
+    activeFilter = e.target.value;
+    $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
+    currentPage = 1;
+    renderProducts();
+  });
+  $('#shirtTypeFilter').addEventListener('change', e => {
+    activeTypeFilter = e.target.value;
+    currentPage = 1;
+    renderProducts();
+  });
   pagination.addEventListener('click', e => { const b=e.target.closest('[data-page]'); if(!b||b.disabled)return; currentPage=Number(b.dataset.page)||1; renderProducts(); $('#camisas').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#openCart').addEventListener('click', openDrawer); $('#closeCart').addEventListener('click', closeDrawer); backdrop.addEventListener('click', closeDrawer);
   $('#closeProductModal').addEventListener('click', closeProduct); $('#productModalBackdrop').addEventListener('click', e => { if (e.target.id === 'productModalBackdrop') closeProduct(); });
