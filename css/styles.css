@@ -478,3 +478,42 @@ body{background:#09090c;color:#f8f8fa}
  .brand-showcase-logo{min-height:180px}
  .brand-showcase-logo img{height:210px;width:min(82%,360px)}
 }
+
+/* Ajustes da vitrine promocional e retorno dos Mantos Retrô */
+.promo-placement{max-width:1480px;margin:0 auto;padding:18px 12px 26px}
+.promo-placement-heading{display:none}
+.promo-placement .promo-hero{height:clamp(340px,34vw,440px);width:100%;border-radius:12px;isolation:isolate}
+.promo-placement .promo-hero-image{inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%;transform:none}
+.promo-placement .promo-hero-shade{background:linear-gradient(90deg,rgba(0,0,0,.02) 0%,rgba(0,0,0,.04) 42%,rgba(0,0,0,.48) 68%,rgba(0,0,0,.88) 100%)}
+.promo-placement .promo-hero-copy{right:4.5%;left:auto;top:auto;bottom:7%;transform:none;width:min(38%,470px);align-items:flex-start;gap:0}
+.promo-placement .promo-kicker{color:#fff;font-size:10px;letter-spacing:1.8px}
+.promo-placement .promo-hero-copy h1{margin:8px 0 0;font-size:clamp(34px,4vw,58px);line-height:.9}
+.promo-placement .promo-hero-copy h1 strong{font-size:clamp(64px,7vw,100px);color:#ed1b35}
+.promo-placement .promo-ribbon{margin-top:8px;background:#ed1b35;font-size:clamp(18px,2vw,28px)}
+.promo-placement .promo-hero-copy p{margin:10px 0 12px;color:#fff;font-size:13px}
+.promo-placement .promo-hero-cta{border-color:#ed1b35;background:#ed1b35;color:#fff}
+.promo-placement .promo-hero-cta:hover{background:#fff;color:#111;border-color:#fff}
+.promo-placement .promo-hero-copy small{display:none}
+.retro-shelf{padding-top:58px;padding-bottom:64px}
+.retro-feature{grid-template-columns:1.05fr repeat(3,minmax(0,1fr));gap:12px;min-height:270px;padding:20px 24px;background:radial-gradient(ellipse at 70% 35%,#29232a 0,#15151a 60%,#09090c 100%);border-radius:12px}
+.retro-feature-copy>span{color:#ed1b35}
+.retro-feature-copy em{color:#ed1b35}
+.retro-feature-copy p{display:block}
+.retro-feature-copy a{background:#ed1b35;color:#fff}
+.retro-feature-shirt{height:230px;min-height:0;background:transparent}
+.retro-feature-shirt img{max-height:230px;object-fit:contain}
+.retro-feature-shirt span{background:#111;color:#fff}
+@media(max-width:760px){
+ .promo-placement{padding:12px 10px 18px}
+ .promo-placement .promo-hero{height:390px}
+ .promo-placement .promo-hero-image{object-position:42% center}
+ .promo-placement .promo-hero-shade{background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.72) 40%,rgba(0,0,0,.08) 100%)}
+ .promo-placement .promo-hero-copy{left:18px;right:18px;bottom:18px;width:auto}
+ .promo-placement .promo-hero-copy h1{font-size:31px}
+ .promo-placement .promo-hero-copy h1 strong{font-size:66px}
+ .retro-feature{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:12px;min-height:0}
+ .retro-feature-copy{grid-column:1/-1;padding:12px 8px}
+ .retro-feature-copy strong{font-size:38px}
+ .retro-feature-shirt{height:150px}
+ .retro-feature-shirt span{font-size:8px}
+}
