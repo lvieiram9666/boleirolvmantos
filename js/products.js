@@ -151,9 +151,6 @@
   function productImagePaths(albumId) {
     const total = imageCounts[albumId] || 0;
     if (!total || !imageFolders[albumId]) return [];
-    if (albumId === "266278726") {
-      return ["assets/camisas/" + encodeURIComponent(imageFolders[albumId]) + "/266278726_black.webp"];
-    }
     const order = total > 1 ? [2, 1, ...Array.from({length: total - 2}, (_, i) => i + 3)] : [1];
     return order.map(number => "assets/camisas/" + encodeURIComponent(imageFolders[albumId]) + "/" + albumId + "_" + String(number).padStart(2, "0") + ".webp");
   }
