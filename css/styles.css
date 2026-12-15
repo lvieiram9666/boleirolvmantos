@@ -444,3 +444,37 @@ body{background:#101013;color:#f7f7f7}
 .promo-placement-heading p{margin:0;color:#d2d0d5;font-size:12px}
 .promo-placement .promo-hero{height:clamp(260px,30vw,350px);border-radius:12px}
 @media(max-width:720px){.brand-showcase{min-height:220px;padding:20px 12px}.brand-showcase img{height:210px;width:min(100%,520px)}.promo-placement{padding:20px 12px}.promo-placement-heading{margin-bottom:13px}.promo-placement .promo-hero{height:270px;border-radius:9px}.promo-placement .promo-hero-copy{right:4%;width:48%}.promo-placement .promo-hero-copy h1{font-size:clamp(23px,6vw,34px)}.promo-placement .promo-hero-copy h1 strong{font-size:clamp(42px,10vw,62px)}}
+
+
+/* Identidade visual consistente: vermelho, preto e branco */
+:root{--gold:#ed1b35}
+body{background:#09090c;color:#f8f8fa}
+.brand-showcase{max-width:1480px;min-height:440px;margin:0 auto;padding:58px clamp(24px,6vw,86px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:30px;align-items:center;background:linear-gradient(110deg,#09090c 0%,#151519 62%,#09090c 100%)}
+.brand-showcase-copy{max-width:650px;color:#fff}
+.brand-showcase-kicker{display:inline-block;color:#ed1b35;font-size:11px;font-weight:900;letter-spacing:2.5px}
+.brand-showcase-copy h1{margin:18px 0 18px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(56px,7.5vw,92px);line-height:.86;letter-spacing:-1.5px;font-weight:900;color:#fff}
+.brand-showcase-copy h1 em{font-style:normal;color:#ed1b35}
+.brand-showcase-copy p{max-width:560px;margin:0 0 25px;color:#d0d0d5;font-size:15px;line-height:1.8}
+.brand-showcase-cta{display:inline-flex;align-items:center;gap:14px;padding:13px 19px;background:#ed1b35;color:#fff;font-size:11px;font-weight:900;letter-spacing:.8px;border-radius:3px;transition:background .2s,transform .2s}
+.brand-showcase-cta:hover{background:#bd1128;transform:translateY(-2px)}
+.brand-showcase-logo{min-height:300px;display:flex;align-items:center;justify-content:center}
+.brand-showcase-logo img{display:block;width:min(100%,470px);height:340px;object-fit:contain;object-position:center;filter:drop-shadow(0 15px 30px #0009)}
+.promo-placement-heading>span{color:#ed1b35}
+.promo-placement-heading h2 strong{color:#ed1b35}
+.promo-ribbon{background:#ed1b35;color:#fff}
+.promo-hero-copy h1 strong{color:#ed1b35}
+.promo-hero-cta{border-color:#ed1b35;color:#fff}
+.promo-hero-cta:hover{background:#ed1b35;color:#fff}
+.catalog{background:#09090c;color:#fff}
+.catalog-title svg{stroke:#fff}
+.catalog-title h2{color:#fff}
+.catalog-pagination .active,.page-number.active{background:#ed1b35;border-color:#ed1b35;color:#fff}
+@media(max-width:760px){
+ .brand-showcase{min-height:0;padding:42px 20px 30px;grid-template-columns:1fr;gap:10px;text-align:center}
+ .brand-showcase-copy{margin:0 auto}
+ .brand-showcase-copy h1{font-size:clamp(52px,13vw,76px)}
+ .brand-showcase-copy p{font-size:13px;margin-left:auto;margin-right:auto}
+ .brand-showcase-cta{margin:0 auto}
+ .brand-showcase-logo{min-height:180px}
+ .brand-showcase-logo img{height:210px;width:min(82%,360px)}
+}
