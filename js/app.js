@@ -97,32 +97,19 @@
     const retroFeature = $('#retroFeature');
     if (!retroFeature) return;
 
-    // Prioriza camisas retrô com arquivos locais associados.
+    // Mostra somente as camisas, sem repetir o título que já existe no cabeçalho da seção.
     const retro = products.filter(p =>
       /retr[oô]/i.test(p.name || '') &&
       Array.isArray(p.images) &&
       p.images.length > 0
     ).slice(0, 3);
 
-    retroFeature.innerHTML =
-      '<div class="retro-feature-copy"><span>PRA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
-      retro.map(p => {
-        const imageList = p.images.map(src => esc(src)).join('|');
-        return '<a class="retro-feature-shirt" href="#camisas" data-retro-product="' + esc(p.id) + '" aria-label="Ver ' + esc(p.name) + '">' +
-          '<img src="' + esc(p.images[0]) + '" data-image-fallbacks="' + imageList + '" alt="' + esc(p.name) + '" loading="eager" decoding="async">' +
-          '<span>' + esc(p.club) + '</span></a>';
-      }).join('');
-
-    // Se algum arquivo estiver indisponível, tenta automaticamente as demais fotos do mesmo álbum.
-    $$('.retro-feature-shirt img', retroFeature).forEach(img => {
-      const candidates = (img.dataset.imageFallbacks || '').split('|').filter(Boolean);
-      let attempt = 0;
-      img.addEventListener('error', function retryImage() {
-        attempt += 1;
-        if (attempt < candidates.length) img.src = candidates[attempt];
-        else img.closest('.retro-feature-shirt')?.classList.add('image-unavailable');
-      });
-    });
+    retroFeature.innerHTML = retro.map(p =>
+      '<a class="retro-feature-shirt" href="#camisas" data-open="' + esc(p.id) + '" aria-label="Ver detalhes de ' + esc(p.name) + '">' +
+        '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="eager" decoding="async">' +
+        '<span>' + esc(p.club) + '</span>' +
+      '</a>'
+    ).join('');
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
@@ -181,7 +168,7 @@
     const addButton = e.target.closest('[data-add-card]');
     if (addButton) { addToCart(addButton.dataset.addCard, 1); return; }
     const detailButton = e.target.closest('[data-open]');
-    if (detailButton) openProduct(detailButton.dataset.open);
+    if (detailButton) { e.preventDefault(); openProduct(detailButton.dataset.open); }
   });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   $('#clubMenuToggle').addEventListener('click', () => {
