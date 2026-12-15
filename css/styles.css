@@ -643,3 +643,63 @@ body{background:#09090c;color:#f8f8fa}
   .promo-placement .promo-hero-copy h1{font-size:34px !important}
   .promo-placement .promo-hero-copy h1 strong{font-size:68px !important}
 }
+
+/* Homepage de destaques em carrossel — identidade Boleiro LV */
+.home-highlights{max-width:1480px;margin:0 auto;padding:28px clamp(12px,2vw,28px) 22px;color:#fff}
+.highlights-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 14px}
+.highlights-eyebrow{display:block;color:#ed1b35;font-size:9px;font-weight:900;letter-spacing:2px}
+.highlights-heading h2{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(28px,3.2vw,40px);line-height:.95;margin:6px 0 0;color:#fff}
+.highlights-heading h2 em{color:#ed1b35;font-style:normal}
+.highlights-controls{display:flex;gap:8px}
+.highlights-controls button{width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:#17171d;color:#fff;font-size:27px;line-height:1;display:grid;place-items:center;transition:.2s}
+.highlights-controls button:hover{background:#ed1b35;border-color:#ed1b35}
+.highlights-viewport{width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:18px;outline:none}
+.highlights-viewport::-webkit-scrollbar{display:none}
+.highlights-viewport:focus-visible{outline:2px solid #ed1b35;outline-offset:3px}
+.highlights-track{display:flex;gap:0;width:100%}
+.highlight-slide{position:relative;isolation:isolate;flex:0 0 100%;min-width:100%;min-height:clamp(330px,35vw,465px);padding:clamp(28px,4.5vw,64px);display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);align-items:center;gap:20px;overflow:hidden;border-radius:18px;scroll-snap-align:start;background:#111116}
+.highlight-slide:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.95}
+.highlight-promo{background:linear-gradient(115deg,#111116 0%,#211019 48%,#620f25 100%)}
+.highlight-promo:before{background:radial-gradient(circle at 79% 48%,rgba(237,27,53,.26),transparent 42%),linear-gradient(90deg,transparent,rgba(0,0,0,.18))}
+.highlight-retro{background:linear-gradient(112deg,#09090c 0%,#17171d 54%,#3a101b 100%)}
+.highlight-retro:before{background:radial-gradient(circle at 82% 42%,rgba(237,27,53,.22),transparent 38%)}
+.highlight-new{background:linear-gradient(112deg,#3d0b18 0%,#161116 55%,#09090c 100%)}
+.highlight-new:before{background:radial-gradient(circle at 78% 43%,rgba(237,27,53,.25),transparent 40%)}
+.highlight-copy{position:relative;z-index:2;max-width:570px}
+.highlight-kicker{display:inline-flex;align-items:center;gap:9px;color:#fff;font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.highlight-kicker:before{content:"";width:24px;height:3px;background:#ed1b35}
+.highlight-copy h1,.highlight-copy h2{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(43px,5.2vw,76px);font-weight:900;letter-spacing:-1px;line-height:.88;color:#fff;margin:15px 0 12px}
+.highlight-copy h1 em,.highlight-copy h2 em{color:#ed1b35;font-style:normal}
+.highlight-copy p{max-width:450px;color:#dedee3;font-size:clamp(12px,1.05vw,14px);line-height:1.7;margin:0 0 22px}
+.highlight-cta{display:inline-flex;align-items:center;gap:18px;padding:13px 18px;background:#ed1b35;color:#fff;border:1px solid #ed1b35;font-size:10px;font-weight:900;letter-spacing:1px;transition:.2s}
+.highlight-cta:hover{background:#fff;color:#111;border-color:#fff}
+.highlight-cta span{font-size:17px;line-height:10px}
+.highlight-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:clamp(8px,1.5vw,20px);min-width:0}
+.highlight-product{height:clamp(210px,25vw,330px);min-width:0;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:12px;transition:transform .2s,border-color .2s,background .2s}
+.highlight-product:hover{transform:translateY(-5px);border-color:#ed1b35;background:rgba(255,255,255,.12)}
+.highlight-product img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 16px 16px rgba(0,0,0,.4))}
+.highlight-index{position:absolute;right:24px;bottom:18px;color:rgba(255,255,255,.5);font-size:9px;letter-spacing:2px;font-weight:800}
+.highlights-footer{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:13px 3px 0}
+.highlight-dots{display:flex;align-items:center;gap:7px}
+.highlight-dots button{width:8px;height:8px;border:0;padding:0;border-radius:20px;background:#55555e;cursor:pointer;transition:width .2s,background .2s}
+.highlight-dots button[aria-current="true"]{width:26px;background:#ed1b35}
+.highlights-footer>span{font-size:9px;color:#888891;letter-spacing:.35px}
+@media(max-width:800px){
+ .home-highlights{padding:18px 10px 15px}
+ .highlight-slide{grid-template-columns:1fr;gap:16px;padding:25px 20px 34px;min-height:0}
+ .highlight-copy{max-width:none}
+ .highlight-copy h1,.highlight-copy h2{font-size:clamp(38px,10vw,56px);margin:10px 0}
+ .highlight-copy p{font-size:12px;margin-bottom:14px}
+ .highlight-products{gap:7px}
+ .highlight-product{height:clamp(130px,34vw,190px);padding:5px;border-radius:8px}
+ .highlight-index{right:15px;bottom:12px}
+ .highlights-footer>span{max-width:60%;text-align:right;line-height:1.4}
+ .highlights-controls button{width:36px;height:36px}
+}
+@media(max-width:420px){
+ .highlight-slide{padding:22px 14px 32px}
+ .highlight-product{height:132px}
+ .highlight-products{gap:5px}
+ .highlight-copy h1,.highlight-copy h2{font-size:38px}
+ .highlight-cta{font-size:9px;padding:11px 12px}
+}
