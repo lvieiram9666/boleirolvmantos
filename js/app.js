@@ -96,10 +96,33 @@
   function renderHomeShelves() {
     const retroFeature = $('#retroFeature');
     if (!retroFeature) return;
-    const retro = products.filter(p => /retr[oô]/i.test(p.name) && p.images && p.images.length).slice(0,3);
+
+    // Prioriza camisas retrô com arquivos locais associados.
+    const retro = products.filter(p =>
+      /retr[oô]/i.test(p.name || '') &&
+      Array.isArray(p.images) &&
+      p.images.length > 0
+    ).slice(0, 3);
+
     retroFeature.innerHTML =
-      '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
-      retro.map(p => '<a class="retro-feature-shirt" href="#camisas" data-retro-product="' + esc(p.id) + '" aria-label="Ver ' + esc(p.name) + '"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"><span>' + esc(p.club) + '</span></a>').join('');
+      '<div class="retro-feature-copy"><span>PRA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
+      retro.map(p => {
+        const imageList = p.images.map(src => esc(src)).join('|');
+        return '<a class="retro-feature-shirt" href="#camisas" data-retro-product="' + esc(p.id) + '" aria-label="Ver ' + esc(p.name) + '">' +
+          '<img src="' + esc(p.images[0]) + '" data-image-fallbacks="' + imageList + '" alt="' + esc(p.name) + '" loading="eager" decoding="async">' +
+          '<span>' + esc(p.club) + '</span></a>';
+      }).join('');
+
+    // Se algum arquivo estiver indisponível, tenta automaticamente as demais fotos do mesmo álbum.
+    $$('.retro-feature-shirt img', retroFeature).forEach(img => {
+      const candidates = (img.dataset.imageFallbacks || '').split('|').filter(Boolean);
+      let attempt = 0;
+      img.addEventListener('error', function retryImage() {
+        attempt += 1;
+        if (attempt < candidates.length) img.src = candidates[attempt];
+        else img.closest('.retro-feature-shirt')?.classList.add('image-unavailable');
+      });
+    });
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
