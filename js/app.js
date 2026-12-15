@@ -371,7 +371,7 @@
       const p = products.find(x => x.id === item.id);
       if (!p) return '';
       const unit = productPriceCents(p);
-      return '• ' + p.name + ' | ' + item.qty + ' un. × ' + formatPrice(unit) + ' = ' + formatPrice(unit * item.qty);
+      return '• ' + p.name + ' | tamanho: ' + (item.size || 'A confirmar') + ' | ' + item.qty + ' un. × ' + formatPrice(unit) + ' = ' + formatPrice(unit * item.qty);
     }).filter(Boolean);
     const message = [
       'Olá! Quero finalizar meu pedido na Boleiro LV Mantos.',
