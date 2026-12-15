@@ -992,3 +992,41 @@ body{background:#09090c;color:#f8f8fa}
   #productModalBackdrop .modal-main-image{min-height:245px}
   #productModalBackdrop .modal-content{padding:22px 17px 30px}
 }
+
+/* Títulos mais legíveis e seção institucional */
+#catalog .catalog-title h2{font-size:clamp(36px,3.6vw,46px);line-height:1}
+#catalog .product-info h3{font-size:18px!important;line-height:1.22!important}
+#catalog .product-title-button{font-size:inherit!important}
+.highlights-heading h2{font-size:clamp(36px,3.6vw,46px)}
+#productModalBackdrop .modal-content h3{font-size:clamp(42px,4.8vw,66px)}
+#catalog .product-image{cursor:zoom-in}
+#catalog .product-image:focus-visible{outline:3px solid #ed1b35;outline-offset:3px}
+.about-section{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);
+  align-items:center;
+  gap:clamp(24px,5vw,72px);
+  max-width:1480px;
+  margin:34px auto 42px;
+  padding:clamp(28px,5vw,68px) clamp(20px,4vw,58px);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  background:linear-gradient(115deg,#111116 0%,#191117 60%,#2c0d17 100%);
+}
+.about-copy{max-width:680px}
+.about-copy .eyebrow{display:flex;align-items:center;gap:9px;color:#ed1b35;font-size:10px;font-weight:900;letter-spacing:2px}
+.about-copy .eyebrow span{display:inline-block;width:25px;height:3px;background:#ed1b35}
+.about-copy h2{margin:12px 0 16px;color:#fff;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(42px,5vw,66px);font-weight:900;line-height:.92}
+.about-copy h2 em{color:#ed1b35;font-style:normal}
+.about-copy p{max-width:620px;margin:0;color:#d0cfd5;font-size:clamp(14px,1.25vw,17px);line-height:1.85}
+.about-logo{display:flex;align-items:center;justify-content:center;min-width:0}
+.about-logo img{display:block;width:min(100%,430px);max-height:390px;object-fit:contain;filter:drop-shadow(0 16px 28px rgba(0,0,0,.35))}
+@media(max-width:760px){
+  #catalog .catalog-title h2{font-size:36px}
+  #catalog .product-info h3{font-size:16px!important}
+  .highlights-heading h2{font-size:34px}
+  .about-section{grid-template-columns:minmax(0,1fr);gap:12px;margin:22px 12px 30px;padding:28px 22px;border-radius:12px}
+  .about-copy h2{font-size:48px}
+  .about-copy p{font-size:14px;line-height:1.75}
+  .about-logo img{width:min(78%,330px);max-height:280px}
+}
