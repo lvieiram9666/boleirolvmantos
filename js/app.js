@@ -314,7 +314,6 @@
     $('#modalDescription').textContent = 'Modelo ' + p.club + '. Frete grátis para todo o Brasil. Consulte a disponibilidade final com nossa equipe.';
     $('#modalPrice').textContent = formatPrice(productPriceCents(p));
     const sizes = Array.isArray(p.sizes) ? p.sizes : [];
-    $('#modalSizes').textContent = sizes.length ? sizes.join(', ') : 'A confirmar com a loja';
     const select = $('#modalSizeSelect');
     select.innerHTML = sizes.length
       ? '<option value="" selected disabled>Selecione um tamanho</option>' + sizes.map(size => '<option value="' + esc(size) + '">' + esc(size) + '</option>').join('')
