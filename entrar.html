@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#09090c">
+<title>Entrar ou cadastrar | Boleiro LV Mantos</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css?v=1">
+</head>
+<body class="auth-page">
+<header class="auth-topbar"><a href="./" class="auth-brand">BOLEIRO<span>LV MANTOS</span></a><a class="auth-back" href="./">← Voltar à loja</a></header>
+<main class="auth-shell"><section class="auth-card" aria-labelledby="authTitle">
+<span class="auth-eyebrow">ÁREA DO CLIENTE</span><h1 id="authTitle">SUA CONTA</h1>
+<p class="auth-description">Entre ou crie seu cadastro para acessar sua área pessoal.</p>
+<form id="authForm">
+<fieldset style="border:0;padding:0;margin:0"><legend style="position:absolute;clip:rect(0,0,0,0)">Tipo de acesso</legend>
+<div class="auth-modes"><label><input type="radio" name="authMode" value="login" checked> Entrar</label><label><input type="radio" name="authMode" value="register"> Criar conta</label></div></fieldset>
+<label class="auth-field">E-mail<input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="voce@exemplo.com"></label>
+<label class="auth-field">Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Sua senha"></label>
+<button class="auth-action" id="authSubmit" type="submit">CONTINUAR COM E-MAIL</button>
+</form>
+<p role="status" aria-live="polite" id="authStatus" class="auth-status"></p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js?v=1"></script><script src="js/auth-pages.js?v=1"></script>
+</body></html>
