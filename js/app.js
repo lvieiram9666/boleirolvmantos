@@ -321,6 +321,8 @@
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
     if (activeTypeFilter === 'kids') list = list.filter(p => /\b(infantil|bebe|kids|baby|juvenil)\b/.test(normalizeSearch(p.name)));
+    else if (activeTypeFilter === 'women') list = list.filter(p => /\b(feminin[ao]s?|women|womens)\b/.test(normalizeSearch(p.name)));
+    else if (activeTypeFilter === 'shorts') list = list.filter(p => /^(shorts?|bermudas?)\b/.test(normalizeSearch(p.name)));
     else if (activeTypeFilter !== 'all') list = list.filter(p => normalizeSearch(p.name).includes('retro') === (activeTypeFilter === 'retro'));
     if (q) {
       const terms = q.split(/\s+/).filter(Boolean);
