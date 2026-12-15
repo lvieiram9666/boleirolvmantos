@@ -9,5 +9,5 @@ window.STORE_CONFIG = {
   instagramUrl: "",   // Ex.: https://www.instagram.com/seuperfil
   email: "",          // E-mail de atendimento, se houver
   city: "",            // Opcional: cidade/UF para informações de retirada
-  shippingMessage: "Consulte o prazo e o valor da entrega no atendimento."
+  shippingMessage: "Frete grátis para todo o Brasil. Prazo confirmado no atendimento."
 };
