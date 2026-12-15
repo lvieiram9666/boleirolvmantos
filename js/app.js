@@ -193,7 +193,7 @@
     $('#clubMenu').classList.remove('open');
     $('#clubMenuToggle').setAttribute('aria-expanded', 'false');
   });
-  homeLaunchGrid.addEventListener('click', e => {
+  if (homeLaunchGrid) homeLaunchGrid.addEventListener('click', e => {
     const card = e.target.closest('[data-club-jump]');
     if (!card) return;
     e.preventDefault();
