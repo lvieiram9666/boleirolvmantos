@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#09090c">
+<title>Minha Conta | Boleiro LV Mantos</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css?v=1">
+</head>
+<body class="auth-page">
+<header class="auth-topbar"><a href="./" class="auth-brand">BOLEIRO<span>LV MANTOS</span></a><a class="auth-back" href="./">← Voltar à loja</a></header>
+<main class="auth-shell"><section class="auth-card" aria-labelledby="accountTitle">
+<span class="auth-eyebrow">ÁREA DO CLIENTE</span><h1 id="accountTitle">MINHA CONTA</h1>
+<div id="accountContent" hidden>
+<p class="auth-description">Sua área pessoal é protegida por autenticação e permissões do Supabase.</p>
+<div class="account-detail"><strong>E-mail cadastrado</strong><span id="accountEmail"></span></div>
+<form id="profileForm" hidden><label class="auth-field">Seu nome<input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?"></label><button class="auth-action" id="profileSave" type="submit">SALVAR MEU NOME</button></form>
+<button type="button" id="accountLogout" class="auth-action auth-logout">SAIR DA CONTA</button>
+</div>
+<p role="status" aria-live="polite" id="authStatus" class="auth-status">Verificando seu acesso…</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js?v=1"></script><script src="js/auth-pages.js?v=1"></script>
+</body></html>
