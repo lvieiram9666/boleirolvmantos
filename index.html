@@ -48,6 +48,7 @@
         <a href="#duvidas" class="nav-link">Fale Conosco</a>
       </nav>
     </div>
+    <div class="site-shipping-strip"><span>✓</span> FRETE GRÁTIS PARA TODO O BRASIL <i>•</i> ESCOLHA SEU TIME E MONTE SEU CARRINHO</div>
   </header>
 
   <main>
@@ -117,7 +118,7 @@
 
 <section class="catalog section-wrap" id="camisas">
       <div class="catalog-topline"><span id="visibleCount" hidden aria-live="polite">0</span>
-        <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Nossos produtos</h2></div>
+        <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Escolha seu manto</h2></div>
         <label class="sort-control">ORDENAR POR <select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Mais recentes</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
       </div>
       <div class="product-grid" id="productGrid" aria-live="polite"></div><nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
@@ -129,7 +130,7 @@
       <div class="faq-list">
         <details><summary>Quais modelos de camisa estão disponíveis?<span>+</span></summary><p>Use os filtros para encontrar seu clube e escolha o modelo que mais combina com você. Nossa equipe confirma os tamanhos e a disponibilidade no atendimento.</p></details>
         <details><summary>Como consulto tamanhos e valores?<span>+</span></summary><p>Abra os detalhes do modelo, adicione ao carrinho e envie a solicitação pelo WhatsApp. Vamos confirmar o valor e os tamanhos disponíveis.</p></details>
-        <details><summary>Como funciona a entrega?<span>+</span></summary><p>As opções, os prazos e o valor de entrega são informados pela nossa equipe durante o atendimento.</p></details>
+        <details><summary>Como funciona a entrega?<span>+</span></summary><p>O site informa frete grátis para todo o Brasil. O prazo e os dados de envio serão confirmados pela equipe durante o atendimento.</p></details>
         <details><summary>As imagens são as fotos exatas dos produtos?<span>+</span></summary><p>As fotos mostram os modelos disponíveis para consulta. Quando houver mais de uma imagem, passe o mouse sobre a camisa para ver outras fotos ou abra os detalhes do produto.</p></details>
       </div>
     </section>
@@ -149,7 +150,24 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Meu carrinho" aria-hidden="true">
     <div class="drawer-head"><div><span class="eyebrow dark-eyebrow"><span></span> SUA SELEÇÃO</span><h3>MEU CARRINHO</h3></div><button class="icon-button" id="closeCart" aria-label="Fechar carrinho">×</button></div>
     <div class="drawer-items" id="drawerItems"><div class="empty-cart"><span>⚽</span><strong>Seu carrinho está vazio.</strong><p>Adicione as camisas que deseja consultar.</p></div></div>
-    <div class="drawer-footer"><p>Os produtos no carrinho são uma solicitação de consulta, não uma compra confirmada. Preço, estoque, tamanho e entrega serão confirmados no atendimento.</p><button class="btn btn-primary full-width" id="checkoutButton">ENVIAR SOLICITAÇÃO PELO WHATSAPP ↗</button><button class="clear-list" id="clearCart">Esvaziar carrinho</button></div>
+    <div class="drawer-footer">
+      <div class="shipping-promise"><span>✓</span><div><strong>FRETE GRÁTIS PARA TODO O BRASIL</strong><small>Sem custo adicional de entrega.</small></div></div>
+      <div class="cart-summary" id="cartSummary"></div>
+      <form class="checkout-form" id="checkoutForm">
+        <h4>Dados para entrega</h4>
+        <label>Nome completo<input type="text" name="customerName" autocomplete="name" placeholder="Seu nome completo" required minlength="3"></label>
+        <label>CPF<input id="checkoutCpf" type="text" name="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></label>
+        <label>Endereço<input type="text" name="address" autocomplete="street-address" placeholder="Rua, número e complemento" required minlength="5"></label>
+        <div class="checkout-address-row">
+          <label>Cidade<input type="text" name="city" autocomplete="address-level2" placeholder="Sua cidade" required></label>
+          <label>UF<input id="checkoutState" type="text" name="state" autocomplete="address-level1" placeholder="RJ" maxlength="2" required></label>
+        </div>
+        <label>CEP<input id="checkoutCep" type="text" name="cep" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9" required></label>
+        <button class="btn btn-primary full-width checkout-submit" id="checkoutButton" type="submit">FINALIZAR PEDIDO ↗</button>
+        <p class="checkout-note">Ao continuar, seus dados e produtos serão preparados em uma mensagem para o WhatsApp da loja. O pedido só será confirmado após o atendimento.</p>
+      </form>
+      <button class="clear-list" id="clearCart" type="button">Esvaziar carrinho</button>
+    </div>
   </aside>
 
   <div class="modal-backdrop" id="productModalBackdrop">
