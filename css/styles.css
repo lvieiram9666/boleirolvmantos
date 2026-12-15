@@ -1121,12 +1121,15 @@ button[data-add-card]{
   max-width:none;
   max-height:none;
   object-fit:cover;
-  object-position:center 38%;
+  object-position:center 30%;
+  margin:0;
+  padding:0;
+  border:0;
   transform:none;
 }
 .highlight-slide.highlight-promo:before{
   z-index:1;
-  background:linear-gradient(90deg,rgba(5,5,8,.90) 0%,rgba(5,5,8,.72) 24%,rgba(5,5,8,.34) 48%,rgba(5,5,8,.04) 78%,transparent 100%);
+  background:linear-gradient(90deg,rgba(5,5,8,.78) 0%,rgba(5,5,8,.60) 24%,rgba(5,5,8,.24) 48%,rgba(5,5,8,.02) 78%,transparent 100%);
 }
 .highlight-slide.highlight-promo .highlight-copy{
   position:relative;
