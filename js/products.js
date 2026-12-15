@@ -135,9 +135,13 @@
     const source = String(title || "");
     const clothingRange = source.match(/\bS\s*[–-]\s*(4XL|4X|XXXL|3XL|2XL|XXL|XL)\b/i);
     if (clothingRange) {
-      const max = clothingRange[1].toUpperCase() === "4X" ? "4XL" : clothingRange[1].toUpperCase();
+      let max = clothingRange[1].toUpperCase();
+      if (max === "4X" || max === "XXXXL") max = "4XL";
+      if (max === "XXXL") max = "3XL";
+      if (max === "2XL") max = "XXL";
       const standard = ["S", "M", "L", "XL", "XXL", "3XL", "4XL"];
-      return standard.slice(0, standard.indexOf(max) + 1);
+      const portuguese = { S:"P", M:"M", L:"G", XL:"GG", XXL:"XGG", "3XL":"XXG", "4XL":"XXXG" };
+      return standard.slice(0, standard.indexOf(max) + 1).map(size => portuguese[size]);
     }
     const numericRange = source.match(/\bSize\s+(\d+)\s*[–-]\s*(\d+)\b/i);
     if (numericRange) {
