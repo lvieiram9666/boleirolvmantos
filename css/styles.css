@@ -557,3 +557,89 @@ body{background:#09090c;color:#f8f8fa}
   #retroFeature .retro-feature-shirt {min-height:150px}
   #retroFeature .retro-feature-shirt img {max-height:170px !important}
 }
+
+/* Vitrine retrô: título único no cabeçalho e somente três camisas clicáveis */
+#retroFeature.retro-feature{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:clamp(12px,2vw,24px) !important;
+  min-height:0 !important;
+  padding:20px !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+}
+#retroFeature .retro-feature-copy{display:none !important}
+#retroFeature .retro-feature-shirt{
+  display:flex !important;
+  position:relative !important;
+  height:clamp(210px,24vw,310px) !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;
+  background:#15151a !important;
+  transition:transform .2s,border-color .2s;
+}
+#retroFeature .retro-feature-shirt:hover{transform:translateY(-4px);border-color:#ed1b35}
+#retroFeature .retro-feature-shirt img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  object-fit:contain !important;
+  padding:12px;
+}
+#retroFeature .retro-feature-shirt span{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  background:#09090c;color:#fff;padding:6px 12px;border-radius:30px;
+  font-size:10px;font-weight:800;white-space:nowrap;
+}
+.retro-shelf .section-heading h2,
+.retro-shelf .section-heading h2 em{color:#fff !important;-webkit-text-fill-color:#fff !important}
+.promo-placement{padding:18px 12px 28px !important}
+.promo-placement-heading{display:none !important}
+.promo-placement .promo-hero{
+  height:clamp(350px,36vw,480px) !important;
+  width:100% !important;
+  border-radius:12px !important;
+  overflow:hidden !important;
+  position:relative !important;
+}
+.promo-placement .promo-hero-image{
+  position:absolute !important;inset:0 !important;
+  width:100% !important;height:100% !important;
+  object-fit:cover !important;object-position:center 42% !important;
+}
+.promo-placement .promo-hero-shade{
+  position:absolute !important;inset:0 !important;
+  background:linear-gradient(90deg,rgba(0,0,0,.02) 0%,rgba(0,0,0,.02) 52%,rgba(0,0,0,.45) 72%,rgba(0,0,0,.84) 100%) !important;
+}
+.promo-placement .promo-hero-copy{
+  position:absolute !important;left:auto !important;right:clamp(18px,4vw,58px) !important;
+  top:auto !important;bottom:clamp(18px,4vw,42px) !important;
+  transform:none !important;width:min(38%,460px) !important;
+  display:flex !important;align-items:flex-start !important;flex-direction:column !important;
+}
+.promo-placement .promo-kicker{color:#fff !important;letter-spacing:1.7px !important}
+.promo-placement .promo-hero-copy h1{font-size:clamp(34px,4.3vw,58px) !important;line-height:.9 !important;margin:8px 0 0 !important}
+.promo-placement .promo-hero-copy h1 strong{color:#ed1b35 !important;font-size:clamp(66px,7.5vw,104px) !important}
+.promo-placement .promo-ribbon{background:#ed1b35 !important;color:#fff !important;margin-top:9px !important}
+.promo-placement .promo-hero-copy p{color:#fff !important;font-size:13px !important}
+.promo-placement .promo-hero-cta{background:#ed1b35 !important;border-color:#ed1b35 !important;color:#fff !important}
+.promo-placement .promo-hero-copy small{display:none !important}
+@media(max-width:760px){
+  #retroFeature.retro-feature{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;padding:10px 0 !important}
+  #retroFeature .retro-feature-shirt{height:155px !important;border-radius:7px}
+  #retroFeature .retro-feature-shirt img{padding:4px}
+  #retroFeature .retro-feature-shirt span{font-size:8px;bottom:5px;padding:4px 7px}
+  .promo-placement{padding:12px 10px 20px !important}
+  .promo-placement .promo-hero{height:390px !important}
+  .promo-placement .promo-hero-image{object-position:42% center !important}
+  .promo-placement .promo-hero-shade{background:linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 46%,rgba(0,0,0,.03) 100%) !important}
+  .promo-placement .promo-hero-copy{left:18px !important;right:18px !important;bottom:18px !important;width:auto !important}
+  .promo-placement .promo-hero-copy h1{font-size:34px !important}
+  .promo-placement .promo-hero-copy h1 strong{font-size:68px !important}
+}
