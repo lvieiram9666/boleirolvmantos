@@ -1,0 +1,10 @@
+.git/
+.github/
+.wrangler/
+node_modules/
+.banner-build/
+docs/
+README.md
+wrangler.jsonc
+.assetsignore
+.gitignore
