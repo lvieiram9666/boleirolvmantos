@@ -26,8 +26,8 @@
     if (/\bnba\b/.test(name)) return 20990;
     if (/\bshorts?\b|bermuda/.test(name)) return 13990;
     if (/infantil|bebe|kids|baby|juvenil|kit infantil/.test(name)) return 16990;
-    if (/manga longa|long sleeve|long-sleeved/.test(name)) return 16990;
     if (/retro/.test(name)) return 18990;
+    if (/manga longa|long sleeve|long-sleeved/.test(name)) return 16990;
     if (/versao jogador|edicao de jogador|player version|player edition/.test(name)) {
       if (/adidas/.test(name)) return 16990;
       return 18990;
