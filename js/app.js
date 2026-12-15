@@ -125,7 +125,7 @@
   }
   function productGalleryMarkup(product) {
     const images = Array.isArray(product.images) ? product.images : [];
-    const heart = '<button type="button" class="favorite-toggle' + (isFavorite(product.id) ? ' is-favorite' : '') + '" data-favorite="' + esc(product.id) + '" aria-label="Adicionar aos favoritos" aria-pressed="' + String(isFavorite(product.id)) + '"><span aria-hidden="true">' + (isFavorite(product.id) ? '♥' : '♡') + '</span></button>';
+    const heart = '<button type="button" class="favorite-toggle' + (isFavorite(product.id) ? ' is-favorite' : '') + '" data-favorite="' + esc(product.id) + '" aria-label="' + (isFavorite(product.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos') + ' aria-pressed="' + String(isFavorite(product.id)) + '"><span aria-hidden="true">' + (isFavorite(product.id) ? '♥' : '♡') + '</span></button>';
     if (!images.length) {
       return '<div class="product-image image-unavailable" data-open="' + esc(product.id) + '"><div class="image-placeholder"><strong>' + esc(product.club) + '</strong><small>FOTO EM BREVE</small></div>' + heart + '</div>';
     }
