@@ -1166,3 +1166,28 @@ button[data-add-card]{
     padding-top:220px;
   }
 }
+
+/* Legibilidade: nomes das camisas e chamadas dos destaques */
+#catalog .product-info h3,
+#catalog .product-info h3 .product-title-button{
+  font-size:22px!important;
+  line-height:1.25!important;
+  font-weight:700;
+}
+#catalog .product-info h3 .product-title-button{
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.highlight-slide .highlight-kicker{
+  font-size:16px;
+  line-height:1.4;
+  letter-spacing:1.5px;
+}
+@media(max-width:800px){
+  #catalog .product-info h3,
+  #catalog .product-info h3 .product-title-button{font-size:18px!important}
+  .highlight-slide .highlight-kicker{font-size:14px}
+}
