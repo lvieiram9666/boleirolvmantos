@@ -111,7 +111,7 @@
     const retroFeature = $('#retroFeature');
     retroFeature.innerHTML = '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
       retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>').join('');
-    bindCardImageMotion(homeLaunchGrid);
+    if (homeLaunchGrid) bindCardImageMotion(homeLaunchGrid);
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
