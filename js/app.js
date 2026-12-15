@@ -94,7 +94,12 @@
       '<div class="product-bottom"><button class="add-button" type="button" data-add-card="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
   }
   function renderHomeShelves() {
-    // As vitrines removidas não fazem mais parte da página inicial.
+    const retroFeature = $('#retroFeature');
+    if (!retroFeature) return;
+    const retro = products.filter(p => /retr[oô]/i.test(p.name) && p.images && p.images.length).slice(0,3);
+    retroFeature.innerHTML =
+      '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
+      retro.map(p => '<a class="retro-feature-shirt" href="#camisas" data-retro-product="' + esc(p.id) + '" aria-label="Ver ' + esc(p.name) + '"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"><span>' + esc(p.club) + '</span></a>').join('');
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
