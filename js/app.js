@@ -7,7 +7,6 @@
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), pagination = $('#catalogPagination');
   const headerSearch = $('#headerSearch');
-  const homeLaunchGrid = $('#homeLaunchGrid');
   const clubs = [
     ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
@@ -93,23 +92,53 @@
       '<h3 title="' + esc(p.name) + '"><button class="product-title-button" type="button" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button></h3>' +
       '<div class="product-bottom"><button class="add-button" type="button" data-add-card="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
   }
-  function renderHomeShelves() {
-    const retroFeature = $('#retroFeature');
-    if (!retroFeature) return;
+  function initHomeCarousel() {
+    const viewport = $('#highlightsViewport');
+    const track = $('#highlightsTrack');
+    const dots = $('#highlightDots');
+    if (!viewport || !track || !dots) return;
 
-    // Mostra somente as camisas, sem repetir o título que já existe no cabeçalho da seção.
-    const retro = products.filter(p =>
-      /retr[oô]/i.test(p.name || '') &&
-      Array.isArray(p.images) &&
-      p.images.length > 0
-    ).slice(0, 3);
+    const slides = $$('.highlight-slide', track);
+    if (!slides.length) return;
+    let activeIndex = 0;
 
-    retroFeature.innerHTML = retro.map(p =>
-      '<a class="retro-feature-shirt" href="#camisas" data-open="' + esc(p.id) + '" aria-label="Ver detalhes de ' + esc(p.name) + '">' +
-        '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="eager" decoding="async">' +
-        '<span>' + esc(p.club) + '</span>' +
-      '</a>'
+    dots.innerHTML = slides.map((_, index) =>
+      '<button type="button" data-carousel-dot="' + index + '" aria-label="Ver destaque ' + (index + 1) + '"' +
+      (index === 0 ? ' aria-current="true"' : '') + '></button>'
     ).join('');
+
+    function goTo(index) {
+      activeIndex = Math.max(0, Math.min(slides.length - 1, index));
+      viewport.scrollTo({ left: slides[activeIndex].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      updateDots();
+    }
+    function updateDots() {
+      const center = viewport.scrollLeft + viewport.clientWidth / 2;
+      let nearest = 0, distance = Infinity;
+      slides.forEach((slide, index) => {
+        const slideCenter = slide.offsetLeft - track.offsetLeft + slide.clientWidth / 2;
+        const currentDistance = Math.abs(center - slideCenter);
+        if (currentDistance < distance) { distance = currentDistance; nearest = index; }
+      });
+      activeIndex = nearest;
+      $$('[data-carousel-dot]', dots).forEach((dot, index) => {
+        if (index === activeIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+
+    $('#highlightPrev')?.addEventListener('click', () => goTo((activeIndex - 1 + slides.length) % slides.length));
+    $('#highlightNext')?.addEventListener('click', () => goTo((activeIndex + 1) % slides.length));
+    dots.addEventListener('click', event => {
+      const dot = event.target.closest('[data-carousel-dot]');
+      if (dot) goTo(Number(dot.dataset.carouselDot));
+    });
+    viewport.addEventListener('scroll', updateDots, { passive: true });
+    window.addEventListener('resize', updateDots);
+    viewport.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo((activeIndex - 1 + slides.length) % slides.length); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo((activeIndex + 1) % slides.length); }
+    });
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
@@ -168,7 +197,23 @@
     const addButton = e.target.closest('[data-add-card]');
     if (addButton) { addToCart(addButton.dataset.addCard, 1); return; }
     const detailButton = e.target.closest('[data-open]');
-    if (detailButton) { e.preventDefault(); openProduct(detailButton.dataset.open); }
+    if (detailButton) { e.preventDefault(); openProduct(detailButton.dataset.open); return; }
+    const homeSearch = e.target.closest('[data-home-search]');
+    if (homeSearch) {
+      e.preventDefault();
+      applySearch(homeSearch.dataset.homeSearch || '');
+      $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
+    const carouselNav = e.target.closest('[data-carousel-index]');
+    if (carouselNav) {
+      e.preventDefault();
+      $('#highlightsViewport')?.scrollTo({
+        left: $('#highlightsTrack').children[Number(carouselNav.dataset.carouselIndex)]?.offsetLeft || 0,
+        behavior:'smooth'
+      });
+      $('#inicio')?.scrollIntoView({behavior:'smooth', block:'start'});
+    }
   });
   $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => x.id !== b.dataset.remove); saveCart(); toastMsg('Item removido.'); } });
   $('#clubMenuToggle').addEventListener('click', () => {
@@ -234,20 +279,5 @@
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => { $('#mainNav').classList.remove('open'); $('#menuToggle').setAttribute('aria-expanded','false'); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeProduct(); $('#mainNav').classList.remove('open'); } });
 
-  async function loadPromoBannerImage() {
-    const image = $('.promo-hero-image');
-    if (!image) return;
-    try {
-      const parts = await Promise.all(Array.from({length:8}, async (_, index) => {
-        const response = await fetch('assets/promo-banner/part-' + String(index).padStart(2, '0') + '.txt', {cache:'force-cache'});
-        if (!response.ok) throw new Error('Falha ao carregar parte ' + index);
-        return response.text();
-      }));
-      image.src = 'data:image/webp;base64,' + parts.join('');
-    } catch (error) {
-      console.warn('Não foi possível carregar a imagem promocional em alta resolução.', error);
-    }
-  }
-
-  renderClubFilters(); renderProducts(); renderHomeShelves(); updateCart(); loadPromoBannerImage();
+  renderClubFilters(); renderProducts(); initHomeCarousel(); updateCart();
 })();
