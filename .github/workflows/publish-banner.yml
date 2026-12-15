@@ -1,0 +1,44 @@
+name: Publish optimized 4K homepage banner
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.banner-build/part-*.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and validate AVIF
+        run: |
+          cat .banner-build/part-*.txt | tr -d '\n\r ' | base64 --decode > assets/boleiro-banner-4k.avif
+          test "$(stat -c%s assets/boleiro-banner-4k.avif)" = "15878"
+          head -c 12 assets/boleiro-banner-4k.avif | grep -q 'ftypavif'
+      - name: Update homepage banner
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text()
+          old = 'assets/promo-fans-corinthians-black.avif'
+          new = 'assets/boleiro-banner-4k.avif'
+          if old not in s and new not in s:
+              raise SystemExit("Banner element not found; homepage unchanged.")
+          s = s.replace(old, new)
+          s = s.replace(
+              'alt="Torcedores comemorando juntos no estádio, vestindo camisas de seus clubes"',
+              'alt="Torcedores de Flamengo, Palmeiras, Vasco e Corinthians comemorando no estádio"'
+          )
+          p.write_text(s)
+          PY
+      - name: Remove transfer chunks
+        run: rm -rf .banner-build
+      - name: Commit published banner
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/boleiro-banner-4k.avif index.html .banner-build
+          git commit -m "Publish optimized 4K homepage banner"
+          git push
