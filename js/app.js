@@ -320,7 +320,8 @@
     let list = products.slice();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
-    if (activeTypeFilter !== 'all') list = list.filter(p => normalizeSearch(p.name).includes('retro') === (activeTypeFilter === 'retro'));
+    if (activeTypeFilter === 'kids') list = list.filter(p => /\b(infantil|bebe|kids|baby|juvenil)\b/.test(normalizeSearch(p.name)));
+    else if (activeTypeFilter !== 'all') list = list.filter(p => normalizeSearch(p.name).includes('retro') === (activeTypeFilter === 'retro'));
     if (q) {
       const terms = q.split(/\s+/).filter(Boolean);
       list = list.filter(p => {
