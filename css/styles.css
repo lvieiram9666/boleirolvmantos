@@ -431,3 +431,16 @@ body{background:#101013;color:#f7f7f7}
  .club-highlight-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .club-feature-card.shirt-only-card{min-height:145px;padding:4px}
 }
+
+
+/* Nova hierarquia da página: identidade da loja primeiro, promoção em seguida */
+.brand-showcase{width:100%;min-height:310px;padding:28px 24px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#252126 0,#111114 58%,#09090b 100%);overflow:hidden}
+.brand-showcase img{display:block;width:min(100%,780px);height:clamp(230px,31vw,390px);object-fit:contain;object-position:center;filter:drop-shadow(0 12px 26px rgba(0,0,0,.38))}
+.promo-placement{max-width:1480px;margin:0 auto;padding:26px 24px 24px}
+.promo-placement-heading{text-align:center;margin:0 0 18px;color:#fff}
+.promo-placement-heading>span{display:block;color:#ffd21a;font-size:10px;font-weight:900;letter-spacing:2px}
+.promo-placement-heading h2{margin:5px 0 4px;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(28px,4vw,46px);font-weight:900;line-height:1}
+.promo-placement-heading h2 strong{color:#ffd21a}
+.promo-placement-heading p{margin:0;color:#d2d0d5;font-size:12px}
+.promo-placement .promo-hero{height:clamp(260px,30vw,350px);border-radius:12px}
+@media(max-width:720px){.brand-showcase{min-height:220px;padding:20px 12px}.brand-showcase img{height:210px;width:min(100%,520px)}.promo-placement{padding:20px 12px}.promo-placement-heading{margin-bottom:13px}.promo-placement .promo-hero{height:270px;border-radius:9px}.promo-placement .promo-hero-copy{right:4%;width:48%}.promo-placement .promo-hero-copy h1{font-size:clamp(23px,6vw,34px)}.promo-placement .promo-hero-copy h1 strong{font-size:clamp(42px,10vw,62px)}}
