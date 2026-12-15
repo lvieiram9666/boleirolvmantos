@@ -131,6 +131,23 @@
     return result.charAt(0).toLocaleUpperCase("pt-BR") + result.slice(1);
   }
 
+  function extractProductSizes(title) {
+    const source = String(title || "");
+    const clothingRange = source.match(/\bS\s*[–-]\s*(4XL|4X|XXXL|3XL|2XL|XXL|XL)\b/i);
+    if (clothingRange) {
+      const max = clothingRange[1].toUpperCase() === "4X" ? "4XL" : clothingRange[1].toUpperCase();
+      const standard = ["S", "M", "L", "XL", "XXL", "3XL", "4XL"];
+      return standard.slice(0, standard.indexOf(max) + 1);
+    }
+    const numericRange = source.match(/\bSize\s+(\d+)\s*[–-]\s*(\d+)\b/i);
+    if (numericRange) {
+      const first = Number(numericRange[1]), last = Number(numericRange[2]);
+      if (first === 16 && last === 28) return [16,18,20,22,24,26,28].map(String);
+      return [first + "–" + last];
+    }
+    return [];
+  }
+
   function productImagePaths(albumId) {
     const total = imageCounts[albumId] || 0;
     if (!total || !imageFolders[albumId]) return [];
@@ -152,7 +169,7 @@
       supplierAlbumId: albumId,
       images: productImagePaths(albumId),
       price: null,
-      sizes: [],
+      sizes: extractProductSizes(title),
       available: null,
       order: index + 1
     };
