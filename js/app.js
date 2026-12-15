@@ -18,7 +18,7 @@
     catch { return []; }
   }
   let cart = loadCart();
-  function saveCart() { try { localStorage.setItem('boleiro_lv_list', JSON.stringify(cart)); } catch (e) { console.warn('Não foi possível salvar a lista neste navegador.', e); } updateCart(); }
+  function saveCart() { try { localStorage.setItem('boleiro_lv_list', JSON.stringify(cart)); } catch (e) { console.warn('Não foi possível salvar o carrinho neste navegador.', e); } updateCart(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
   function toastMsg(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
