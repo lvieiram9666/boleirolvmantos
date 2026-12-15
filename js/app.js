@@ -106,7 +106,7 @@
         '<img class="club-feature-shirt" src="' + esc(product.images[0]) + '" alt="' + esc(product.name) + '" loading="lazy" decoding="async"></a>';
     }).join('');
 
-    const retroIds = ['album-266268047','album-252138302','album-261453415'];
+    const retroIds = ['album-266268047','album-261453323','album-261453415'];
     const retro = retroIds.map(id => products.find(p => p.id === id && p.images && p.images.length)).filter(Boolean);
     const retroFeature = $('#retroFeature');
     retroFeature.innerHTML = '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
