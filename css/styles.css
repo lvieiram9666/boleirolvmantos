@@ -517,3 +517,43 @@ body{background:#09090c;color:#f8f8fa}
  .retro-feature-shirt{height:150px}
  .retro-feature-shirt span{font-size:8px}
 }
+
+/* Legibilidade do título Mantos Retrô e correção de exibição das camisas */
+.retro-shelf .section-heading h2,
+.retro-shelf .section-heading h2 em,
+.retro-shelf #retroTitle,
+.retro-shelf #retroTitle em {
+  color:#fff !important;
+  background:none !important;
+  background-image:none !important;
+  -webkit-text-fill-color:#fff !important;
+  text-shadow:none !important;
+}
+.retro-shelf .section-heading h2 em {font-style:normal}
+#retroFeature .retro-feature-shirt {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  min-width:0;
+  min-height:230px;
+}
+#retroFeature .retro-feature-shirt img {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:260px !important;
+  object-fit:contain !important;
+  object-position:center !important;
+}
+#retroFeature .retro-feature-shirt.image-unavailable::after {
+  content:"FOTO INDISPONÍVEL";
+  color:#fff;
+  font-size:10px;
+  letter-spacing:1px;
+}
+@media(max-width:760px) {
+  #retroFeature .retro-feature-shirt {min-height:150px}
+  #retroFeature .retro-feature-shirt img {max-height:170px !important}
+}
