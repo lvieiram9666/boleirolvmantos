@@ -14,8 +14,18 @@
   ];
   let activeFilter = 'all', activeTypeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
   function loadCart() {
-    try { const items = JSON.parse(localStorage.getItem('boleiro_lv_list') || '[]'); return Array.isArray(items) ? items.filter(x => products.some(p => p.id === x.id)) : []; }
-    catch { return []; }
+    try {
+      const items = JSON.parse(localStorage.getItem('boleiro_lv_list') || '[]');
+      return Array.isArray(items)
+        ? items.filter(x => products.some(p => p.id === x.id)).map(x => ({
+            ...x,
+            size: translateSizeLabel(x.size || 'A confirmar'),
+            customName: String(x.customName || ''),
+            customNumber: String(x.customNumber || ''),
+            extraCustomization: String(x.extraCustomization || '')
+          }))
+        : [];
+    } catch { return []; }
   }
   let cart = loadCart();
   function loadFavorites() {
@@ -74,29 +84,62 @@
   function formatPrice(cents) {
     return new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(cents / 100);
   }
+  function translateSizeLabel(size) {
+    const value = String(size || '').trim().toUpperCase();
+    const map = { XS:'PP', S:'P', M:'M', L:'G', XL:'GG', XXL:'XGG', '2XL':'XGG', XXXL:'XXG', '3XL':'XXG', XXXXL:'XXXG', '4XL':'XXXG', '4X':'XXXG' };
+    return map[value] || size || 'A confirmar';
+  }
+  function sizeSurchargeCents(size) {
+    const value = String(translateSizeLabel(size)).toUpperCase();
+    if (value === 'XGG') return 1290;
+    if (value === 'XXG' || value === 'XXXG') return 2490;
+    return 0;
+  }
+  function cartItemExtrasCents(item) {
+    return sizeSurchargeCents(item.size) +
+      (item.customName && item.customNumber ? 3990 : 0) +
+      (item.extraCustomization ? 1990 : 0);
+  }
+  function modalExtrasCents() {
+    return sizeSurchargeCents($('#modalSizeSelect').value) +
+      ($('#modalNameNumberToggle').checked ? 3990 : 0) +
+      ($('#modalExtraCustomizationToggle').checked ? 1990 : 0);
+  }
+  function updateModalPricePreview() {
+    if (!activeProduct) return;
+    $('#modalPrice').textContent = formatPrice(productPriceCents(activeProduct) + modalExtrasCents());
+  }
   function cartTotals() {
-    const unitPrices = [];
+    let basePrices = [];
+    let extrasSubtotal = 0;
     cart.forEach(item => {
       const product = products.find(p => p.id === item.id);
       if (!product) return;
-      const unit = productPriceCents(product);
-      for (let i = 0; i < item.qty; i++) unitPrices.push(unit);
+      const base = productPriceCents(product);
+      const extras = cartItemExtrasCents(item);
+      for (let i = 0; i < item.qty; i++) {
+        basePrices.push(base);
+        extrasSubtotal += extras;
+      }
     });
-    const subtotal = unitPrices.reduce((sum, price) => sum + price, 0);
-    let total = 0;
-    for (let i = 0; i < unitPrices.length; i += 3) {
-      const group = unitPrices.slice(i, i + 3);
+    const baseSubtotal = basePrices.reduce((sum, price) => sum + price, 0);
+    let promotionalBase = 0;
+    for (let i = 0; i < basePrices.length; i += 3) {
+      const group = basePrices.slice(i, i + 3);
       const groupSubtotal = group.reduce((sum, price) => sum + price, 0);
-      total += group.length === 3 ? Math.min(groupSubtotal, 30000) : groupSubtotal;
+      promotionalBase += group.length === 3 ? Math.min(groupSubtotal, 30000) : groupSubtotal;
     }
-    const quantity = unitPrices.length;
+    const discount = baseSubtotal - promotionalBase;
+    const subtotal = baseSubtotal + extrasSubtotal;
+    const quantity = basePrices.length;
     return {
       subtotal,
-      discount: subtotal - total,
+      discount,
       shipping: 0,
-      total,
+      total: promotionalBase + extrasSubtotal,
       quantity,
-      bundles: Math.floor(quantity / 3)
+      bundles: Math.floor(quantity / 3),
+      extras: extrasSubtotal
     };
   }
   function validCPF(value) {
@@ -299,11 +342,16 @@
     if (!cart.length) {
       target.innerHTML = '<div class="empty-cart"><span>⚽</span><strong>Seu carrinho está vazio.</strong><p>Adicione as camisas que deseja consultar.</p></div>';
     } else {
-      target.innerHTML = cart.map(item => {
+      target.innerHTML = cart.map((item, index) => {
         const p = products.find(x => x.id === item.id);
         if (!p) return '';
-        const unit = productPriceCents(p);
-        return '<div class="cart-line"><img src="' + esc((p.images && p.images[0]) || '') + '" alt="" loading="lazy"><div class="cart-line-info"><strong>' + esc(p.name) + '</strong><small>Tamanho: ' + esc(item.size || 'A confirmar') + ' · ' + item.qty + ' × ' + formatPrice(unit) + '</small><b>' + formatPrice(unit * item.qty) + '</b></div><button type="button" data-remove="' + esc(p.id) + '" data-remove-size="' + esc(item.size || 'A confirmar') + '" aria-label="Remover do carrinho">×</button></div>';
+        const unit = productPriceCents(p) + cartItemExtrasCents(item);
+        const details = [
+          'Tamanho: ' + esc(translateSizeLabel(item.size)),
+          item.customName && item.customNumber ? 'Nome: ' + esc(item.customName) + ' · Nº: ' + esc(item.customNumber) : '',
+          item.extraCustomization ? 'Personalização: ' + esc(item.extraCustomization) : ''
+        ].filter(Boolean).join(' · ');
+        return '<div class="cart-line"><img src="' + esc((p.images && p.images[0]) || '') + '" alt="" loading="lazy"><div class="cart-line-info"><strong>' + esc(p.name) + '</strong><small>' + details + ' · ' + item.qty + ' × ' + formatPrice(unit) + '</small><b>' + formatPrice(unit * item.qty) + '</b></div><button type="button" data-remove-index="' + index + '" aria-label="Remover do carrinho">×</button></div>';
       }).join('');
     }
     const summary = $('#cartSummary');
@@ -315,10 +363,11 @@
       } else {
         const totals = cartTotals();
         summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-          (totals.discount > 0 ? '<div class="combo-discount-line"><span>Combo de 3 camisas (' + totals.bundles + (totals.bundles === 1 ? ' combo' : ' combos') + ')</span><strong>−' + formatPrice(totals.discount) + '</strong></div>' : '') +
+          (totals.discount > 0 ? '<div class="combo-discount-line"><span>Desconto do combo</span><strong>−' + formatPrice(totals.discount) + '</strong></div>' : '') +
+          (totals.extras > 0 ? '<div><span>Personalizações e tamanhos</span><strong>' + formatPrice(totals.extras) + '</strong></div>' : '') +
           '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
           '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>' +
-          (totals.bundles > 0 ? '<small class="combo-note">A cada 3 camisas, o combo sai por R$ 300.</small>' : '<small class="combo-note">Adicione 3 camisas para ativar o combo de R$ 300.</small>');
+          (totals.bundles > 0 ? '<small class="combo-note">A cada 3 camisas, o combo sai por R$ 300. Personalizações e tamanhos especiais são cobrados à parte.</small>' : '<small class="combo-note">Adicione 3 camisas para ativar o combo de R$ 300.</small>');
       }
     }
   }
@@ -341,13 +390,22 @@
     $('#modalClub').textContent = p.club;
     $('#modalTitle').textContent = p.name;
     $('#modalDescription').textContent = 'Modelo ' + p.club + '. Frete grátis para todo o Brasil. Consulte a disponibilidade final com nossa equipe.';
-    $('#modalPrice').textContent = formatPrice(productPriceCents(p));
-    const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+    const sizes = Array.isArray(p.sizes) ? p.sizes.map(translateSizeLabel) : [];
     const select = $('#modalSizeSelect');
     select.innerHTML = sizes.length
       ? '<option value="" selected disabled>Selecione um tamanho</option>' + sizes.map(size => '<option value="' + esc(size) + '">' + esc(size) + '</option>').join('')
       : '<option value="A confirmar">Tamanho a confirmar com a loja</option>';
     $('#modalQuantity').value = 1;
+    $('#modalNameNumberToggle').checked = false;
+    $('#modalExtraCustomizationToggle').checked = false;
+    $('#modalCustomName').value = '';
+    $('#modalCustomNumber').value = '';
+    $('#modalExtraCustomization').value = '';
+    $('#modalNameNumberFields').hidden = true;
+    $('#modalExtraCustomizationFields').hidden = true;
+    $('#modalCustomName').required = false;
+    $('#modalCustomNumber').required = false;
+    $('#modalExtraCustomization').required = false;
     $('#modalFavoriteButton').dataset.favorite = p.id;
     $('#modalFavoriteButton').classList.toggle('is-favorite', isFavorite(p.id));
     $('#modalFavoriteButton').dataset.productId = p.id;
@@ -358,21 +416,54 @@
     $('.modal-footnote').textContent = 'Os tamanhos indicados são a grade informada no catálogo. A disponibilidade será confirmada no atendimento.';
     $('#productModalBackdrop').classList.add('open');
     document.body.classList.add('no-scroll');
+    updateModalPricePreview();
   }
   function closeProduct() { $('#productModalBackdrop').classList.remove('open'); if (!drawer.classList.contains('open')) document.body.classList.remove('no-scroll'); activeProduct = null; }
-  function addToCart(id, qty=1, size='A confirmar') {
-    const found = cart.find(x => x.id === id && (x.size || 'A confirmar') === size);
-    if (found) found.qty = Math.min(20, found.qty + qty);
-    else cart.push({id, qty:Math.min(20,qty), size});
+  function addToCart(id, qty=1, size='A confirmar', options={}) {
+    const normalizedSize = translateSizeLabel(size);
+    const item = {
+      id,
+      qty: Math.min(20, qty),
+      size: normalizedSize,
+      customName: String(options.customName || '').trim(),
+      customNumber: String(options.customNumber || '').trim(),
+      extraCustomization: String(options.extraCustomization || '').trim()
+    };
+    const found = cart.find(x =>
+      x.id === item.id &&
+      translateSizeLabel(x.size) === item.size &&
+      String(x.customName || '') === item.customName &&
+      String(x.customNumber || '') === item.customNumber &&
+      String(x.extraCustomization || '') === item.extraCustomization
+    );
+    if (found) found.qty = Math.min(20, found.qty + item.qty);
+    else cart.push(item);
     saveCart();
     toastMsg('Produto adicionado ao carrinho.');
   }
   function addActiveProduct() {
     if (!activeProduct) return;
     const qty = Math.max(1, Math.min(10, parseInt($('#modalQuantity').value,10) || 1));
-    const size = $('#modalSizeSelect').value;
-    if (!size) { toastMsg('Selecione um tamanho para continuar.'); $('#modalSizeSelect').focus(); return; }
-    addToCart(activeProduct.id, qty, size);
+    const size = translateSizeLabel($('#modalSizeSelect').value);
+    if (!size || size === 'A confirmar' && $('#modalSizeSelect').value === '') {
+      toastMsg('Selecione um tamanho para continuar.');
+      $('#modalSizeSelect').focus();
+      return;
+    }
+    const customName = $('#modalNameNumberToggle').checked ? $('#modalCustomName').value.trim() : '';
+    const customNumber = $('#modalNameNumberToggle').checked ? $('#modalCustomNumber').value.trim() : '';
+    const extraCustomization = $('#modalExtraCustomizationToggle').checked ? $('#modalExtraCustomization').value.trim() : '';
+    if ($('#modalNameNumberToggle').checked && (!customName || !customNumber)) {
+      toastMsg('Informe o nome e o número para personalizar.');
+      (!customName ? $('#modalCustomName') : $('#modalCustomNumber')).focus();
+      return;
+    }
+    if ($('#modalExtraCustomizationToggle').checked && !extraCustomization) {
+      toastMsg('Descreva a personalização adicional.');
+      $('#modalExtraCustomization').focus();
+      return;
+    }
+    addToCart(activeProduct.id, qty, size, { customName, customNumber, extraCustomization });
     closeProduct();
   }
   function openWhatsApp(message) { const number = (config.whatsappNumber || '').replace(/\D/g,''); if (!number) { toastMsg('WhatsApp ainda não configurado. Veja js/config.js.'); return; } window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener'); }
@@ -397,10 +488,17 @@
 
     const totals = cartTotals();
     const lines = cart.map(item => {
-      const p = products.find(x => x.id === item.id);
-      if (!p) return '';
-      const unit = productPriceCents(p);
-      return '• ' + p.name + ' | tamanho: ' + (item.size || 'A confirmar') + ' | ' + item.qty + ' un. × ' + formatPrice(unit) + ' = ' + formatPrice(unit * item.qty);
+      const product = products.find(x => x.id === item.id);
+      if (!product) return '';
+      const base = productPriceCents(product);
+      const extras = cartItemExtrasCents(item);
+      const custom = [
+        item.customName && item.customNumber ? 'nome + número: ' + item.customName + ' / ' + item.customNumber : '',
+        item.extraCustomization ? 'personalização adicional: ' + item.extraCustomization : '',
+        sizeSurchargeCents(item.size) ? 'acréscimo de tamanho: ' + formatPrice(sizeSurchargeCents(item.size)) : ''
+      ].filter(Boolean);
+      return '• ' + product.name + ' | tamanho: ' + translateSizeLabel(item.size) + ' | ' + item.qty + ' un. × ' + formatPrice(base + extras) + ' = ' + formatPrice((base + extras) * item.qty) +
+        (custom.length ? ' | ' + custom.join('; ') : '');
     }).filter(Boolean);
     const message = [
       'Olá! Quero finalizar meu pedido na Boleiro LV Mantos.',
@@ -415,8 +513,8 @@
       'PRODUTOS',
       ...lines,
       '',
-      'Subtotal: ' + formatPrice(totals.subtotal),
-      ...(totals.discount > 0 ? ['Desconto do combo (' + totals.bundles + ' grupo(s) de 3 camisas por R$ 300): -' + formatPrice(totals.discount)] : []),
+      'Subtotal (inclui personalizações e tamanhos especiais): ' + formatPrice(totals.subtotal),
+      ...(totals.discount > 0 ? ['Desconto do combo de 3 camisas: -' + formatPrice(totals.discount)] : []),
       'Frete: GRÁTIS para todo o Brasil',
       'Total estimado: ' + formatPrice(totals.total),
       '',
@@ -462,7 +560,15 @@
       $('#inicio')?.scrollIntoView({behavior:'smooth', block:'start'});
     }
   });
-  $('#drawerItems').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) { cart = cart.filter(x => !(x.id === b.dataset.remove && (x.size || 'A confirmar') === (b.dataset.removeSize || 'A confirmar'))); saveCart(); toastMsg('Produto removido do carrinho.'); } });
+  $('#drawerItems').addEventListener('click', e => {
+    const button = e.target.closest('[data-remove-index]');
+    if (!button) return;
+    const index = Number(button.dataset.removeIndex);
+    if (!Number.isInteger(index) || index < 0 || index >= cart.length) return;
+    cart.splice(index, 1);
+    saveCart();
+    toastMsg('Produto removido do carrinho.');
+  });
   $('#clubMenuToggle').addEventListener('click', () => {
     const menu = $('#clubMenu');
     const open = menu.classList.toggle('open');
@@ -518,6 +624,20 @@
   $('#openCart').addEventListener('click', openDrawer); $('#closeCart').addEventListener('click', closeDrawer); backdrop.addEventListener('click', closeDrawer);
   $('#closeProductModal').addEventListener('click', closeProduct); $('#productModalBackdrop').addEventListener('click', e => { if (e.target.id === 'productModalBackdrop') closeProduct(); });
   $('#modalAddButton').addEventListener('click', addActiveProduct);
+  $('#modalSizeSelect').addEventListener('change', updateModalPricePreview);
+  $('#modalNameNumberToggle').addEventListener('change', e => {
+    const visible = e.target.checked;
+    $('#modalNameNumberFields').hidden = !visible;
+    $('#modalCustomName').required = visible;
+    $('#modalCustomNumber').required = visible;
+    updateModalPricePreview();
+  });
+  $('#modalExtraCustomizationToggle').addEventListener('change', e => {
+    const visible = e.target.checked;
+    $('#modalExtraCustomizationFields').hidden = !visible;
+    $('#modalExtraCustomization').required = visible;
+    updateModalPricePreview();
+  });
   $('#modalFavoriteButton').addEventListener('click', () => { if (activeProduct) toggleFavorite(activeProduct.id); });
   $('#qtyMinus').addEventListener('click', () => $('#modalQuantity').value = Math.max(1, (parseInt($('#modalQuantity').value,10) || 1) - 1));
   $('#qtyPlus').addEventListener('click', () => $('#modalQuantity').value = Math.min(10, (parseInt($('#modalQuantity').value,10) || 1) + 1));
