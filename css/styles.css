@@ -1066,3 +1066,37 @@ button[data-add-card]{
  .catalog-filter-control{min-width:100%;flex-basis:100%}
  .catalog-filter-control select{height:42px}
 }
+
+/* Personalização no detalhe do produto e hierarquia de títulos */
+#catalog .product-info h3{font-size:21px!important;line-height:1.18!important}
+#catalog .product-title-button{font-size:inherit!important;line-height:inherit!important}
+#productModalBackdrop .modal-content h3{font-size:clamp(30px,3.2vw,44px)!important;line-height:1.02!important}
+.personalization-options{
+  display:grid;gap:10px;margin:8px 0 20px;padding:15px;
+  border:1px solid #e3e3e8;border-radius:8px;background:#f8f8fa;
+}
+.personalization-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.personalization-heading strong{color:#17171d;font-size:10px;font-weight:900;letter-spacing:.9px}
+.personalization-heading small{color:#777780;font-size:9px}
+.personalization-option{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #e2e2e7;border-radius:6px;background:#fff;cursor:pointer}
+.personalization-option input{width:17px;height:17px;flex:0 0 17px;accent-color:#ed1b35;cursor:pointer}
+.personalization-option span{display:grid;gap:3px}
+.personalization-option strong{color:#202027;font-size:11px}
+.personalization-option small{color:#ed1b35;font-size:10px;font-weight:800}
+.personalization-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.5fr);gap:9px;padding:0 2px 4px}
+.personalization-fields[hidden]{display:none!important}
+.personalization-fields label{display:grid;gap:5px;color:#55555e;font-size:9px;font-weight:900;letter-spacing:.5px}
+.personalization-fields input{height:40px;min-width:0;padding:0 10px;border:1px solid #d7d7de;border-radius:5px;background:#fff;color:#17171d;font:500 12px Inter,Arial,sans-serif}
+.personalization-size-note{color:#777780;font-size:9px;line-height:1.5}
+.combo-discount-line{color:#12834b!important}
+.combo-discount-line strong{color:#12834b!important}
+.combo-note{display:block;margin-top:7px;color:#777780;font-size:9px;line-height:1.5}
+@media(max-width:800px){
+ #catalog .product-info h3{font-size:18px!important}
+ #productModalBackdrop .modal-content h3{font-size:33px!important}
+}
+@media(max-width:420px){
+ #catalog .product-info h3{font-size:17px!important}
+ #productModalBackdrop .modal-content h3{font-size:31px!important}
+ .personalization-fields{grid-template-columns:minmax(0,1fr) minmax(78px,.45fr)}
+}
