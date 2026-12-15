@@ -768,3 +768,66 @@ body{background:#09090c;color:#f8f8fa}
   .highlight-products{gap:4px}
   .highlight-product{height:118px}
 }
+
+/* Slide promocional com fotografia da torcida em tela cheia */
+.highlight-slide.highlight-promo{
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(430px,38vw,540px);
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+  background:#09090c;
+}
+.highlight-promo-image{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 46%;
+}
+.highlight-promo:before{
+  z-index:-1;
+  background:linear-gradient(90deg,
+    rgba(5,5,8,.91) 0%,
+    rgba(5,5,8,.78) 34%,
+    rgba(5,5,8,.34) 62%,
+    rgba(5,5,8,.08) 100%);
+}
+.highlight-promo .highlight-copy{
+  width:min(48%,560px);
+  max-width:560px;
+  margin-left:clamp(0px,1vw,12px);
+  padding:12px 0;
+}
+.highlight-promo .highlight-copy h1{
+  font-size:clamp(48px,6vw,84px);
+  max-width:520px;
+}
+.highlight-promo .highlight-copy h1 em{color:#ed1b35}
+.highlight-promo .highlight-copy p{max-width:440px}
+@media(max-width:800px){
+  .highlight-slide.highlight-promo{
+    min-height:500px;
+    grid-template-columns:minmax(0,1fr);
+    align-items:end;
+    padding-bottom:45px;
+  }
+  .highlight-promo-image{object-position:center 42%}
+  .highlight-promo:before{
+    background:linear-gradient(180deg,
+      rgba(5,5,8,.04) 0%,
+      rgba(5,5,8,.18) 35%,
+      rgba(5,5,8,.88) 72%,
+      rgba(5,5,8,.96) 100%);
+  }
+  .highlight-promo .highlight-copy{
+    width:100%;
+    max-width:620px;
+    margin:0;
+    padding:0;
+  }
+  .highlight-promo .highlight-copy h1{font-size:clamp(43px,10vw,62px)}
+}
