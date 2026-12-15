@@ -1042,3 +1042,27 @@ button[data-add-card]{
   cursor:pointer!important;
 }
 #catalog .product-image{cursor:pointer!important}
+
+/* Ajustes pedidos: filtro de time/tipo, título FAQ e seção pessoal */
+#duvidas .section-heading h2,
+#duvidas .section-heading h2 em{color:#fff!important}
+#quem-somos .about-copy h2{font-size:clamp(44px,5.2vw,70px)}
+.catalog-filter-bar{
+  display:flex;align-items:end;gap:12px;flex-wrap:wrap;
+  margin:0 0 20px;padding:14px 16px;
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  background:#111116;
+}
+.catalog-filter-control{display:grid;gap:6px;min-width:210px;flex:1}
+.catalog-filter-control>span{color:#aaaab3;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.catalog-filter-control select{
+  width:100%;height:43px;padding:0 36px 0 12px;
+  border:1px solid #393941;border-radius:6px;
+  background:#1b1b22;color:#fff;font:600 12px Inter,Arial,sans-serif;
+}
+.catalog-filter-control select:focus{outline:2px solid #ed1b35;outline-offset:2px}
+@media(max-width:560px){
+ .catalog-filter-bar{gap:9px;padding:11px}
+ .catalog-filter-control{min-width:100%;flex-basis:100%}
+ .catalog-filter-control select{height:42px}
+}
