@@ -8,3 +8,5 @@ README.md
 wrangler.jsonc
 .assetsignore
 .gitignore
+
+supabase/
