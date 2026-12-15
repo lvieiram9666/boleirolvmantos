@@ -12,7 +12,7 @@
     ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
     ['palmeiras','Palmeiras'],['santos','Santos'],['sao-paulo','São Paulo'],['vasco','Vasco da Gama']
   ];
-  let activeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 20, toastTimer;
+  let activeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
   function loadCart() {
     try { const items = JSON.parse(localStorage.getItem('boleiro_lv_list') || '[]'); return Array.isArray(items) ? items.filter(x => products.some(p => p.id === x.id)) : []; }
     catch { return []; }
@@ -21,6 +21,49 @@
   function saveCart() { try { localStorage.setItem('boleiro_lv_list', JSON.stringify(cart)); } catch (e) { console.warn('Não foi possível salvar o carrinho neste navegador.', e); } updateCart(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
+  function productPriceCents(product) {
+    const name = normalizeSearch(product.name || '');
+    if (/\bnba\b/.test(name)) return 20990;
+    if (/\bshorts?\b|bermuda/.test(name)) return 13990;
+    if (/infantil|bebe|kids|baby|juvenil|kit infantil/.test(name)) return 16990;
+    if (/manga longa|long sleeve|long-sleeved/.test(name)) return 16990;
+    if (/retro/.test(name)) return 18990;
+    if (/versao jogador|edicao de jogador|player version|player edition/.test(name)) {
+      if (/adidas/.test(name)) return 16990;
+      return 18990;
+    }
+    return 14990;
+  }
+  function formatPrice(cents) {
+    return new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(cents / 100);
+  }
+  function cartTotals() {
+    const subtotal = cart.reduce((sum, item) => {
+      const product = products.find(p => p.id === item.id);
+      return sum + (product ? productPriceCents(product) * item.qty : 0);
+    }, 0);
+    return { subtotal, shipping: 0, total: subtotal, quantity: cart.reduce((n,item) => n + item.qty, 0) };
+  }
+  function validCPF(value) {
+    const cpf = String(value || '').replace(/\D/g, '');
+    if (cpf.length !== 11 || /^([0-9])\1{10}$/.test(cpf)) return false;
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += Number(cpf[i]) * (10 - i);
+    let digit = (sum * 10) % 11;
+    if (digit === 10) digit = 0;
+    if (digit !== Number(cpf[9])) return false;
+    sum = 0;
+    for (let i = 0; i < 10; i++) sum += Number(cpf[i]) * (11 - i);
+    digit = (sum * 10) % 11;
+    if (digit === 10) digit = 0;
+    return digit === Number(cpf[10]);
+  }
+  function maskCPF(value) {
+    return value.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  }
+  function maskCEP(value) {
+    return value.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');
+  }
   function toastMsg(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
   function renderClubFilters() {
     const hasClub = Object.fromEntries(clubs.map(c => [
@@ -93,14 +136,16 @@
     });
   }
   function productCardMarkup(p) {
+    const price = productPriceCents(p);
     return '<article class="product-card">' +
       productGalleryMarkup(p) +
       '<div class="product-info"><div class="product-state">' + esc(p.club) + '</div>' +
       '<h3 title="' + esc(p.name) + '"><button class="product-title-button" type="button" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button></h3>' +
       '<p class="product-desc">' + esc(describeProduct(p)) + '</p>' +
+      '<div class="product-commerce"><strong class="product-price">' + formatPrice(price) + '</strong><span class="product-shipping-tag">FRETE GRÁTIS</span></div>' +
       '<div class="product-bottom"><button class="add-button" type="button" data-add-card="' + esc(p.id) + '">ADICIONAR AO CARRINHO</button></div></div></article>';
   }
-    function initHomeCarousel() {
+  function initHomeCarousel() {
     const viewport = $('#highlightsViewport');
     const track = $('#highlightsTrack');
     const dots = $('#highlightDots');
@@ -190,13 +235,21 @@
     const target = $('#drawerItems');
     if (!cart.length) {
       target.innerHTML = '<div class="empty-cart"><span>⚽</span><strong>Seu carrinho está vazio.</strong><p>Adicione as camisas que deseja consultar.</p></div>';
-      return;
+    } else {
+      target.innerHTML = cart.map(item => {
+        const p = products.find(x => x.id === item.id);
+        if (!p) return '';
+        const unit = productPriceCents(p);
+        return '<div class="cart-line"><img src="' + esc((p.images && p.images[0]) || '') + '" alt="" loading="lazy"><div class="cart-line-info"><strong>' + esc(p.name) + '</strong><small>' + item.qty + ' × ' + formatPrice(unit) + '</small><b>' + formatPrice(unit * item.qty) + '</b></div><button type="button" data-remove="' + esc(p.id) + '" aria-label="Remover do carrinho">×</button></div>';
+      }).join('');
     }
-    target.innerHTML = cart.map(item => {
-      const p = products.find(x => x.id === item.id);
-      if (!p) return '';
-      return '<div class="cart-line"><div class="cart-line-mark">LV</div><div><strong>' + esc(p.name) + '</strong><small>Quantidade: ' + item.qty + ' · valor sob consulta</small></div><button type="button" data-remove="' + esc(p.id) + '" aria-label="Remover do carrinho">×</button></div>';
-    }).join('');
+    const summary = $('#cartSummary');
+    if (summary) {
+      const totals = cartTotals();
+      summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
+        '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
+        '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>';
+    }
   }
   function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.body.classList.add('no-scroll'); }
   function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); document.body.classList.remove('no-scroll'); }
@@ -204,8 +257,8 @@
     const p = products.find(x => x.id === id); if (!p) return; activeProduct = p;
     $('#modalImage').innerHTML = p.images && p.images.length ? '<div class="modal-gallery">' + p.images.map((src, i) => '<img src="' + esc(src) + '" alt="' + esc(p.name) + ' — foto ' + (i + 1) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async" onerror="this.remove()">').join('') + '</div>' : '<div class="image-placeholder modal-placeholder"><strong>' + esc(p.club) + '</strong><small>FOTOS AINDA NÃO DISPONÍVEIS</small></div>';
     $('#modalTitle').textContent = p.name;
-    $('#modalDescription').textContent = (p.images && p.images.length ? 'Confira as fotos do modelo e veja os detalhes antes de pedir.' : 'As fotos deste modelo ainda não estão disponíveis na vitrine.') + ' Para consultar tamanhos, valor e disponibilidade, fale com nossa equipe.';
-    $('#modalPrice').textContent = 'Sob consulta'; $('#modalSizes').textContent = 'Consulte a equipe'; $('#modalQuantity').value = 1;
+    $('#modalDescription').textContent = (p.images && p.images.length ? 'Confira as fotos do modelo e veja os detalhes antes de pedir.' : 'As fotos deste modelo ainda não estão disponíveis na vitrine.') + ' Frete grátis para todo o Brasil. Consulte tamanhos e disponibilidade com nossa equipe.';
+    $('#modalPrice').textContent = formatPrice(productPriceCents(p)); $('#modalSizes').textContent = 'Consulte a equipe'; $('#modalQuantity').value = 1;
     $('.modal-footnote').textContent = 'Sua seleção será enviada para nossa equipe confirmar os detalhes e a disponibilidade.';
     $('#productModalBackdrop').classList.add('open'); document.body.classList.add('no-scroll');
   }
@@ -214,10 +267,51 @@
   function addActiveProduct() { if (!activeProduct) return; const qty = Math.max(1, Math.min(10, parseInt($('#modalQuantity').value,10) || 1)); addToCart(activeProduct.id, qty); closeProduct(); }
   function openWhatsApp(message) { const number = (config.whatsappNumber || '').replace(/\D/g,''); if (!number) { toastMsg('WhatsApp ainda não configurado. Veja js/config.js.'); return; } window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener'); }
   function contactMessage() { openWhatsApp('Olá! Gostaria de consultar os modelos da Boleiro LV Mantos.'); }
-  function checkout() {
+  function checkout(event) {
+    if (event) event.preventDefault();
     if (!cart.length) { toastMsg('Adicione pelo menos um produto ao carrinho.'); return; }
-    const lines = cart.map(item => { const p = products.find(x => x.id === item.id); return p ? '• ' + p.name + ' — quantidade: ' + item.qty : ''; }).filter(Boolean);
-    openWhatsApp('Olá! Quero consultar estes produtos do carrinho da Boleiro LV Mantos:\n\n' + lines.join('\n\n') + '\n\nPor favor, confirme preço, versão, tamanhos, disponibilidade e entrega. Esta mensagem não confirma compra.');
+    const form = $('#checkoutForm');
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const customer = {
+      name: String(data.get('customerName') || '').trim(),
+      cpf: String(data.get('cpf') || '').trim(),
+      address: String(data.get('address') || '').trim(),
+      city: String(data.get('city') || '').trim(),
+      state: String(data.get('state') || '').trim().toUpperCase(),
+      cep: String(data.get('cep') || '').trim()
+    };
+    if (!validCPF(customer.cpf)) { toastMsg('Confira o CPF informado.'); $('#checkoutCpf').focus(); return; }
+    if (!/^\d{5}-?\d{3}$/.test(customer.cep)) { toastMsg('Confira o CEP informado.'); $('#checkoutCep').focus(); return; }
+    if (!/^[A-Z]{2}$/.test(customer.state)) { toastMsg('Informe a UF com duas letras.'); $('#checkoutState').focus(); return; }
+
+    const totals = cartTotals();
+    const lines = cart.map(item => {
+      const p = products.find(x => x.id === item.id);
+      if (!p) return '';
+      const unit = productPriceCents(p);
+      return '• ' + p.name + ' | ' + item.qty + ' un. × ' + formatPrice(unit) + ' = ' + formatPrice(unit * item.qty);
+    }).filter(Boolean);
+    const message = [
+      'Olá! Quero finalizar meu pedido na Boleiro LV Mantos.',
+      '',
+      'DADOS DO CLIENTE',
+      'Nome: ' + customer.name,
+      'CPF: ' + customer.cpf,
+      'Endereço: ' + customer.address,
+      'Cidade/UF: ' + customer.city + '/' + customer.state,
+      'CEP: ' + customer.cep,
+      '',
+      'PRODUTOS',
+      ...lines,
+      '',
+      'Subtotal: ' + formatPrice(totals.subtotal),
+      'Frete: GRÁTIS para todo o Brasil',
+      'Total estimado: ' + formatPrice(totals.total),
+      '',
+      'Aguardo a confirmação de tamanho, disponibilidade e prazo. Sei que o pedido só será confirmado após o atendimento.'
+    ].join('\n');
+    openWhatsApp(message);
   }
   document.addEventListener('click', e => {
     const addButton = e.target.closest('[data-add-card]');
@@ -289,7 +383,10 @@
   $('#modalAddButton').addEventListener('click', addActiveProduct);
   $('#qtyMinus').addEventListener('click', () => $('#modalQuantity').value = Math.max(1, (parseInt($('#modalQuantity').value,10) || 1) - 1));
   $('#qtyPlus').addEventListener('click', () => $('#modalQuantity').value = Math.min(10, (parseInt($('#modalQuantity').value,10) || 1) + 1));
-  $('#checkoutButton').addEventListener('click', checkout); $('#clearCart').addEventListener('click', () => { cart = []; saveCart(); toastMsg('Carrinho esvaziado.'); });
+  $('#checkoutForm').addEventListener('submit', checkout); $('#clearCart').addEventListener('click', () => { cart = []; saveCart(); toastMsg('Carrinho esvaziado.'); });
+  $('#checkoutCpf').addEventListener('input', e => { e.target.value = maskCPF(e.target.value); });
+  $('#checkoutCep').addEventListener('input', e => { e.target.value = maskCEP(e.target.value); });
+  $('#checkoutState').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^a-z]/gi,'').slice(0,2).toUpperCase(); });
   $$('[data-contact]').forEach(b => b.addEventListener('click', contactMessage));
   $('#year').textContent = new Date().getFullYear();
   $('#menuToggle').addEventListener('click', () => { const nav = $('#mainNav'); const open = nav.classList.toggle('open'); $('#menuToggle').setAttribute('aria-expanded', String(open)); });
