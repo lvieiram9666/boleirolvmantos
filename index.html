@@ -172,9 +172,25 @@
 
   <div class="modal-backdrop" id="productModalBackdrop">
     <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="icon-button modal-close" id="closeProductModal" aria-label="Fechar">×</button>
+      <button class="icon-button modal-close" id="closeProductModal" aria-label="Fechar detalhes">×</button>
       <div class="modal-image" id="modalImage"></div>
-      <div class="modal-content"><div class="eyebrow dark-eyebrow"><span></span> DETALHES DO MODELO</div><h3 id="modalTitle">Camisa</h3><p id="modalDescription"></p><div class="modal-meta"><span>PREÇO <strong id="modalPrice">A CONSULTAR</strong></span><span>TAMANHOS <strong id="modalSizes">A CONFIRMAR</strong></span></div><label class="quantity-label" for="modalQuantity">Quantidade</label><div class="quantity-control"><button id="qtyMinus" aria-label="Diminuir quantidade">−</button><input id="modalQuantity" type="number" value="1" min="1" max="10"><button id="qtyPlus" aria-label="Aumentar quantidade">+</button></div><button class="btn btn-primary full-width" id="modalAddButton">ADICIONAR AO CARRINHO</button><small class="modal-footnote">O produto será incluído no carrinho. A compra só será confirmada após o atendimento. </small></div>
+      <div class="modal-content">
+        <div class="eyebrow dark-eyebrow"><span></span> BOLEIRO LV MANTOS</div>
+        <span class="modal-club" id="modalClub"></span>
+        <h3 id="modalTitle">Camisa</h3>
+        <p id="modalDescription"></p>
+        <div class="modal-price-block"><span>PREÇO</span><strong id="modalPrice">R$ 0,00</strong><small>FRETE GRÁTIS PARA TODO O BRASIL</small></div>
+        <label class="modal-field-label" for="modalSizeSelect">ESCOLHA O TAMANHO</label>
+        <select id="modalSizeSelect" class="modal-size-select"><option value="">Selecione um tamanho</option></select>
+        <small class="size-confirmation">A disponibilidade final será confirmada pela loja.</small>
+        <label class="quantity-label" for="modalQuantity">QUANTIDADE</label>
+        <div class="quantity-control"><button id="qtyMinus" type="button" aria-label="Diminuir quantidade">−</button><input id="modalQuantity" type="number" value="1" min="1" max="10"><button id="qtyPlus" type="button" aria-label="Aumentar quantidade">+</button></div>
+        <div class="modal-action-row">
+          <button class="btn btn-primary full-width" id="modalAddButton" type="button">ADICIONAR AO CARRINHO</button>
+          <button class="modal-favorite-button" id="modalFavoriteButton" type="button" data-favorite="" aria-pressed="false"><span aria-hidden="true">♡</span><span data-favorite-label>ADICIONAR AOS FAVORITOS</span></button>
+        </div>
+        <small class="modal-footnote">Sua seleção será enviada para a loja confirmar os detalhes e a disponibilidade.</small>
+      </div>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
