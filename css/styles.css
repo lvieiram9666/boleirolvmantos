@@ -1100,3 +1100,91 @@ button[data-add-card]{
  #productModalBackdrop .modal-content h3{font-size:31px!important}
  .personalization-fields{grid-template-columns:minmax(0,1fr) minmax(78px,.45fr)}
 }
+
+
+/* Banner promocional: preservar a proporção original da fotografia (16:9) */
+.highlight-slide.highlight-promo{
+  position:relative;
+  height:clamp(430px,35vw,460px);
+  min-height:0;
+  grid-template-columns:minmax(0,1fr);
+  overflow:hidden;
+  background:#09090c;
+}
+.highlight-slide.highlight-promo .highlight-promo-image{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  left:auto;
+  z-index:0;
+  display:block;
+  width:auto;
+  height:100%;
+  max-width:68%;
+  max-height:100%;
+  object-fit:contain;
+  object-position:right center;
+  transform:none;
+}
+.highlight-slide.highlight-promo:before{
+  z-index:1;
+  background:linear-gradient(90deg,
+    rgba(5,5,8,.98) 0%,
+    rgba(5,5,8,.90) 25%,
+    rgba(5,5,8,.54) 43%,
+    rgba(5,5,8,.12) 64%,
+    rgba(5,5,8,0) 100%);
+}
+.highlight-slide.highlight-promo .highlight-copy{
+  position:relative;
+  z-index:2;
+  width:min(48%,560px);
+  max-width:560px;
+}
+.highlight-slide.highlight-promo .highlight-index{
+  z-index:3;
+}
+@media(max-width:800px){
+  .highlight-slide.highlight-promo{
+    height:520px;
+    min-height:520px;
+    align-items:end;
+    padding-top:250px;
+    padding-bottom:44px;
+  }
+  .highlight-slide.highlight-promo .highlight-promo-image{
+    top:0;
+    right:0;
+    bottom:auto;
+    left:0;
+    width:100%;
+    height:auto;
+    max-width:100%;
+    max-height:62%;
+    object-fit:contain;
+    object-position:center top;
+  }
+  .highlight-slide.highlight-promo:before{
+    background:linear-gradient(180deg,
+      rgba(5,5,8,0) 0%,
+      rgba(5,5,8,.04) 34%,
+      rgba(5,5,8,.76) 53%,
+      rgba(5,5,8,.98) 75%,
+      #09090c 100%);
+  }
+  .highlight-slide.highlight-promo .highlight-copy{
+    width:100%;
+    max-width:620px;
+    margin:0;
+    padding:0;
+  }
+}
+@media(max-width:420px){
+  .highlight-slide.highlight-promo{
+    height:500px;
+    min-height:500px;
+    padding-top:220px;
+  }
+  .highlight-slide.highlight-promo .highlight-promo-image{max-height:58%}
+}
