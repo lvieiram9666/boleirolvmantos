@@ -94,24 +94,7 @@
       '<div class="product-bottom"><button class="add-button" type="button" data-add-card="' + esc(p.id) + '">ADICIONAR À LISTA</button></div></div></article>';
   }
   function renderHomeShelves() {
-    const clubCards = [
-      {key:'flamengo', productId:'album-261453146', accent:'#8e1029'},
-      {key:'palmeiras', productId:'album-261453231', accent:'#087744'},
-      {key:'corinthians', productId:'album-261453112', accent:'#25252a'}
-    ];
-    if (homeLaunchGrid) homeLaunchGrid.innerHTML = clubCards.map(choice => {
-      const product = products.find(p => p.id === choice.productId && p.images && p.images.length);
-      if (!product) return '';
-      return '<a class="club-feature-card shirt-only-card" href="#camisas" data-club-jump="' + choice.key + '" aria-label="Ver camisa em destaque" style="--club-accent:' + choice.accent + '">' +
-        '<img class="club-feature-shirt" src="' + esc(product.images[0]) + '" alt="' + esc(product.name) + '" loading="lazy" decoding="async"></a>';
-    }).join('');
-
-    const retroIds = ['album-266268047','album-261453323','album-261453415'];
-    const retro = retroIds.map(id => products.find(p => p.id === id && p.images && p.images.length)).filter(Boolean);
-    const retroFeature = $('#retroFeature');
-    retroFeature.innerHTML = '<div class="retro-feature-copy"><span>PARA QUEM RESPEITA A HISTÓRIA</span><strong>MANTOS<br><em>RETRÔ</em></strong><p>Camisas que marcaram gerações. Vista a história do seu clube.</p><a href="#camisas">VER COLEÇÃO <b>›</b></a></div>' +
-      retro.map(p => '<div class="retro-feature-shirt"><img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"></div>').join('');
-    if (homeLaunchGrid) bindCardImageMotion(homeLaunchGrid);
+    // As vitrines removidas não fazem mais parte da página inicial.
   }
   function renderPagination(totalPages) {
     if (!pagination) return;
