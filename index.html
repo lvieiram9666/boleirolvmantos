@@ -199,6 +199,19 @@
         <label class="modal-field-label" for="modalSizeSelect">ESCOLHA O TAMANHO</label>
         <select id="modalSizeSelect" class="modal-size-select"><option value="">Selecione um tamanho</option></select>
         <small class="size-confirmation">A disponibilidade final será confirmada pela loja.</small>
+        <div class="personalization-options" id="modalPersonalizationOptions">
+          <div class="personalization-heading"><strong>PERSONALIZE SUA CAMISA</strong><small>Adicionais cobrados por unidade</small></div>
+          <label class="personalization-option"><input type="checkbox" id="modalNameNumberToggle"><span><strong>Nome + número</strong><small>+ R$ 39,90 por camisa</small></span></label>
+          <div class="personalization-fields" id="modalNameNumberFields" hidden>
+            <label>Nome na camisa<input id="modalCustomName" type="text" maxlength="18" placeholder="Ex.: LUCAS"></label>
+            <label>Número<input id="modalCustomNumber" type="text" inputmode="numeric" maxlength="2" placeholder="Ex.: 10"></label>
+          </div>
+          <label class="personalization-option"><input type="checkbox" id="modalExtraCustomizationToggle"><span><strong>Personalização adicional</strong><small>+ R$ 19,90 por camisa</small></span></label>
+          <div class="personalization-fields" id="modalExtraCustomizationFields" hidden>
+            <label>Descreva a personalização<input id="modalExtraCustomization" type="text" maxlength="70" placeholder="Informe como deseja personalizar"></label>
+          </div>
+          <small class="personalization-size-note">Tamanhos XGG: + R$ 12,90 · XXG/XXXG: + R$ 24,90.</small>
+        </div>
         <label class="quantity-label" for="modalQuantity">QUANTIDADE</label>
         <div class="quantity-control"><button id="qtyMinus" type="button" aria-label="Diminuir quantidade">−</button><input id="modalQuantity" type="number" value="1" min="1" max="10"><button id="qtyPlus" type="button" aria-label="Aumentar quantidade">+</button></div>
         <div class="modal-action-row">
