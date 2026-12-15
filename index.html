@@ -43,50 +43,83 @@
           <button class="nav-link nav-club-toggle" id="clubMenuToggle" type="button" aria-expanded="false">Clubes <span>⌄</span></button>
           <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
         </div>
-        <a href="#promocao" class="nav-link">Promoções</a>
-        <a href="#mantos-retro" class="nav-link">Mantos Retrô</a>
+        <a href="#inicio" class="nav-link" data-carousel-index="0">Promoções</a>
+        <a href="#inicio" class="nav-link" data-carousel-index="1">Mantos Retrô</a>
         <a href="#duvidas" class="nav-link">Fale Conosco</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="brand-showcase" id="inicio" aria-label="A paixão pelo seu manto">
-      <div class="brand-showcase-copy">
-        <span class="brand-showcase-kicker">BOLEIRO LV MANTOS</span>
-        <h1>O MANTO É MAIS<br>QUE UMA <em>CAMISA.</em></h1>
-        <p>É memória, arquibancada, família e paixão. A Boleiro LV Mantos nasce para aproximar você das cores que fazem parte da sua história.</p>
-        <a href="#camisas" class="brand-showcase-cta">ENCONTRE SEU TIME <span>→</span></a>
-      </div>
-      <div class="brand-showcase-logo">
-        <img src="assets/logo-boleiro-lv-mantos.png" alt="Logo oficial Boleiro LV Mantos" fetchpriority="high" decoding="async">
-      </div>
-    </section>
 
-    <section class="promo-placement section-wrap" id="promocao" aria-label="Promoção três camisas por trezentos reais">
-      <div class="promo-hero">
-        <img class="promo-hero-image" src="assets/promo-banner.webp" alt="Torcedores comemorando no estádio com camisas nas cores do Flamengo, Palmeiras, Vasco e Corinthians" loading="eager" decoding="async">
-        <div class="promo-hero-shade"></div>
-        <div class="promo-hero-copy">
-          <span class="promo-kicker">OFERTA ESPECIAL BOLEIRO LV</span>
-          <h1><span>3 CAMISAS POR</span><strong>R$ 300</strong></h1>
-          <div class="promo-ribbon">R$ 100 CADA</div>
-          <p>Monte seu trio com as cores do seu time.</p>
-          <a href="#camisas" class="promo-hero-cta">ESCOLHA AS SUAS <span>›</span></a>
+    <section class="home-highlights" id="inicio" aria-label="Destaques da Boleiro LV Mantos">
+      <div class="highlights-heading">
+        <div>
+          <span class="highlights-eyebrow">BOLEIRO LV MANTOS</span>
+          <h2>DESTAQUES <em>DA LOJA</em></h2>
+        </div>
+        <div class="highlights-controls" aria-label="Controles dos destaques">
+          <button type="button" id="highlightPrev" aria-label="Destaque anterior">‹</button>
+          <button type="button" id="highlightNext" aria-label="Próximo destaque">›</button>
         </div>
       </div>
-    </section>
 
+      <div class="highlights-viewport" id="highlightsViewport" tabindex="0" aria-label="Carrossel de destaques">
+        <div class="highlights-track" id="highlightsTrack">
+          <article class="highlight-slide highlight-promo" aria-label="Promoção três camisas por trezentos reais">
+            <div class="highlight-copy">
+              <span class="highlight-kicker">OFERTA ESPECIAL</span>
+              <h1>3 CAMISAS POR <em>R$ 300</em></h1>
+              <p>R$ 100 cada camisa. Monte seu trio e vista as cores que fazem parte da sua história.</p>
+              <a class="highlight-cta" href="#camisas" data-home-search="">ESCOLHER AS CAMISAS <span>→</span></a>
+            </div>
+            <div class="highlight-products" aria-label="Camisas em destaque">
+              <a class="highlight-product" href="#camisas" data-open="album-266278775" aria-label="Ver camisa Palmeiras especial"><img src="assets/camisas/04_Palmeiras/266278775_01.webp" alt="Camisa Palmeiras especial 2026" fetchpriority="high"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266278739" aria-label="Ver camisa Flamengo especial"><img src="assets/camisas/02_Flamengo_lote_2/266278739_01.webp" alt="Camisa Flamengo especial 2026" loading="lazy"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266278726" aria-label="Ver camisa Corinthians especial"><img src="assets/camisas/03_Corinthians/266278726_01.webp" alt="Camisa Corinthians especial 2026" loading="lazy"></a>
+            </div>
+            <span class="highlight-index">01 / 03</span>
+          </article>
 
-<section class="home-shelf retro-shelf section-wrap" id="mantos-retro" aria-labelledby="retroTitle">
-      <div class="section-heading">
-        <div><div class="eyebrow dark-eyebrow"><span></span> PRA QUEM RESPEITA A HISTÓRIA</div><h2 id="retroTitle">MANTOS <em>RETRÔ</em></h2><p>Camisas que carregam momentos inesquecíveis do futebol.</p></div>
-        <a class="shelf-link" href="#camisas">ENCONTRAR MEU MANTO ↗</a>
+          <article class="highlight-slide highlight-retro" aria-label="Destaque de camisas retrô">
+            <div class="highlight-copy">
+              <span class="highlight-kicker">PRA QUEM RESPEITA A HISTÓRIA</span>
+              <h2>MANTOS <em>RETRÔ</em></h2>
+              <p>Camisas que marcaram época. Relembre grandes momentos e encontre seu manto.</p>
+              <a class="highlight-cta" href="#camisas" data-home-search="retro">VER CAMISAS RETRÔ <span>→</span></a>
+            </div>
+            <div class="highlight-products" aria-label="Camisas retrô em destaque">
+              <a class="highlight-product" href="#camisas" data-open="album-266268047" aria-label="Ver camisa retrô do Flamengo"><img src="assets/camisas/02_Flamengo_lote_2/266268047_01.webp" alt="Camisa retrô Flamengo 1987" loading="lazy"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266269082" aria-label="Ver camisa retrô do Cruzeiro"><img src="assets/camisas/06_Cruzeiro/266269082_01.webp" alt="Camisa retrô Cruzeiro 2003" loading="lazy"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266268050" aria-label="Ver camisa retrô do Grêmio"><img src="assets/camisas/11_Grêmio/266268050_01.webp" alt="Camisa retrô Grêmio 1995/96" loading="lazy"></a>
+            </div>
+            <span class="highlight-index">02 / 03</span>
+          </article>
+
+          <article class="highlight-slide highlight-new" aria-label="Novidades do catálogo">
+            <div class="highlight-copy">
+              <span class="highlight-kicker">ENCONTRE SEU PRÓXIMO MANTO</span>
+              <h2>SEU TIME.<br><em>SUA HISTÓRIA.</em></h2>
+              <p>Explore os modelos do catálogo, escolha seu clube e encontre a camisa que representa você.</p>
+              <a class="highlight-cta" href="#camisas" data-home-search="">EXPLORAR CATÁLOGO <span>→</span></a>
+            </div>
+            <div class="highlight-products" aria-label="Novidades do catálogo">
+              <a class="highlight-product" href="#camisas" data-open="album-266278773" aria-label="Ver novidade Palmeiras"><img src="assets/camisas/04_Palmeiras/266278773_01.webp" alt="Camisa comemorativa Palmeiras" loading="lazy"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266268330" aria-label="Ver novidade Santos"><img src="assets/camisas/09_Santos/266268330_01.webp" alt="Camisa Santos terceira camisa" loading="lazy"></a>
+              <a class="highlight-product" href="#camisas" data-open="album-266268038" aria-label="Ver novidade Vasco"><img src="assets/camisas/05_Vasco_da_Gama/266268038_01.webp" alt="Camisa Vasco terceira camisa" loading="lazy"></a>
+            </div>
+            <span class="highlight-index">03 / 03</span>
+          </article>
+        </div>
       </div>
-      <div class="retro-feature" id="retroFeature"></div>
+
+      <div class="highlights-footer">
+        <div class="highlight-dots" id="highlightDots" aria-label="Selecionar destaque"></div>
+        <span>Use as setas ou deslize para o lado para ver mais destaques.</span>
+      </div>
     </section>
 
-    <section class="catalog section-wrap" id="camisas">
+<section class="catalog section-wrap" id="camisas">
       <div class="catalog-topline"><span id="visibleCount" hidden aria-live="polite">0</span>
         <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Nossos produtos</h2></div>
         <label class="sort-control">ORDENAR POR <select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Mais recentes</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
