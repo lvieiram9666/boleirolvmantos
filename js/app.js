@@ -99,7 +99,7 @@
       {key:'palmeiras', productId:'album-261453231', accent:'#087744'},
       {key:'corinthians', productId:'album-261453112', accent:'#25252a'}
     ];
-    homeLaunchGrid.innerHTML = clubCards.map(choice => {
+    if (homeLaunchGrid) homeLaunchGrid.innerHTML = clubCards.map(choice => {
       const product = products.find(p => p.id === choice.productId && p.images && p.images.length);
       if (!product) return '';
       return '<a class="club-feature-card shirt-only-card" href="#camisas" data-club-jump="' + choice.key + '" aria-label="Ver camisa em destaque" style="--club-accent:' + choice.accent + '">' +
