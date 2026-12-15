@@ -233,5 +233,21 @@
   $('#menuToggle').addEventListener('click', () => { const nav = $('#mainNav'); const open = nav.classList.toggle('open'); $('#menuToggle').setAttribute('aria-expanded', String(open)); });
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => { $('#mainNav').classList.remove('open'); $('#menuToggle').setAttribute('aria-expanded','false'); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeProduct(); $('#mainNav').classList.remove('open'); } });
-  renderClubFilters(); renderProducts(); renderHomeShelves(); updateCart();
+
+  async function loadPromoBannerImage() {
+    const image = $('.promo-hero-image');
+    if (!image) return;
+    try {
+      const parts = await Promise.all(Array.from({length:8}, async (_, index) => {
+        const response = await fetch('assets/promo-banner/part-' + String(index).padStart(2, '0') + '.txt', {cache:'force-cache'});
+        if (!response.ok) throw new Error('Falha ao carregar parte ' + index);
+        return response.text();
+      }));
+      image.src = 'data:image/webp;base64,' + parts.join('');
+    } catch (error) {
+      console.warn('Não foi possível carregar a imagem promocional em alta resolução.', error);
+    }
+  }
+
+  renderClubFilters(); renderProducts(); renderHomeShelves(); updateCart(); loadPromoBannerImage();
 })();
