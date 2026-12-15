@@ -108,5 +108,24 @@
     message(error ? friendlyError(error) : 'Seu nome foi salvo com segurança.', Boolean(error));
     button.disabled = false;
   });
+  if (form) {
+    const password = $('#authPassword');
+    const toggle = $('#togglePassword');
+    function updateMode() {
+      const register = $('input[name="authMode"]:checked')?.value === 'register';
+      $('#authTitle').textContent = register ? 'Crie sua conta' : 'Bem-vindo de volta';
+      $('#authSubmit').textContent = register ? 'CRIAR MINHA CONTA' : 'ENTRAR NA MINHA CONTA';
+      password.autocomplete = register ? 'new-password' : 'current-password';
+      message('');
+    }
+    form.querySelectorAll('input[name="authMode"]').forEach(input => input.addEventListener('change', updateMode));
+    if (toggle) toggle.addEventListener('click', () => {
+      const visible = password.type === 'password';
+      password.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? 'Ocultar' : 'Mostrar';
+      toggle.setAttribute('aria-pressed', String(visible));
+    });
+    updateMode();
+  }
   initialize().catch((error) => { console.error(error); message('Não foi possível verificar a sessão. Recarregue a página.', true); });
 })();
