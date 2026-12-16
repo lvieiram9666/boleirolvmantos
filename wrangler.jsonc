@@ -12,5 +12,9 @@
       "/api/*"
     ]
   },
-  "main": "worker.js"
+  "main": "worker.js",
+  "vars": {
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yVpBVqRzdKe4sepZ_2KqLA_vhzftTMb",
+    "SUPABASE_URL": "https://gmmnfmaoyidnwxeknwvl.supabase.co"
+  }
 }
