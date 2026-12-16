@@ -10,3 +10,5 @@ wrangler.jsonc
 .gitignore
 
 supabase/
+
+worker.js
