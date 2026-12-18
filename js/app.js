@@ -244,6 +244,7 @@
       '<div class="product-info">' +
       '<h3 title="' + esc(p.name) + '"><button class="product-title-button" type="button" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button></h3>' +
       '<strong class="product-price">' + formatPrice(price) + '</strong>' +
+      '<button class="product-shipping" type="button" data-open="' + esc(p.id) + '">FRETE GRÁTIS</button>' +
       '</div></article>';
   }
   function initHomeCarousel() {
@@ -316,14 +317,14 @@
     let list = products.slice();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
-    if (activeTypeFilter === 'kids') list = list.filter(p => /\b(infantil|bebe|kids|baby|juvenil)\b/.test(normalizeSearch(p.name)));
-    else if (activeTypeFilter === 'women') list = list.filter(p => /\b(feminin[ao]s?|women|womens)\b/.test(normalizeSearch(p.name)));
-    else if (activeTypeFilter === 'shorts') list = list.filter(p => /^(shorts?|bermudas?)\b/.test(normalizeSearch(p.name)));
-    else if (activeTypeFilter !== 'all') list = list.filter(p => normalizeSearch(p.name).includes('retro') === (activeTypeFilter === 'retro'));
+    if (activeTypeFilter !== 'all') {
+      const category = activeTypeFilter === 'non-retro' ? 'current' : activeTypeFilter;
+      list = list.filter(p => Array.isArray(p.categories) && p.categories.includes(category));
+    }
     if (q) {
       const terms = q.split(/\s+/).filter(Boolean);
       list = list.filter(p => {
-        const haystack = normalizeSearch([p.name, p.club, p.clubKey, p.state, p.id, p.category, p.model].filter(Boolean).join(' '));
+        const haystack = normalizeSearch([p.name, p.club, p.clubKey, p.state, p.id, p.supplierTitle, ...(p.categories || []), p.model].filter(Boolean).join(' '));
         return terms.every(term => haystack.includes(term));
       });
     }
@@ -337,6 +338,7 @@
   }
   function updateCart() {
     countBadge.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    if ($('#headerCartTotal')) $('#headerCartTotal').textContent = formatPrice(cartTotals().total);
     const target = $('#drawerItems');
     if (!cart.length) {
       target.innerHTML = '<div class="empty-cart"><span>⚽</span><strong>Seu carrinho está vazio.</strong><p>Adicione as camisas que deseja consultar.</p></div>';
@@ -539,10 +541,20 @@
     if (addButton) { addToCart(addButton.dataset.addCard, 1); return; }
     const detailButton = e.target.closest('[data-open]');
     if (detailButton) { e.preventDefault(); openProduct(detailButton.dataset.open); return; }
+    const typeLink = e.target.closest('[data-type-link]');
+    if (typeLink) {
+      activeFilter = 'all'; activeTypeFilter = typeLink.dataset.typeLink; search.value = '';
+      $('#catalogClubFilter').value = 'all'; $('#shirtTypeFilter').value = activeTypeFilter;
+      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
+      currentPage = 1; renderProducts(); return;
+    }
     const homeSearch = e.target.closest('[data-home-search]');
     if (homeSearch) {
       e.preventDefault();
-      applySearch(homeSearch.dataset.homeSearch || '');
+      activeFilter = 'all'; activeTypeFilter = homeSearch.dataset.homeSearch === 'retro' ? 'retro' : 'all';
+      $('#catalogClubFilter').value = 'all'; $('#shirtTypeFilter').value = activeTypeFilter;
+      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
+      applySearch(activeTypeFilter === 'retro' ? '' : homeSearch.dataset.homeSearch || '');
       $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
       return;
     }
@@ -593,11 +605,6 @@
     const query = String(value || '');
     search.value = query;
     if (headerSearch) headerSearch.value = query;
-    if (normalizeSearch(query)) {
-      activeFilter = 'all';
-      $('#catalogClubFilter').value = 'all';
-      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
-    }
     currentPage = 1;
     renderProducts();
   }
@@ -656,5 +663,17 @@
     }
   });
 
-  renderClubFilters(); renderProducts(); initHomeCarousel(); updateCart(); syncFavoriteButtons();
+  function renderHomeShelves() {
+    const launch = $('#launchGrid'), featured = $('#featuredGrid');
+    if (launch) {
+      launch.innerHTML = products.filter(p => p.images.length && p.categories.includes('current') && !p.categories.includes('shorts')).sort((a,b) => Number(b.supplierAlbumId)-Number(a.supplierAlbumId)).slice(0,5).map(productCardMarkup).join('');
+      bindCardImageMotion(launch);
+    }
+    if (featured) {
+      const ids = ['252131982','266267914','266278775','263911414','266268038'];
+      featured.innerHTML = ids.map(id => products.find(p => p.supplierAlbumId === id)).filter(Boolean).map(productCardMarkup).join('');
+      bindCardImageMotion(featured);
+    }
+  }
+  renderClubFilters(); renderProducts(); renderHomeShelves(); initHomeCarousel(); updateCart(); syncFavoriteButtons();
 })();

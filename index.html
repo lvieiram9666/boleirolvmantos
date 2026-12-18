@@ -13,10 +13,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261218-hero">
+  <link rel="stylesheet" href="css/styles.css?v=20261218-vitrine2">
 </head>
 <body>
   <header class="site-header">
+    <div class="store-announcement">FRETE GRÁTIS PARA TODO BRASIL</div>
     <div class="header-top">
       <a class="brand" href="#vitrine" aria-label="Boleiro LV Mantos — início">
         <img src="assets/logo-boleiro-lv-mantos.png" alt="Logo oficial Boleiro LV Mantos">
@@ -26,13 +27,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
         <input id="headerSearch" type="search" placeholder="Buscar camisas..." aria-label="Buscar produtos">
       </form>
-      <div class="header-shipping"><span aria-hidden="true">✓</span> Frete grátis para todo o Brasil</div>
+
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="header-actions">
-        <a class="header-icon" href="#camisas" aria-label="Ver camisas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></a>
+        <a class="header-account" href="entrar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Entrar / Cadastrar</span></a>
+        
         <button class="cart-trigger" id="openCart" aria-label="Abrir carrinho">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
-          <b id="cartCount">0</b>
+          <b id="cartCount">0</b><span class="header-cart-total" id="headerCartTotal">R$ 0,00</span>
         </button>
       </div>
     </div>
@@ -43,6 +45,8 @@
           <button class="nav-link nav-club-toggle" id="clubMenuToggle" type="button" aria-expanded="false">Clubes <span>⌄</span></button>
           <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
         </div>
+        <a href="#camisas" class="nav-link" data-type-link="all">Camisas de futebol</a>
+        <a href="#camisas" class="nav-link" data-type-link="shorts">Shorts de futebol</a>
         <a href="#inicio" class="nav-link" data-carousel-index="0">Promoções</a>
         <a href="#inicio" class="nav-link" data-carousel-index="1">Mantos Retrô</a>
         <a href="#quem-somos" class="nav-link">Quem somos</a>
@@ -56,26 +60,15 @@
 
     <section class="hero-main" id="vitrine" aria-labelledby="hero-title">
       <div class="hero-main-inner">
-        <div class="hero-main-content">
-          <h1 id="hero-title">SEU MANTO,<br><em>SUA PAIXÃO.</em></h1>
-          <div class="hero-actions">
-            <a class="hero-btn hero-btn-primary" href="#camisas">EXPLORAR CATÁLOGO <span aria-hidden="true">→</span></a>
-            <a class="hero-btn hero-btn-secondary" href="#inicio">VER DESTAQUES</a>
-          </div>
-        </div>
-        <div class="hero-main-grid" aria-label="Camisas em destaque">
-          <a class="hero-shirt-card" href="#camisas" data-open="album-266267914" aria-label="Ver camisa de Flamengo"><div class="hero-shirt-photo"><img src="assets/camisas/02_Flamengo_lote_2/266267914_02.webp" alt="Camisa de Flamengo" width="480" height="480" decoding="async" fetchpriority="high"></div><span>Flamengo<b aria-hidden="true">↗</b></span></a>
-          <a class="hero-shirt-card" href="#camisas" data-open="album-266278775" aria-label="Ver camisa de Palmeiras"><div class="hero-shirt-photo"><img src="assets/camisas/04_Palmeiras/266278775_02.webp" alt="Camisa de Palmeiras" width="480" height="480" decoding="async"></div><span>Palmeiras<b aria-hidden="true">↗</b></span></a>
-          <a class="hero-shirt-card" href="#camisas" data-open="album-263911414" aria-label="Ver camisa de Corinthians"><div class="hero-shirt-photo"><img src="assets/camisas/03_Corinthians/263911414_02.webp" alt="Camisa de Corinthians" width="480" height="480" decoding="async"></div><span>Corinthians<b aria-hidden="true">↗</b></span></a>
-          <a class="hero-shirt-card" href="#camisas" data-open="album-252131982" aria-label="Ver camisa de Seleção Brasileira"><div class="hero-shirt-photo"><img src="assets/camisas/importacao-202612/252131982/6900466738e315359cfe.jpg" alt="Camisa de Seleção Brasileira" width="480" height="480" decoding="async"></div><span>Seleção Brasileira<b aria-hidden="true">↗</b></span></a>
-        </div>
+        <div class="hero-main-content"><h1 id="hero-title">SEU MANTO,<br><em>SUA PAIXÃO.</em></h1><div class="hero-actions"><a class="hero-btn hero-btn-primary" href="#camisas">EXPLORAR CATÁLOGO →</a></div></div>
+        <a class="hero-brasil" href="#camisas" data-open="album-252131982" aria-label="Ver camisa da Seleção Brasileira"><img src="assets/camisas/importacao-202612/252131982/919cbbe387dab6bc2825.jpg" alt="Detalhe do escudo da camisa da Seleção Brasileira" width="1080" height="1080" fetchpriority="high" decoding="async"></a>
       </div>
     </section>
 
     <section class="home-highlights" id="inicio" aria-label="Destaques da Boleiro LV Mantos">
       <div class="highlights-heading">
         <div>
-          <h2>DESTAQUES <em>DA LOJA</em></h2>
+          <h2>PROMOÇÕES</h2>
         </div>
         <div class="highlights-controls" aria-label="Controles dos destaques">
           <button type="button" id="highlightPrev" aria-label="Destaque anterior">‹</button>
@@ -130,7 +123,9 @@
       </div>
     </section>
 
-<section class="catalog section-wrap" id="camisas">
+<section class="store-shelf" id="lancamentos" aria-labelledby="launch-title"><div class="shelf-heading"><h2 id="launch-title">LANÇAMENTOS</h2><a href="#camisas">Ver todas as camisas →</a></div><div class="shelf-grid" id="launchGrid"></div></section>
+    <section class="store-shelf" id="mantos-destaque" aria-labelledby="featured-title"><div class="shelf-heading"><h2 id="featured-title">MANTOS EM DESTAQUE</h2><a href="#camisas">Ver catálogo →</a></div><div class="shelf-grid" id="featuredGrid"></div></section>
+    <section class="catalog section-wrap" id="camisas">
       <div class="catalog-topline"><span id="visibleCount" hidden aria-live="polite">0</span>
         <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Escolha seu manto</h2></div>
         <label class="sort-control">ORDENAR POR <select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Mais recentes</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
@@ -142,6 +137,7 @@
       <div class="product-grid" id="productGrid" aria-live="polite"></div><nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
     </section>
 
+    <section class="store-personalize section-wrap"><div><h2>PERSONALIZE SEU MANTO</h2><p>Nome e número do seu jeito.</p></div><a class="hero-btn hero-btn-primary" href="#camisas">ESCOLHER CAMISA →</a></section>
     <section class="about-section section-wrap" id="quem-somos">
       <div class="about-copy">
         <div class="eyebrow"><span></span> POR TRÁS DA BOLEIRO LV MANTOS</div>
@@ -237,7 +233,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
-  <script src="js/products.js?v=20261218-catalogo"></script>
-  <script src="js/app.js?v=20261218-catalogo"></script>
+  <script src="js/products.js?v=20261218-vitrine2"></script>
+  <script src="js/app.js?v=20261218-vitrine2"></script>
 </body>
 </html>
