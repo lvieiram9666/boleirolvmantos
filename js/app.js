@@ -451,9 +451,13 @@
       ? '<span aria-hidden="true">♥</span><span data-favorite-label>SALVO NOS FAVORITOS</span>'
       : '<span aria-hidden="true">♡</span><span data-favorite-label>ADICIONAR AOS FAVORITOS</span>';
     $('.modal-footnote').textContent = 'Os tamanhos indicados são a grade informada no catálogo. A disponibilidade será confirmada no atendimento.';
-    $('#productModalBackdrop').classList.add('open');
+    const modalBackdrop = $('#productModalBackdrop');
+    modalBackdrop.classList.add('open');
     document.body.classList.add('no-scroll');
+    modalBackdrop.scrollTop = 0;
+    $('.modal-content', modalBackdrop).scrollTop = 0;
     updateModalPricePreview();
+    $('#closeProductModal').focus({preventScroll:true});
   }
   function closeProduct() { $('#productModalBackdrop').classList.remove('open'); if (!drawer.classList.contains('open')) document.body.classList.remove('no-scroll'); activeProduct = null; }
   function addToCart(id, qty=1, size='A confirmar', options={}) {

@@ -1314,3 +1314,51 @@ body{background:#fff;color:#17171b}
   .header-top .header-actions{gap:3px}
   .header-top .menu-toggle{margin:0}
 }
+
+/* Detalhes do produto: uma única rolagem, galeria sem faixas e textos legíveis. */
+#productModalBackdrop.modal-backdrop{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#productModalBackdrop.modal-backdrop.open{display:block}
+#productModalBackdrop .product-modal{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);grid-template-rows:auto;align-items:start;min-height:100vh;min-height:100dvh;height:auto;max-height:none;overflow:visible}
+#productModalBackdrop .modal-image{align-self:stretch;align-items:flex-start;justify-content:center;min-height:0;min-width:0;padding:clamp(24px,4vw,56px);background:#eeeef0}
+#productModalBackdrop .modal-gallery{width:100%;max-width:850px;height:auto;min-height:0;flex:0 1 auto;align-items:center;gap:16px;margin:0 auto;padding:0;overflow:visible;scroll-snap-type:none;background:transparent;position:sticky;top:24px}
+#productModalBackdrop .modal-main-image{display:flex;align-self:center;width:fit-content;max-width:100%;height:auto;min-height:0;max-height:none;padding:0;background:transparent;border-radius:8px;overflow:hidden}
+#productModalBackdrop .modal-main-image img{display:block;width:auto;height:auto;min-width:0;max-width:100%;max-height:min(72vh,780px);object-fit:contain;border-radius:8px;background:transparent}
+#productModalBackdrop .modal-thumbnails{width:100%;min-width:0;flex:0 0 auto;align-items:center;justify-content:safe center;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 3px 10px;scroll-snap-type:x proximity}
+#productModalBackdrop .modal-thumbnails button{flex:0 0 76px;width:76px;height:80px;scroll-snap-align:start}
+#productModalBackdrop .modal-thumbnails img{display:block;min-width:0;width:100%;height:100%;max-height:none;object-fit:contain;background:transparent}
+#productModalBackdrop .modal-content{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0;height:auto;max-height:none;overflow:visible;padding:clamp(64px,5.5vw,84px) clamp(24px,4vw,58px) 38px;color:#15151a;font:400 15px/1.5 Inter,Arial,sans-serif}
+#productModalBackdrop .modal-content>*{flex-shrink:0}
+#productModalBackdrop .modal-content .eyebrow{font-size:12px;line-height:1.5;letter-spacing:1px}
+#productModalBackdrop .modal-club{margin:14px 0 8px;font-size:14px;line-height:1.4;letter-spacing:.7px}
+#productModalBackdrop .modal-content #modalTitle{display:block;width:100%;height:auto;max-height:none;min-width:0;margin:0;padding:0;color:#141419;font:800 clamp(28px,3vw,42px)/1.12 'Barlow Condensed',Impact,sans-serif!important;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;-webkit-line-clamp:unset}
+#productModalBackdrop #modalDescription{font-size:15px;line-height:1.65;color:#515159;margin:12px 0 20px}
+#productModalBackdrop .modal-price-block>span,#productModalBackdrop .modal-field-label,#productModalBackdrop .quantity-label{font-size:13px;line-height:1.4;font-weight:800;letter-spacing:.5px}
+#productModalBackdrop .modal-price-block>strong{font-size:36px;line-height:1.2}
+#productModalBackdrop .modal-price-block>small{font-size:13px;line-height:1.4;letter-spacing:.2px}
+#productModalBackdrop .modal-size-select{display:block;width:100%;height:48px;min-height:48px;padding:0 12px;font:600 16px Inter,Arial,sans-serif;border:1px solid #bcbcc3;border-radius:6px;background:#fff;color:#17171d}
+#productModalBackdrop .size-confirmation,#productModalBackdrop .modal-footnote{font-size:13px;line-height:1.55;color:#5d5d66}
+#productModalBackdrop .personalization-options{gap:12px;padding:15px}
+#productModalBackdrop .personalization-heading strong{font-size:14px;line-height:1.4;letter-spacing:.3px}
+#productModalBackdrop .personalization-option{padding:12px;gap:12px;min-height:56px}
+#productModalBackdrop .personalization-option input{width:20px;height:20px;flex:0 0 20px}
+#productModalBackdrop .personalization-option strong{font-size:14px;line-height:1.4}
+#productModalBackdrop .personalization-option small{font-size:13px;line-height:1.4}
+#productModalBackdrop .personalization-fields label,#productModalBackdrop .personalization-size-note{font-size:13px;line-height:1.5;color:#55555e}
+#productModalBackdrop .personalization-fields input{font-size:16px;height:44px}
+#productModalBackdrop .quantity-control{height:46px;width:150px;min-height:46px}
+#productModalBackdrop .quantity-control button,#productModalBackdrop .quantity-control input{font-size:17px}
+#productModalBackdrop #modalAddButton,#productModalBackdrop .modal-favorite-button{font-size:13px;line-height:1.4;min-height:50px}
+@media(max-width:800px){
+  #productModalBackdrop .product-modal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:100dvh}
+  #productModalBackdrop .modal-image{padding:64px 16px 18px}
+  #productModalBackdrop .modal-gallery{position:static}
+  #productModalBackdrop .modal-main-image img{max-height:min(54vh,540px)}
+  #productModalBackdrop .modal-content{padding:24px 20px 36px}
+  #productModalBackdrop .modal-content #modalTitle{font-size:clamp(28px,6vw,36px)!important}
+  #productModalBackdrop .modal-price-block>strong{font-size:32px}
+}
+@media(max-width:420px){
+  #productModalBackdrop .modal-image{padding-inline:10px}
+  #productModalBackdrop .modal-content{padding-inline:16px}
+  #productModalBackdrop .modal-thumbnails button{flex-basis:64px;width:64px;height:68px}
+}
