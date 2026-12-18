@@ -13,12 +13,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261215-banner7">
+  <link rel="stylesheet" href="css/styles.css?v=20261218-hero">
 </head>
 <body>
   <header class="site-header">
     <div class="header-top">
-      <a class="brand" href="#inicio" aria-label="Boleiro LV Mantos — início">
+      <a class="brand" href="#vitrine" aria-label="Boleiro LV Mantos — início">
         <img src="assets/logo-boleiro-lv-mantos.png" alt="Logo oficial Boleiro LV Mantos">
         <span class="brand-wordmark"><strong>BOLEIRO</strong><b>LV MANTOS</b></span>
       </a>
@@ -38,7 +38,7 @@
     </div>
     <div class="header-nav">
       <nav class="main-nav" id="mainNav" aria-label="Menu principal">
-        <a href="#inicio" class="nav-link active">Início</a>
+        <a href="#vitrine" class="nav-link active">Início</a>
         <div class="nav-club-dropdown">
           <button class="nav-link nav-club-toggle" id="clubMenuToggle" type="button" aria-expanded="false">Clubes <span>⌄</span></button>
           <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
@@ -54,10 +54,27 @@
 
   <main>
 
+    <section class="hero-main" id="vitrine" aria-labelledby="hero-title">
+      <div class="hero-main-inner">
+        <div class="hero-main-content">
+          <h1 id="hero-title">SEU MANTO,<br><em>SUA PAIXÃO.</em></h1>
+          <div class="hero-actions">
+            <a class="hero-btn hero-btn-primary" href="#camisas">EXPLORAR CATÁLOGO <span aria-hidden="true">→</span></a>
+            <a class="hero-btn hero-btn-secondary" href="#inicio">VER DESTAQUES</a>
+          </div>
+        </div>
+        <div class="hero-main-grid" aria-label="Camisas em destaque">
+          <a class="hero-shirt-card" href="#camisas" data-open="album-266267914" aria-label="Ver camisa de Flamengo"><div class="hero-shirt-photo"><img src="assets/camisas/02_Flamengo_lote_2/266267914_02.webp" alt="Camisa de Flamengo" width="480" height="480" decoding="async" fetchpriority="high"></div><span>Flamengo<b aria-hidden="true">↗</b></span></a>
+          <a class="hero-shirt-card" href="#camisas" data-open="album-266278775" aria-label="Ver camisa de Palmeiras"><div class="hero-shirt-photo"><img src="assets/camisas/04_Palmeiras/266278775_02.webp" alt="Camisa de Palmeiras" width="480" height="480" decoding="async"></div><span>Palmeiras<b aria-hidden="true">↗</b></span></a>
+          <a class="hero-shirt-card" href="#camisas" data-open="album-263911414" aria-label="Ver camisa de Corinthians"><div class="hero-shirt-photo"><img src="assets/camisas/03_Corinthians/263911414_02.webp" alt="Camisa de Corinthians" width="480" height="480" decoding="async"></div><span>Corinthians<b aria-hidden="true">↗</b></span></a>
+          <a class="hero-shirt-card" href="#camisas" data-open="album-252131982" aria-label="Ver camisa de Seleção Brasileira"><div class="hero-shirt-photo"><img src="assets/camisas/importacao-202612/252131982/6900466738e315359cfe.jpg" alt="Camisa de Seleção Brasileira" width="480" height="480" decoding="async"></div><span>Seleção Brasileira<b aria-hidden="true">↗</b></span></a>
+        </div>
+      </div>
+    </section>
+
     <section class="home-highlights" id="inicio" aria-label="Destaques da Boleiro LV Mantos">
       <div class="highlights-heading">
         <div>
-          <span class="highlights-eyebrow">BOLEIRO LV MANTOS</span>
           <h2>DESTAQUES <em>DA LOJA</em></h2>
         </div>
         <div class="highlights-controls" aria-label="Controles dos destaques">
@@ -150,7 +167,7 @@
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand"><img src="assets/logo-boleiro-lv-mantos.webp" alt="Boleiro LV Mantos"><p>O manto de quem vive o futebol.</p></div>
-      <div class="footer-links"><strong>NAVEGAÇÃO</strong><a href="#inicio">Início</a><a href="#camisas">Camisas</a><a href="#duvidas">Dúvidas</a></div>
+      <div class="footer-links"><strong>NAVEGAÇÃO</strong><a href="#vitrine">Início</a><a href="#camisas">Camisas</a><a href="#duvidas">Dúvidas</a></div>
       <div class="footer-links"><strong>ATENDIMENTO</strong><button data-contact>Fale com a loja</button><span>Consulte valores, tamanhos e entrega.</span></div>
     </div>
     <div class="footer-bottom"><span>© <span id="year"></span> Boleiro LV Mantos. Todos os direitos reservados.</span><span>Uma loja independente para quem vive futebol.</span></div>
