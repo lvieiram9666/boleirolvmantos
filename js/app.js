@@ -244,7 +244,7 @@
       '<div class="product-info">' +
       '<h3 title="' + esc(p.name) + '"><button class="product-title-button" type="button" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button></h3>' +
       '<strong class="product-price">' + formatPrice(price) + '</strong>' +
-      '<button class="product-shipping" type="button" data-open="' + esc(p.id) + '">FRETE GRÁTIS</button>' +
+      '<button class="product-shipping" type="button" data-open="' + esc(p.id) + '">COMPRAR</button>' +
       '</div></article>';
   }
   function initHomeCarousel() {
