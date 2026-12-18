@@ -1362,3 +1362,20 @@ body{background:#fff;color:#17171b}
   #productModalBackdrop .modal-content{padding-inline:16px}
   #productModalBackdrop .modal-thumbnails button{flex-basis:64px;width:64px;height:68px}
 }
+
+/* Personalização: composição tipográfica original, sem retratos de terceiros. */
+.store-personalize.player-personalize{display:block;max-width:1424px;margin:24px auto;padding:24px clamp(14px,2.5vw,32px);background:#fff;color:#141418;border:1px solid #e5e5e8;border-radius:8px}
+.player-personalize-heading{display:flex;align-items:center;gap:16px;margin-bottom:22px;text-align:center}
+.player-personalize-heading:before,.player-personalize-heading:after{content:"";height:5px;flex:1 1 28px;background:#ed1b35}
+.player-personalize-heading h2{flex:0 1 auto;font:800 clamp(18px,2vw,26px)/1.2 Inter,Arial,sans-serif;letter-spacing:.025em;color:#17171b}
+.player-personalize-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.player-personalize-card{min-width:0;border:1px solid #27272c;border-radius:8px;overflow:hidden;background:#101013;color:#fff;text-align:center}
+.player-personalize-art{position:relative;display:grid;place-items:center;aspect-ratio:4/4.4;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#ed1b35 0%,#ed1b35 34%,#151519 34.2%,#151519 100%)}
+.player-personalize-art svg{width:76%;height:76%;color:#27272d;filter:drop-shadow(0 6px 6px #0005)}
+.player-personalize-art strong{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);font:900 clamp(35px,5vw,76px)/1 'Barlow Condensed',Impact,sans-serif;color:#fff}
+.player-card-index{position:absolute;top:10px;left:10px;font:700 11px/1 Inter,Arial,sans-serif;color:#fff}
+.player-personalize-card h3{margin:0;padding:12px 5px;border-top:2px solid #ed1b35;font:800 clamp(14px,1.6vw,22px)/1.15 'Barlow Condensed',Impact,sans-serif;color:#fff;white-space:normal}
+.player-personalize-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.player-personalize-bottom p{margin:0;color:#555;font-size:14px}
+@media(max-width:1000px){.store-personalize.player-personalize{margin-inline:12px}.player-personalize-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.player-personalize-art{aspect-ratio:1.15}.player-personalize-art strong{font-size:clamp(38px,7vw,70px)}}
+@media(max-width:520px){.player-personalize-heading{gap:7px}.player-personalize-heading h2{font-size:15px}.player-personalize-heading:before,.player-personalize-heading:after{height:3px;flex-basis:12px}.player-personalize-grid{gap:7px}.player-personalize-card h3{font-size:14px}.player-personalize-bottom{align-items:flex-start;flex-direction:column}.player-personalize-bottom p{font-size:13px}}
