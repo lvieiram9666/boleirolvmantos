@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261218-vitrine2">
+  <link rel="stylesheet" href="css/styles.css?v=20261218-banner-final">
 </head>
 <body>
   <header class="site-header">
@@ -58,7 +58,10 @@
 
   <main>
 
-    <section class="hero-main" id="vitrine" aria-labelledby="hero-title">
+    <section class="hero-main" id="vitrine" aria-label="Seu manto, sua paixão">
+      <a class="hero-banner-final" href="#camisas" hidden aria-label="Seu manto, sua paixão — explorar catálogo">
+        <img id="heroBannerFinal" src="assets/banner-seu-manto.webp" alt="Seu manto, sua paixão. Personalize sua camisa. Frete grátis para todo Brasil." width="1916" height="821" fetchpriority="high" decoding="async">
+      </a>
       <div class="hero-main-inner">
         <div class="hero-main-content"><h1 id="hero-title">SEU MANTO,<br><em>SUA PAIXÃO.</em></h1><div class="hero-actions"><a class="hero-btn hero-btn-primary" href="#camisas">EXPLORAR CATÁLOGO →</a></div></div>
         <a class="hero-brasil" href="#camisas" data-open="album-252131982" aria-label="Ver camisa da Seleção Brasileira"><img src="assets/camisas/importacao-202612/252131982/919cbbe387dab6bc2825.jpg" alt="Detalhe do escudo da camisa da Seleção Brasileira" width="1080" height="1080" fetchpriority="high" decoding="async"></a>
@@ -235,5 +238,20 @@
   <script src="js/config.js"></script>
   <script src="js/products.js?v=20261218-vitrine2"></script>
   <script src="js/app.js?v=20261218-vitrine2"></script>
+  <script>
+    (() => {
+      const banner = document.getElementById('heroBannerFinal');
+      const fallback = document.querySelector('#vitrine .hero-main-inner');
+      const showBanner = () => {
+        if (!banner || !banner.naturalWidth) return;
+        banner.parentElement.hidden = false;
+        if (fallback) fallback.hidden = true;
+      };
+      if (banner) {
+        banner.addEventListener('load', showBanner, { once: true });
+        if (banner.complete) showBanner();
+      }
+    })();
+  </script>
 </body>
 </html>
