@@ -1450,3 +1450,5 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
 .store-footer .footer-payment-provider{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#123b70;border-radius:4px;padding:7px 10px;font:700 13px/1.1 Inter,Arial,sans-serif}
 .store-footer .footer-payment-provider strong{color:#007caf}
 .store-footer .mp-mark{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#009ee3;color:#fff;font:800 10px/1 Inter,Arial,sans-serif}
+
+#storeAccountLink.is-connected{color:#137940}#storeAccountLink.is-connected svg{stroke:#137940}#storeAccountLink.is-connected:after{content:"";width:7px;height:7px;border-radius:50%;background:#168c4b;flex:none}.saved-delivery-button{display:block;width:100%;min-height:38px;border:1px solid #ed1b35;border-radius:5px;color:#bd1128;background:#fff;font-size:12px;font-weight:800;margin:8px 0}.saved-delivery-button[hidden]{display:none!important}#savedDeliveryStatus{font-size:12px;line-height:1.5;color:inherit}#savedDeliveryStatus:empty{display:none}

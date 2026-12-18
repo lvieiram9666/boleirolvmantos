@@ -6,21 +6,21 @@
 <title>Minha Conta | Boleiro LV Mantos</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/auth.css?v=2">
+<link rel="stylesheet" href="css/auth.css?v=3">
 </head>
 <body class="auth-page">
 <header class="auth-topbar"><a href="./" class="auth-brand" aria-label="Boleiro LV Mantos — início"><img src="assets/logo-boleiro-lv-mantos.webp" alt="Boleiro LV Mantos"></a><a class="auth-back" href="./">← Voltar à loja</a></header>
-<main class="auth-shell"><section class="auth-card" aria-labelledby="accountTitle">
+<main class="auth-shell"><section class="auth-card account-card" aria-labelledby="accountTitle">
 <span class="auth-eyebrow">ÁREA DO CLIENTE</span><h1 id="accountTitle">MINHA CONTA</h1>
 <div id="accountContent" hidden>
-<p class="auth-description">Sua área pessoal é protegida por autenticação e permissões do Supabase.</p>
+<p class="account-connected">● Você está conectado</p><p class="auth-description">Salve seus dados para reutilizá-los nas próximas compras. Preenchimento opcional.</p>
 <div class="account-detail"><strong>E-mail cadastrado</strong><span id="accountEmail"></span></div>
-<form id="profileForm" hidden><label class="auth-field">Seu nome<input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" placeholder="Como podemos chamar você?"></label><button class="auth-action" id="profileSave" type="submit">SALVAR MEU NOME</button></form>
+<form id="profileForm" hidden><h2>Dados pessoais e endereço de entrega</h2><div class="account-grid"><label class="auth-field account-wide">Nome completo<input id="accountDisplayName" type="text" maxlength="80" autocomplete="name" ></label><label class="auth-field">CPF<input id="accountCpf" type="text" maxlength="14" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00"></label><label class="auth-field">CEP<input id="accountCep" type="text" maxlength="9" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000"></label><label class="auth-field account-wide">Rua / Avenida<input id="accountStreet" type="text" maxlength="160" autocomplete="address-line1" ></label><label class="auth-field">Número<input id="accountNumber" type="text" maxlength="24" autocomplete="off" ></label><label class="auth-field">Complemento<input id="accountComplement" type="text" maxlength="100" autocomplete="address-line2" ></label><label class="auth-field">Bairro<input id="accountNeighborhood" type="text" maxlength="100" autocomplete="address-level3" ></label><label class="auth-field">Cidade<input id="accountCity" type="text" maxlength="100" autocomplete="address-level2" ></label><label class="auth-field">UF<input id="accountState" type="text" maxlength="2" autocomplete="address-level1" placeholder="RJ"></label></div><p class="auth-description">Seus dados ficam restritos à sua conta. Você pode alterá-los ou apagar os campos e salvar novamente.</p><button class="auth-action" id="profileSave" type="submit">SALVAR MEUS DADOS</button></form>
 <button type="button" id="accountLogout" class="auth-action auth-logout">SAIR DA CONTA</button>
 </div>
 <p role="status" aria-live="polite" id="authStatus" class="auth-status">Verificando seu acesso…</p>
 </section></main>
 <footer class="auth-footer">Boleiro LV Mantos · Área segura do cliente</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
-<script src="js/supabase-client.js?v=1"></script><script src="js/auth-pages.js?v=1"></script>
+<script src="js/supabase-client.js?v=1"></script><script src="js/auth-pages.js?v=3"></script>
 </body></html>

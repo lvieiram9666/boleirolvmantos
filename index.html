@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261218-pagamentos">
+  <link rel="stylesheet" href="css/styles.css?v=20261218-conta">
 </head>
 <body id="topo">
   <header class="site-header">
@@ -30,7 +30,7 @@
 
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="header-actions">
-        <a class="header-account" href="entrar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Entrar / Cadastrar</span></a>
+        <a class="header-account" id="storeAccountLink" href="entrar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="storeAccountLabel">Entrar / Cadastrar</span></a>
         
         <button class="cart-trigger" id="openCart" aria-label="Abrir carrinho">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
@@ -52,7 +52,7 @@
         <a href="#camisas" class="nav-link" data-type-link="retro">Mantos Retrô</a>
         <a href="#quem-somos" class="nav-link">Quem somos</a>
         <a href="#duvidas" class="nav-link">Fale Conosco</a>
-        <a href="entrar.html" class="nav-link">Minha Conta</a>
+        <a href="entrar.html" class="nav-link" id="storeAccountNav">Minha Conta</a>
       </nav>
     </div>
   </header>
@@ -205,7 +205,7 @@
       <div class="shipping-promise"><span>✓</span><div><strong>FRETE GRÁTIS PARA TODO O BRASIL</strong></div></div>
       <div class="cart-summary" id="cartSummary"></div>
       <form class="checkout-form" id="checkoutForm">
-        <h4>Dados para entrega</h4>
+        <h4>Dados para entrega</h4><button type="button" id="useSavedDelivery" class="saved-delivery-button" hidden>USAR MEUS DADOS SALVOS</button><p id="savedDeliveryStatus" role="status" aria-live="polite"></p>
         <label>Nome completo<input type="text" name="customerName" autocomplete="name" placeholder="Seu nome completo" required minlength="3"></label>
         <label>CPF<input id="checkoutCpf" type="text" name="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></label>
         <label>Endereço<input type="text" name="address" autocomplete="street-address" placeholder="Rua, número e complemento" required minlength="5"></label>
@@ -259,6 +259,9 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" defer></script>
+  <script src="js/supabase-client.js?v=1" defer></script>
+  <script src="js/store-session.js?v=1" defer></script>
   <script src="js/config.js?v=20261218-contatos"></script>
   <script src="js/products.js?v=20261218-vitrine2"></script>
   <script src="js/app.js?v=20261218-comprar"></script>
