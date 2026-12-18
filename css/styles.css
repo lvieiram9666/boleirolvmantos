@@ -1405,3 +1405,9 @@ body{background:#fff;color:#17171b}
 .support-banner-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:64% center}
 .support-banner-art:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#101013 0%,transparent 48%),linear-gradient(135deg,transparent 65%,#ed1b35 65.2%,#ed1b35 100%);pointer-events:none}
 @media(max-width:700px){.support-banner-fallback{grid-template-columns:minmax(0,1fr);min-height:0}.support-banner-copy{padding:28px 22px}.support-banner-art{min-height:180px}.support-banner-art:after{background:linear-gradient(180deg,#101013,transparent 40%),linear-gradient(135deg,transparent 76%,#ed1b35 76.2%)}#duvidas .support-banner-copy h2{font-size:clamp(28px,6vw,40px);margin-bottom:18px}.support-banner-cta{font-size:15px}}
+
+/* Neymar no banner de atendimento. */
+.support-banner-art img{object-position:57% 22%}
+.support-banner-art:after{background:linear-gradient(90deg,#101013 0%,transparent 23%),linear-gradient(135deg,transparent 90%,#ed1b35 90.2%)}
+.support-photo-credit{font:400 11px/1.5 Inter,Arial,sans-serif;color:#666;margin:7px 0 0}.support-photo-credit a{color:inherit;text-decoration:underline}
+@media(max-width:700px){.support-banner-art{min-height:250px}.support-banner-art:after{background:linear-gradient(180deg,#101013,transparent 15%),linear-gradient(135deg,transparent 91%,#ed1b35 91.2%)}}
