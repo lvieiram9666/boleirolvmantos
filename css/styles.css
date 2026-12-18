@@ -1390,3 +1390,18 @@ body{background:#fff;color:#17171b}
 .player-photo-credits a{color:#a51426;text-decoration:underline}
 .player-photo-credits p{font-size:12px;color:#666;margin:8px 0}
 @media(max-width:520px){.player-personalize-photo{aspect-ratio:3/4}}
+
+/* Atendimento: banner integralmente clicável, mantendo a âncora do menu. */
+#duvidas.support-banner{max-width:1480px;margin:24px auto;padding:0 clamp(12px,2vw,28px);background:transparent;border:0}
+.support-banner-link{display:block;text-decoration:none;overflow:hidden;border-radius:8px;background:#101013}
+.support-banner-fallback{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);min-height:clamp(270px,32vw,470px);position:relative;isolation:isolate;background:#101013}
+.support-banner-copy{position:relative;z-index:2;align-self:center;padding:clamp(25px,5vw,74px)}
+#duvidas .support-banner-copy h2{margin:0 0 28px;font:900 clamp(30px,3.3vw,51px)/1.12 'Barlow Condensed',Impact,sans-serif;letter-spacing:.01em;color:#fff!important;max-width:600px}
+.support-banner-cta{display:inline-flex;align-items:center;gap:12px;padding:12px 20px;min-height:48px;border-radius:6px;background:#ed1b35;color:#fff;font:800 17px/1 Inter,Arial,sans-serif}
+.support-banner-cta svg{width:28px;height:28px}
+.support-banner-link:hover .support-banner-cta{background:#c9142b}
+.support-banner-link:focus-visible{outline:3px solid #ed1b35;outline-offset:4px}
+.support-banner-art{position:relative;min-width:0;overflow:hidden;background:#ed1b35}
+.support-banner-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:64% center}
+.support-banner-art:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#101013 0%,transparent 48%),linear-gradient(135deg,transparent 65%,#ed1b35 65.2%,#ed1b35 100%);pointer-events:none}
+@media(max-width:700px){.support-banner-fallback{grid-template-columns:minmax(0,1fr);min-height:0}.support-banner-copy{padding:28px 22px}.support-banner-art{min-height:180px}.support-banner-art:after{background:linear-gradient(180deg,#101013,transparent 40%),linear-gradient(135deg,transparent 76%,#ed1b35 76.2%)}#duvidas .support-banner-copy h2{font-size:clamp(28px,6vw,40px);margin-bottom:18px}.support-banner-cta{font-size:15px}}
