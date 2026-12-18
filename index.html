@@ -45,10 +45,11 @@
           <button class="nav-link nav-club-toggle" id="clubMenuToggle" type="button" aria-expanded="false">Clubes <span>⌄</span></button>
           <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
         </div>
-        <a href="#camisas" class="nav-link" data-type-link="all">Camisas de futebol</a>
+        <a href="#camisas" class="nav-link" data-type-link="shirts">Camisas de futebol</a>
+        <a href="#camisas" class="nav-link" data-club-link="brasil">Seleções</a>
         <a href="#camisas" class="nav-link" data-type-link="shorts">Shorts de futebol</a>
         <a href="#inicio" class="nav-link" data-carousel-index="0">Promoções</a>
-        <a href="#inicio" class="nav-link" data-carousel-index="1">Mantos Retrô</a>
+        <a href="#camisas" class="nav-link" data-type-link="retro">Mantos Retrô</a>
         <a href="#quem-somos" class="nav-link">Quem somos</a>
         <a href="#duvidas" class="nav-link">Fale Conosco</a>
         <a href="entrar.html" class="nav-link">Minha Conta</a>
@@ -135,7 +136,7 @@
       </div>
       <div class="catalog-filter-bar" aria-label="Filtros do catálogo">
         <label class="catalog-filter-control"><span>TIME</span><select id="catalogClubFilter" aria-label="Filtrar por time"><option value="all">Todos os times</option></select></label>
-        <label class="catalog-filter-control"><span>TIPO DE CAMISA</span><select id="shirtTypeFilter" aria-label="Filtrar por tipo de camisa"><option value="all">Todos os modelos</option><option value="retro">Retrô</option><option value="non-retro">Não retrô</option><option value="kids">Infantil</option><option value="women">Feminino</option><option value="shorts">Shorts</option></select></label>
+        <label class="catalog-filter-control"><span>TIPO DE CAMISA</span><select id="shirtTypeFilter" aria-label="Filtrar por tipo de camisa"><option value="all">Todos os modelos</option><option value="shirts">Camisas de futebol</option><option value="retro">Retrô</option><option value="non-retro">Não retrô</option><option value="kids">Infantil</option><option value="women">Feminino</option><option value="shorts">Shorts</option></select></label>
       </div>
       <div class="product-grid" id="productGrid" aria-live="polite"></div><nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
     </section>
@@ -237,7 +238,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/products.js?v=20261218-vitrine2"></script>
-  <script src="js/app.js?v=20261218-vitrine2"></script>
+  <script src="js/app.js?v=20261218-navfilters"></script>
   <script>
     (() => {
       const banner = document.getElementById('heroBannerFinal');

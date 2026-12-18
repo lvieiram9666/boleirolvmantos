@@ -313,13 +313,43 @@
     if(from>2) pages.push('…'); for(let n=from;n<=to;n++) pages.push(n); if(to<totalPages-1) pages.push('…'); if(totalPages>1) pages.push(totalPages);
     pagination.innerHTML='<button type="button" class="page-arrow" data-page="'+Math.max(1,currentPage-1)+'"'+(currentPage===1?' disabled':'')+'>‹</button>'+pages.map(n=>n==='…'?'<span class="page-ellipsis">…</span>':'<button type="button" class="page-number'+(n===currentPage?' active':'')+'" data-page="'+n+'">'+n+'</button>').join('')+'<button type="button" class="page-arrow" data-page="'+Math.min(totalPages,currentPage+1)+'"'+(currentPage===totalPages?' disabled':'')+'>›</button>';
   }
+  function closeCatalogMenus() {
+    $('#clubMenu').classList.remove('open');
+    $('#clubMenuToggle').setAttribute('aria-expanded', 'false');
+    $('#mainNav').classList.remove('open');
+    $('#menuToggle').setAttribute('aria-expanded', 'false');
+  }
+  function syncCatalogFilters() {
+    $('#catalogClubFilter').value = activeFilter;
+    $('#shirtTypeFilter').value = activeTypeFilter;
+    $$('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
+  }
+  function goToCatalog() {
+    closeCatalogMenus();
+    const catalog = $('#camisas');
+    if (!catalog) return;
+    requestAnimationFrame(() => {
+      const header = $('.site-header');
+      const top = catalog.getBoundingClientRect().top + window.scrollY - (header ? header.getBoundingClientRect().height : 0) - 12;
+      window.scrollTo({top: Math.max(0, top), behavior: 'instant'});
+    });
+  }
+  function selectCatalog(club, type, query = '') {
+    activeFilter = club;
+    activeTypeFilter = type;
+    search.value = query;
+    syncCatalogFilters();
+    currentPage = 1;
+    renderProducts();
+    goToCatalog();
+  }
   function renderProducts() {
     let list = products.slice();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
     if (activeTypeFilter !== 'all') {
       const category = activeTypeFilter === 'non-retro' ? 'current' : activeTypeFilter;
-      list = list.filter(p => Array.isArray(p.categories) && p.categories.includes(category));
+      list = list.filter(p => Array.isArray(p.categories) && (category === 'shirts' ? !p.categories.includes('shorts') : p.categories.includes(category)));
     }
     if (q) {
       const terms = q.split(/\s+/).filter(Boolean);
@@ -332,6 +362,12 @@
     if (sort.value === 'za') list.sort((a,b) => b.name.localeCompare(a.name, 'pt-BR'));
     if (sort.value === 'default') list.sort((a,b) => a.order - b.order);
     count.textContent = String(list.length);
+    const title = $('#camisas .catalog-title h2');
+    if (title) {
+      const clubName = clubs.find(c => c[0] === activeFilter)?.[1];
+      const typeName = {shirts:'Camisas de futebol',retro:'Mantos retrô','non-retro':'Não retrô',kids:'Infantil',women:'Feminino',shorts:'Shorts'}[activeTypeFilter];
+      title.textContent = [clubName, typeName].filter(Boolean).join(' — ') || 'Escolha seu manto';
+    }
     const totalPages=Math.max(1,Math.ceil(list.length/pageSize)); currentPage=Math.min(currentPage,totalPages);
     if(!list.length){grid.innerHTML='<div class="no-results"><strong>Nenhum modelo encontrado.</strong>Experimente outro clube ou termo de busca.</div>';renderPagination(0);return;}
     const start=(currentPage-1)*pageSize; grid.innerHTML=list.slice(start,start+pageSize).map(productCardMarkup).join(''); bindCardImageMotion(); renderPagination(totalPages);
@@ -533,7 +569,7 @@
       const src = p && p.images && p.images[index];
       if (src) {
         $('#modalMainImage').src = src;
-        $('.modal-thumbnails button').forEach((button, i) => button.classList.toggle('active', i === index));
+        $$('.modal-thumbnails button').forEach((button, i) => button.classList.toggle('active', i === index));
       }
       return;
     }
@@ -543,19 +579,21 @@
     if (detailButton) { e.preventDefault(); openProduct(detailButton.dataset.open); return; }
     const typeLink = e.target.closest('[data-type-link]');
     if (typeLink) {
-      activeFilter = 'all'; activeTypeFilter = typeLink.dataset.typeLink; search.value = '';
-      $('#catalogClubFilter').value = 'all'; $('#shirtTypeFilter').value = activeTypeFilter;
-      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
-      currentPage = 1; renderProducts(); return;
+      e.preventDefault();
+      selectCatalog('all', typeLink.dataset.typeLink);
+      return;
+    }
+    const clubLink = e.target.closest('[data-club-link]');
+    if (clubLink) {
+      e.preventDefault();
+      selectCatalog(clubLink.dataset.clubLink, 'all');
+      return;
     }
     const homeSearch = e.target.closest('[data-home-search]');
     if (homeSearch) {
       e.preventDefault();
-      activeFilter = 'all'; activeTypeFilter = homeSearch.dataset.homeSearch === 'retro' ? 'retro' : 'all';
-      $('#catalogClubFilter').value = 'all'; $('#shirtTypeFilter').value = activeTypeFilter;
-      $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === 'all'));
-      applySearch(activeTypeFilter === 'retro' ? '' : homeSearch.dataset.homeSearch || '');
-      $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+      const query = homeSearch.dataset.homeSearch || '';
+      selectCatalog('all', query === 'retro' ? 'retro' : 'all', query === 'retro' ? '' : query);
       return;
     }
     const carouselNav = e.target.closest('[data-carousel-index]');
@@ -593,13 +631,8 @@
   clubFilters.addEventListener('click', e => {
     const b = e.target.closest('[data-filter]');
     if (!b || b.disabled) return;
-    activeFilter = b.dataset.filter;
-    $('#catalogClubFilter').value = activeFilter;
-    $('.filter-chip').forEach(x => x.classList.toggle('selected', x.dataset.filter === activeFilter));
-    currentPage = 1;
-    renderProducts();
-    $('#clubMenu').classList.remove('open');
-    $('#clubMenuToggle').setAttribute('aria-expanded', 'false');
+    e.preventDefault();
+    selectCatalog(b.dataset.filter, 'all');
   });
   function applySearch(value) {
     const query = String(value || '');
@@ -612,21 +645,22 @@
   $('#headerSearchForm').addEventListener('submit', e => {
     e.preventDefault();
     applySearch(search.value);
-    $('#camisas').scrollIntoView({behavior:'smooth', block:'start'});
+    goToCatalog();
   });
   sort.addEventListener('change', () => { currentPage = 1; renderProducts(); });
   $('#catalogClubFilter').addEventListener('change', e => {
-    activeFilter = e.target.value;
-    $('.filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
-    currentPage = 1;
-    renderProducts();
+    selectCatalog(e.target.value, activeTypeFilter, search.value);
   });
   $('#shirtTypeFilter').addEventListener('change', e => {
-    activeTypeFilter = e.target.value;
-    currentPage = 1;
-    renderProducts();
+    selectCatalog(activeFilter, e.target.value, search.value);
   });
-  pagination.addEventListener('click', e => { const b=e.target.closest('[data-page]'); if(!b||b.disabled)return; currentPage=Number(b.dataset.page)||1; renderProducts(); $('#camisas').scrollIntoView({behavior:'smooth',block:'start'}); });
+  pagination.addEventListener('click', e => {
+    const b=e.target.closest('[data-page]');
+    if(!b||b.disabled)return;
+    currentPage=Number(b.dataset.page)||1;
+    renderProducts();
+    goToCatalog();
+  });
   $('#openCart').addEventListener('click', openDrawer); $('#closeCart').addEventListener('click', closeDrawer); backdrop.addEventListener('click', closeDrawer);
   $('#closeProductModal').addEventListener('click', closeProduct); $('#productModalBackdrop').addEventListener('click', e => { if (e.target.id === 'productModalBackdrop') closeProduct(); });
   $('#modalAddButton').addEventListener('click', addActiveProduct);
