@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261218-neymar-suporte">
+  <link rel="stylesheet" href="css/styles.css?v=20261218-rodape">
 </head>
-<body>
+<body id="topo">
   <header class="site-header">
     <div class="store-announcement">FRETE GRÁTIS PARA TODO BRASIL</div>
     <div class="header-top">
@@ -181,14 +181,20 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-main">
-      <div class="footer-brand"><img src="assets/logo-boleiro-lv-mantos.webp" alt="Boleiro LV Mantos"><p>O manto de quem vive o futebol.</p></div>
-      <div class="footer-links"><strong>NAVEGAÇÃO</strong><a href="#vitrine">Início</a><a href="#camisas">Camisas</a><a href="#duvidas">Dúvidas</a></div>
-      <div class="footer-links"><strong>ATENDIMENTO</strong><button data-contact>Fale com a loja</button><span>Consulte valores, tamanhos e entrega.</span></div>
+  <footer class="site-footer store-footer">
+    <div class="footer-shell">
+      <a class="footer-identity" href="#topo" aria-label="Boleiro LV Mantos — início"><img src="assets/logo-boleiro-lv-mantos.webp" alt="" width="80" height="80"><span>BOLEIRO <b>LV MANTOS</b></span></a>
+      <div class="footer-main">
+        <section class="footer-column" aria-labelledby="footer-service"><h2 id="footer-service">Atendimento</h2><p>Atendimento pelo WhatsApp</p><a class="footer-contact" href="https://wa.me/5521986951851" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5l-4.4 1.2 1.2-4.3a8.5 8.5 0 1 1 15.8-4.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7.4c-.5-.6-1.4-.1-1.5.8-.4 2.7 3.5 6.7 6.3 7.4 1 .3 2.1-.5 2.2-1.1.1-.4-2-1.5-2.4-1.5-.4 0-.6.8-1 .8-1.5-.5-3-2-3.5-3.4 0-.4.8-.6.8-1-.1-.4-.5-1.6-.9-2Z" fill="currentColor"/></svg><span>(21) 98695-1851</span></a><h3>Redes sociais</h3><a class="footer-social" href="https://www.instagram.com/lvboleiro/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/></svg><span>@lvboleiro</span></a></section>
+        <nav class="footer-column" aria-label="Principal"><h2>Principal</h2><a href="#topo">Início</a><a href="#quem-somos">Sobre nós</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20as%20condi%C3%A7%C3%B5es%20de%20garantia." target="_blank" rel="noopener noreferrer">Garantia</a><a href="#camisas" data-type-link="all">Produtos</a></nav>
+        <nav class="footer-column" aria-label="Ajuda"><h2>Ajuda</h2><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20minha%20compra." target="_blank" rel="noopener noreferrer">Fale conosco</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20entregas%20e%20prazos." target="_blank" rel="noopener noreferrer">Entregas e prazos</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20a%20pol%C3%ADtica%20de%20privacidade%20da%20loja." target="_blank" rel="noopener noreferrer">Consultar privacidade</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20consultar%20as%20condi%C3%A7%C3%B5es%20de%20trocas%20e%20devolu%C3%A7%C3%B5es." target="_blank" rel="noopener noreferrer">Consultar trocas e devoluções</a></nav>
+        <section class="footer-column" aria-labelledby="footer-orders"><h2 id="footer-orders">Meus pedidos</h2><a href="conta.html">Editar cadastro</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20rastrear%20meu%20pedido." target="_blank" rel="noopener noreferrer">Rastreie seu pedido</a><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Gostaria%20de%20acompanhar%20meu%20pedido." target="_blank" rel="noopener noreferrer">Acompanhe seus pedidos</a><h3>Formas de pagamento</h3><a href="https://wa.me/5521986951851?text=Ol%C3%A1!%20Quais%20s%C3%A3o%20as%20formas%20de%20pagamento%20dispon%C3%ADveis%3F" target="_blank" rel="noopener noreferrer">Consultar opções de pagamento</a></section>
+      </div>
     </div>
-    <div class="footer-bottom"><span>© <span id="year"></span> Boleiro LV Mantos. Todos os direitos reservados.</span><span>Uma loja independente para quem vive futebol.</span></div>
+    <div class="footer-bottom"><span>Copyright © <b>Boleiro LV Mantos</b> <span id="year"></span>. Todos os direitos reservados.</span></div>
     <p class="trademark-note">Nomes de clubes e eventuais marcas de terceiros são utilizados apenas para identificar os produtos pretendidos. A Boleiro LV Mantos não representa nem declara vínculo oficial com os clubes. A publicação de produtos deve observar a procedência e as autorizações aplicáveis.</p>
+    <a class="footer-whatsapp-float" href="https://wa.me/5521986951851" target="_blank" rel="noopener noreferrer" aria-label="Atendimento pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5l-4.4 1.2 1.2-4.3a8.5 8.5 0 1 1 15.8-4.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7.4c-.5-.6-1.4-.1-1.5.8-.4 2.7 3.5 6.7 6.3 7.4 1 .3 2.1-.5 2.2-1.1.1-.4-2-1.5-2.4-1.5-.4 0-.6.8-1 .8-1.5-.5-3-2-3.5-3.4 0-.4.8-.6.8-1-.1-.4-.5-1.6-.9-2Z" fill="currentColor"/></svg></a>
+    <a class="footer-top-float" href="#topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></a>
   </footer>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -253,7 +259,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=20261218-contatos"></script>
   <script src="js/products.js?v=20261218-vitrine2"></script>
   <script src="js/app.js?v=20261218-comprar"></script>
   <script>

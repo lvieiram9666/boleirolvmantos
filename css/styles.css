@@ -1411,3 +1411,33 @@ body{background:#fff;color:#17171b}
 .support-banner-art:after{background:linear-gradient(90deg,#101013 0%,transparent 23%),linear-gradient(135deg,transparent 90%,#ed1b35 90.2%)}
 .support-photo-credit{font:400 11px/1.5 Inter,Arial,sans-serif;color:#666;margin:7px 0 0}.support-photo-credit a{color:inherit;text-decoration:underline}
 @media(max-width:700px){.support-banner-art{min-height:250px}.support-banner-art:after{background:linear-gradient(180deg,#101013,transparent 15%),linear-gradient(135deg,transparent 91%,#ed1b35 91.2%)}}
+
+/* Rodapé comercial — identidade Boleiro e canais oficiais de contato. */
+.site-footer.store-footer{background:#080809;color:#fff;padding:28px 0 22px}
+.store-footer .footer-shell{max-width:1424px;margin:0 auto;padding:0 clamp(22px,5vw,72px)}
+.store-footer .footer-identity{display:inline-flex;align-items:center;gap:10px;margin-bottom:24px;color:#fff}
+.store-footer .footer-identity img{display:block;width:70px;height:70px;object-fit:contain}
+.store-footer .footer-identity span{font:800 clamp(24px,2.5vw,34px)/1 'Barlow Condensed',Impact,sans-serif;white-space:nowrap}
+.store-footer .footer-identity b{color:#ed1b35}
+.store-footer .footer-main{max-width:none;display:grid;grid-template-columns:1.15fr .75fr 1.2fr 1.2fr;gap:clamp(20px,3vw,48px);padding:0 0 30px}
+.store-footer .footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.store-footer .footer-column h2,.store-footer .footer-column h3{margin:0 0 8px;color:#fff;font:700 16px/1.4 Inter,Arial,sans-serif}
+.store-footer .footer-column h3{margin:12px 0 3px}
+.store-footer .footer-column p{margin:0 0 5px;color:#d4d4d9;font-size:13px;line-height:1.55}
+.store-footer .footer-column a{font:400 13px/1.5 Inter,Arial,sans-serif;color:#ff6476;overflow-wrap:anywhere}
+.store-footer .footer-column a:hover{color:#fff;text-decoration:underline}
+.store-footer .footer-contact,.store-footer .footer-social{display:inline-flex;align-items:center;gap:8px}
+.store-footer .footer-contact svg,.store-footer .footer-social svg{width:21px;height:21px;flex:none}
+.store-footer .footer-contact span,.store-footer .footer-social span{color:#eee}
+.store-footer .footer-bottom{max-width:none;display:flex;justify-content:center;align-items:center;border-top:1px solid #29292d;padding:20px 18px 8px;text-align:center;color:#d4d4d9;font-size:13px;line-height:1.5}
+.store-footer .footer-bottom b{color:#ff6476}
+.store-footer .trademark-note{max-width:1100px;margin:8px auto 0;padding:0 24px;font-size:11px;line-height:1.5;text-align:center;color:#999}
+.store-footer .footer-whatsapp-float,.store-footer .footer-top-float{position:fixed;bottom:18px;z-index:19;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;box-shadow:0 4px 15px #0003;transition:background .15s}
+.store-footer .footer-whatsapp-float{left:18px;background:#168c4b;color:#fff}
+.store-footer .footer-top-float{right:18px;background:#f4f4f5;color:#c9142b;border:1px solid #ddd}
+.store-footer .footer-whatsapp-float svg{width:29px;height:29px}
+.store-footer .footer-top-float svg{width:24px;height:24px}
+.store-footer a:focus-visible{outline:2px solid #ff6476;outline-offset:4px}
+body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibility:hidden}
+@media(max-width:800px){.store-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.store-footer .footer-bottom{font-size:12px;padding-inline:60px}.store-footer .footer-whatsapp-float,.store-footer .footer-top-float{width:44px;height:44px;bottom:12px}.store-footer .footer-whatsapp-float{left:12px}.store-footer .footer-top-float{right:12px}}
+@media(max-width:400px){.store-footer .footer-shell{padding-inline:16px}.store-footer .footer-main{gap:22px 14px}.store-footer .footer-column a{font-size:12px}.store-footer .footer-column h2,.store-footer .footer-column h3{font-size:15px}}

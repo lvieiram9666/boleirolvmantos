@@ -5,8 +5,8 @@
 */
 window.STORE_CONFIG = {
   storeName: "Boleiro LV Mantos",
-  whatsappNumber: "", // PREENCHER antes de usar o botão de pedidos
-  instagramUrl: "",   // Ex.: https://www.instagram.com/seuperfil
+  whatsappNumber: "5521986951851", // Atendimento e pedidos
+  instagramUrl: "https://www.instagram.com/lvboleiro/",
   email: "",          // E-mail de atendimento, se houver
   city: "",            // Opcional: cidade/UF para informações de retirada
   shippingMessage: "Frete grátis para todo o Brasil. Prazo confirmado no atendimento."
