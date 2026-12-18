@@ -7,11 +7,7 @@
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), pagination = $('#catalogPagination');
   const headerSearch = $('#headerSearch');
-  const clubs = [
-    ['atletico-mineiro','Atlético Mineiro'],['corinthians','Corinthians'],['cruzeiro','Cruzeiro'],
-    ['flamengo','Flamengo'],['fluminense','Fluminense'],['gremio','Grêmio'],['internacional','Internacional'],
-    ['palmeiras','Palmeiras'],['santos','Santos'],['sao-paulo','São Paulo'],['vasco','Vasco da Gama']
-  ];
+  const clubs = [["atletico-mineiro","Atlético Mineiro"],["corinthians","Corinthians"],["cruzeiro","Cruzeiro"],["flamengo","Flamengo"],["fluminense","Fluminense"],["gremio","Grêmio"],["internacional","Internacional"],["palmeiras","Palmeiras"],["santos","Santos"],["sao-paulo","São Paulo"],["vasco","Vasco da Gama"],["bahia","Bahia"],["botafogo","Botafogo"],["sport-recife","Sport Recife"],["sporting-cp","Sporting CP"],["cruz-azul","Cruz Azul"],["real-oviedo","Real Oviedo"],["sporting-gijon","Sporting de Gijón"],["brasil","Seleção Brasileira"],["manchester-city","Manchester City"],["ceara","Ceará"],["santa-cruz","Santa Cruz"],["nautico","Náutico"],["botafogo-sp","Botafogo-SP"],["esportivos","Esportivos"],["santa-clara","Santa Clara"],["remo","Remo"]];
   let activeFilter = 'all', activeTypeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
   function loadCart() {
     try {
