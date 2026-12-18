@@ -1441,3 +1441,12 @@ body{background:#fff;color:#17171b}
 body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibility:hidden}
 @media(max-width:800px){.store-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.store-footer .footer-bottom{font-size:12px;padding-inline:60px}.store-footer .footer-whatsapp-float,.store-footer .footer-top-float{width:44px;height:44px;bottom:12px}.store-footer .footer-whatsapp-float{left:12px}.store-footer .footer-top-float{right:12px}}
 @media(max-width:400px){.store-footer .footer-shell{padding-inline:16px}.store-footer .footer-main{gap:22px 14px}.store-footer .footer-column a{font-size:12px}.store-footer .footer-column h2,.store-footer .footer-column h3{font-size:15px}}
+
+/* Formas de pagamento no rodapé. */
+.store-footer .footer-payment-methods{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.store-footer .footer-payment{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 8px;border-radius:4px;background:#fff;color:#17171b;font:700 11px/1.2 Inter,Arial,sans-serif}
+.store-footer .footer-payment svg{width:22px;height:19px;flex:none}
+.store-footer .footer-payment.pix svg{color:#129e90}
+.store-footer .footer-payment-provider{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#123b70;border-radius:4px;padding:7px 10px;font:700 13px/1.1 Inter,Arial,sans-serif}
+.store-footer .footer-payment-provider strong{color:#007caf}
+.store-footer .mp-mark{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#009ee3;color:#fff;font:800 10px/1 Inter,Arial,sans-serif}
