@@ -1293,3 +1293,24 @@ body{background:#fff;color:#17171b}
 #vitrine [hidden]{display:none!important}
 #vitrine .hero-banner-final{display:block;width:100%;overflow:hidden;border-radius:6px;background:#fff}
 #vitrine .hero-banner-final img{display:block;width:100%;height:auto;aspect-ratio:1916/821;object-fit:contain}
+
+/* Marca no cabeçalho: símbolo e nome em uma linha, sobre o fundo branco. */
+.header-top .brand{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:max-content;max-width:100%;min-width:0;height:auto;min-height:56px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.header-top .brand img{display:block;width:58px;height:58px;flex:0 0 58px;object-fit:contain;object-position:center;background:transparent;border:0;border-radius:0;box-shadow:none;filter:none}
+.header-top .brand-wordmark{display:inline-flex;flex-direction:row;align-items:baseline;gap:.22em;white-space:nowrap;font:800 clamp(24px,2.15vw,32px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.015em;color:#141418}
+.header-top .brand-wordmark strong,.header-top .brand-wordmark b{display:inline;flex:none;margin:0;font:inherit;letter-spacing:inherit;line-height:1}
+.header-top .brand-wordmark strong{color:#141418}
+.header-top .brand-wordmark b{color:#c9142b}
+@media(max-width:800px){
+  .header-top .brand{gap:6px;min-height:44px}
+  .header-top .brand img{width:42px;height:42px;flex-basis:42px}
+  .header-top .brand-wordmark{font-size:clamp(19px,3.8vw,25px)}
+}
+@media(max-width:520px){
+  .header-top{column-gap:6px;padding-inline:10px}
+  .header-top .brand{gap:5px;min-height:38px}
+  .header-top .brand img{width:34px;height:34px;flex-basis:34px}
+  .header-top .brand-wordmark{display:inline-flex;font-size:clamp(15px,4vw,20px);letter-spacing:0}
+  .header-top .header-actions{gap:3px}
+  .header-top .menu-toggle{margin:0}
+}
