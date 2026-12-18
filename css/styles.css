@@ -1452,3 +1452,10 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
 .store-footer .mp-mark{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#009ee3;color:#fff;font:800 10px/1 Inter,Arial,sans-serif}
 
 #storeAccountLink.is-connected{color:#137940}#storeAccountLink.is-connected svg{stroke:#137940}#storeAccountLink.is-connected:after{content:"";width:7px;height:7px;border-radius:50%;background:#168c4b;flex:none}.saved-delivery-button{display:block;width:100%;min-height:38px;border:1px solid #ed1b35;border-radius:5px;color:#bd1128;background:#fff;font-size:12px;font-weight:800;margin:8px 0}.saved-delivery-button[hidden]{display:none!important}#savedDeliveryStatus{font-size:12px;line-height:1.5;color:inherit}#savedDeliveryStatus:empty{display:none}
+
+/* Conta do cliente: nome no cabeçalho, sem duplicar o acesso no menu. */
+#storeAccountLink{min-width:0;max-width:190px}
+#storeAccountLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px}
+#storeAccountLink.is-connected #storeAccountLabel{display:block}
+@media(max-width:800px){#storeAccountLink.is-connected{max-width:105px;gap:4px}#storeAccountLink.is-connected #storeAccountLabel{max-width:72px;font-size:11px}}
+@media(max-width:520px){#storeAccountLink.is-connected{flex-direction:column;gap:2px;max-width:62px}#storeAccountLink.is-connected #storeAccountLabel{max-width:62px;font-size:9px}#storeAccountLink.is-connected:after{display:none}}

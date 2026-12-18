@@ -6,7 +6,6 @@
   const button = $('#useSavedDelivery');
   const link = $('#storeAccountLink');
   const label = $('#storeAccountLabel');
-  const nav = $('#storeAccountNav');
   const status = $('#savedDeliveryStatus');
   let currentId = null, request = 0;
   let populated = new Map();
@@ -15,11 +14,12 @@
     populated.clear();
   }
   function showUser(user) {
-    if (currentId !== (user?.id || null)) { clearPrefill(); request++; }
+    const changed = currentId !== (user?.id || null);
+    if (changed) { clearPrefill(); request++; }
     currentId = user?.id || null;
     if (link) { link.href = user ? 'conta.html' : 'entrar.html'; link.classList.toggle('is-connected', Boolean(user)); link.setAttribute('aria-label',user ? 'Minha conta — conectado' : 'Entrar ou cadastrar'); }
-    if (label) label.textContent = user ? 'Minha conta · Conectado' : 'Entrar / Cadastrar';
-    if (nav) { nav.href = user ? 'conta.html' : 'entrar.html'; nav.textContent = user ? 'Minha Conta (conectado)' : 'Minha Conta'; }
+    if (label && (changed || !user || label.textContent === 'Entrar / Cadastrar')) label.textContent = user ? 'Minha conta' : 'Entrar / Cadastrar';
+    if (link && changed) link.removeAttribute('title');
     if (button) button.hidden = !user;
     if (status) status.textContent = '';
   }
@@ -28,7 +28,21 @@
     try {
       const {data,error} = await client.auth.getUser();
       if (ticket !== request) return;
-      showUser(error ? null : data.user);
+      const user = error ? null : data.user;
+      showUser(user);
+      if (!user) return;
+      const profileTicket = request;
+      try {
+        const profile = await client.from('customer_profiles').select('display_name').eq('id', user.id).maybeSingle();
+        if (profileTicket !== request || currentId !== user.id) return;
+        const fullName = profile.error ? '' : String(profile.data?.display_name || '').trim();
+        const firstName = fullName.split(/\s+/)[0];
+        if (label) label.textContent = firstName ? 'Olá, ' + firstName : 'Minha conta';
+        if (link) {
+          link.title = fullName || 'Minha conta';
+          link.setAttribute('aria-label', fullName ? 'Minha conta de ' + fullName + ' — conectado' : 'Minha conta — conectado');
+        }
+      } catch { /* Keep the authenticated account link if the profile is unavailable. */ }
     } catch { if(ticket === request) showUser(null); }
   }
   client.auth.onAuthStateChange((event, session) => {
