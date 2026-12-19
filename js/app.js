@@ -431,10 +431,10 @@
 
     $('#modalClub').textContent = p.club;
     $('#modalTitle').textContent = p.name;
-    $('#modalDescription').textContent = 'Modelo ' + p.club + '. Frete grátis para todo o Brasil. Consulte a disponibilidade final com nossa equipe.';
-    const sizes = Array.isArray(p.sizes) ? p.sizes.filter(size => !p.stockBySize || p.stockBySize[size] !== 0).map(translateSizeLabel) : [];
+    $('#modalDescription').textContent = 'Modelo ' + p.club + '. Produto sob demanda. Frete grátis para todo o Brasil. Consulte o prazo com nossa equipe.';
+    const sizes = Array.isArray(p.sizes) ? p.sizes.map(translateSizeLabel) : [];
     const select = $('#modalSizeSelect');
-    select.innerHTML = p.sizes?.length && !sizes.length ? '<option value="" selected disabled>Sem estoque disponível</option>' : sizes.length
+    select.innerHTML = p.sizes?.length && !sizes.length ? '<option value="" selected disabled>Tamanho indisponível</option>' : sizes.length
       ? '<option value="" selected disabled>Selecione um tamanho</option>' + sizes.map(size => '<option value="' + esc(size) + '">' + esc(size) + '</option>').join('')
       : '<option value="A confirmar">Tamanho a confirmar com a loja</option>';
     $('#modalAddButton').disabled = Boolean(p.sizes?.length && !sizes.length);
@@ -456,7 +456,7 @@
     $('#modalFavoriteButton').innerHTML = isFavorite(p.id)
       ? '<span aria-hidden="true">♥</span><span data-favorite-label>SALVO NOS FAVORITOS</span>'
       : '<span aria-hidden="true">♡</span><span data-favorite-label>ADICIONAR AOS FAVORITOS</span>';
-    $('.modal-footnote').textContent = 'Os tamanhos indicados são a grade informada no catálogo. A disponibilidade será confirmada no atendimento.';
+    $('.modal-footnote').textContent = 'Produto sob demanda, sem estoque próprio. O prazo de fornecimento será informado pela loja.';
     const modalBackdrop = $('#productModalBackdrop');
     modalBackdrop.classList.add('open');
     document.body.classList.add('no-scroll');

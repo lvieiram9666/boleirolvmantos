@@ -14,7 +14,7 @@ async function db(e,path,opts={}){
  const headers={apikey:e.SUPABASE_SECRET_KEY,'Content-Type':'application/json',...(opts.headers||{})};
  if(!e.SUPABASE_SECRET_KEY?.startsWith('sb_secret_'))headers.Authorization='Bearer '+e.SUPABASE_SECRET_KEY;
  const r=await fetch(e.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers,signal:AbortSignal.timeout(8000)});
- if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Estoque não confirmado ou insuficiente. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
  return r.status===204?null:r.json();
 }
 async function auth(e,req){
@@ -47,10 +47,10 @@ function normalize(body){
  return {id:body.id,items,total:body.total,delivery};
 }
 async function quote(e,b){
- const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size,stock)&id=in.('+ids.join(',')+')');
+ const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size)&id=in.('+ids.join(',')+')');
  const map=new Map(rows.map(p=>[p.id,p]));const lines=b.items.map(i=>{
   const p=map.get(i.id);if(!p?.active)fail(409,'Produto indisponível.');
-  const variant=p.product_variants?.find(v=>v.size===i.size);if(!variant||variant.stock===null||variant.stock<i.qty)fail(409,'Estoque não confirmado ou insuficiente. Consulte a loja.');
+  const variant=p.product_variants?.find(v=>v.size===i.size);if(!variant)fail(409,'Tamanho indisponível no catálogo. Atualize sua seleção.');
   const {name,base}=priceFor(p),extra=extraFor(i);return {product_id:p.id,product_name:name,source_name:p.name,source_price:p.price_cents,size:i.size,quantity:i.qty,unit_price_cents:base+extra,base,extra,customization:{customName:i.customName,customNumber:i.customNumber,extraCustomization:i.extraCustomization}};
  });const total=totalsFor(lines);if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return lines;
 }
