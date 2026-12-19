@@ -98,7 +98,26 @@ async function webhook(e,req,url){
 async function diagnosis(e,req){
  const u=await auth(e,req);const membership=await db(e,'store_admins?select=user_id&user_id=eq.'+u.id);if(!membership.length)fail(403,'Acesso restrito.');
  let mpOk=false;try{const m=await mp(e,'/users/me');mpOk=Boolean(m.id);}catch{}
- return json({secrets:hasSecrets(e),database:true,mercado_pago:mpOk,live:await enabled(e)});
+ let pix={checked:false,available:false,min_cents:null,max_cents:null,status:null};
+ try{
+   const methods=await mp(e,'/v1/payment_methods');
+   if(Array.isArray(methods)){
+     const method=methods.find(m=>m.id==='pix');
+     pix={checked:true,available:Boolean(method&&method.status==='active'),min_cents:method?.min_allowed_amount==null?null:cents(method.min_allowed_amount),max_cents:method?.max_allowed_amount==null?null:cents(method.max_allowed_amount),status:method?.status||null};
+   }
+ }catch{}
+ let latest=null;
+ try{
+   const rows=await db(e,'orders?select=total_cents,payment_status,mp_order_id&payment_provider=eq.mercadopago&mp_order_id=not.is.null&order=created_at.desc&limit=1');
+   if(rows[0]){
+     latest={total_cents:rows[0].total_cents,local_status:rows[0].payment_status};
+     const order=await mp(e,'/v1/orders/'+encodeURIComponent(rows[0].mp_order_id));
+     latest.provider_status=order.status;latest.provider_detail=order.status_detail;
+     latest.pix_generated=Boolean((order.transactions?.payments||[]).some(p=>p.payment_method?.id==='pix'&&(p.payment_method?.qr_code||p.payment_method?.qr_code_base64||p.payment_method?.ticket_url)));
+     latest.payment_methods=(order.transactions?.payments||[]).map(p=>({id:p.payment_method?.id||null,status:p.status||null,detail:p.status_detail||null}));
+   }
+ }catch{}
+ return json({secrets:hasSecrets(e),database:true,mercado_pago:mpOk,live:await enabled(e),pix,latest});
 }
 export async function paymentRoute(req,e){
  const url=new URL(req.url),path=url.pathname;
