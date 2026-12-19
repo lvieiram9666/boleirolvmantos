@@ -12,3 +12,4 @@ wrangler.jsonc
 supabase/
 
 worker.js
+/scripts/

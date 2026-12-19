@@ -17,5 +17,8 @@
   "vars": {
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_yVpBVqRzdKe4sepZ_2KqLA_vhzftTMb",
     "SUPABASE_URL": "https://gmmnfmaoyidnwxeknwvl.supabase.co"
+  },
+  "build": {
+    "command": "node scripts/prepare-menu-audio.mjs"
   }
 }

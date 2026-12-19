@@ -1,141 +1,67 @@
-/* Preload each chosen sound once; play directly on the first genuine interaction. */
+/* 4: hover; 5: select; uploaded Sample Focus MP3: back ONLY. */
 (function(){
   'use strict';
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  const kinds=['hover','select','back'];
-  const buffers={},media={};
-  let ctx=null,master=null,voice=null,activeMedia=null,pressed=null;
-  let lastHover=-Infinity,lastAction=-Infinity,lastKind='',lastTime=-Infinity;
-  let resumeRequest=null,hoverBlocked=false,scheduledAt=0;
-  try{if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}}catch{ctx=null;}
-  // One early fetch per cue. Reuse its bytes for both decoded PCM and HTMLAudio fallback.
-  for(const kind of kinds){
-    const path=kind==='back'?'/assets/audio/gta-menu-back.mp3':'/api/menu-sounds/'+kind;
-    fetch(path,{cache:'force-cache',credentials:'same-origin'}).then(async response=>{
-      if(!response.ok)throw Error('Sound unavailable: '+kind);
-      const bytes=await response.arrayBuffer();
-      if(!bytes.byteLength)throw Error('Empty sound');
-      const audio=new window.Audio();
-      audio.preload='auto';audio.volume=1;
-      audio.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
-      audio.load();media[kind]=audio;
-      if(ctx){
-        try{buffers[kind]=await ctx.decodeAudioData(bytes);}catch{}
-      }
-    }).catch(error=>console.warn('[Boleiro audio]',kind,error.message));
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  const paths={hover:'/api/menu-sounds/hover?v=10',select:'/api/menu-sounds/select?v=10',back:'/assets/audio/gta-menu-back.mp3'};
+  const media={},buffers={};
+  let ctx=null,master=null,active=null,hoverVoice=null,actionVoice=null,actionUntil=0,lastHover=0,lastAction=0,lastKind='';
+  try{if(AudioContextClass){ctx=new AudioContextClass({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}}catch{}
+  for(const [kind,path] of Object.entries(paths)){
+    const audio=new Audio();audio.preload='auto';audio.volume=1;audio.src=path;audio.load();media[kind]=audio;
+    if(ctx)fetch(path,{cache:'force-cache',credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers[kind]=b;}).catch(err=>console.warn('[Boleiro audio]',kind,err.message));
   }
-  function unlock(){
-    hoverBlocked=false;
-    if(!ctx||ctx.state==='running')return;
-    // Retry resume from every genuine user activation, rather than holding a stale pending promise.
-    try{
-      const request=ctx.resume();
-      resumeRequest=request;
-      request.then(()=>{if(resumeRequest===request)resumeRequest=null;},()=>{if(resumeRequest===request)resumeRequest=null;});
-    }catch{}
-  }
-  function stopVoice(){
-    if(voice){try{voice.stop();}catch{}voice=null;}
-    if(activeMedia){try{activeMedia.pause();activeMedia.currentTime=0;}catch{}activeMedia=null;}
-  }
+  function unlock(){if(ctx&&ctx.state!=='running')try{ctx.resume().catch(()=>{});}catch{}}
+  function stop(source){if(source)try{source.stop();}catch{}}
   function play(kind){
-    const now=performance.now();
-    if(kind==='hover'){
-      if((hoverBlocked&&ctx?.state!=='running')||now-lastHover<60||now-lastAction<120)return;
-      lastHover=now;
-      if(ctx&&ctx.state!=='running'){hoverBlocked=true;return;}
-    }else{
-      if(kind===lastKind&&now-lastTime<40)return;
-      lastAction=now;
-      unlock();
-    }
-    if(!buffers[kind]&&!media[kind])return;
-    lastKind=kind;lastTime=now;
-    stopVoice();
-    if(ctx&&buffers[kind]){
+    const now=performance.now(),hover=kind==='hover';
+    if(hover){if(now<actionUntil||now-lastHover<45)return;lastHover=now;}
+    else{if(kind===lastKind&&now-lastAction<35)return;lastKind=kind;lastAction=now;unlock();stop(hoverVoice);stop(actionVoice);if(active){active.pause();active=null;}}
+    if(ctx&&buffers[kind]&&(ctx.state==='running'||!hover)){
       try{
-        const src=ctx.createBufferSource();
-        src.buffer=buffers[kind];src.connect(master);voice=src;
-        src.onended=()=>{src.disconnect();if(voice===src)voice=null;};
-        scheduledAt=performance.now();
-        // Scheduling synchronously inside pointerdown/click allows the first gesture to sound,
-        // even when the browser resumes the context asynchronously.
-        src.start(0);
-        if(ctx.state!=='running'){
-          setTimeout(()=>{if(voice===src&&ctx.state!=='running'){try{src.stop();}catch{}voice=null;}},300);
-        }
-        return;
+        const source=ctx.createBufferSource();source.buffer=buffers[kind];source.connect(master);
+        if(hover){stop(hoverVoice);hoverVoice=source;}else{actionVoice=source;actionUntil=now+source.buffer.duration*1000;}
+        source.onended=()=>{source.disconnect();if(hoverVoice===source)hoverVoice=null;if(actionVoice===source)actionVoice=null;};
+        source.start(0);return;
       }catch{}
     }
-    const audio=media[kind];
-    if(!audio)return;
+    const audio=media[kind];if(!audio)return;
+    if(hover&&audio.readyState<2)return;
+    if(active&&active!==audio)active.pause();
     try{
-      activeMedia=audio;audio.currentTime=0;
-      audio.play().catch(error=>{if(activeMedia===audio)activeMedia=null;if(kind==='hover'&&error?.name==='NotAllowedError')hoverBlocked=true;});
+      active=audio;audio.currentTime=0;
+      if(!hover)actionUntil=now+(Number.isFinite(audio.duration)?audio.duration*1000:350);
+      const start=audio.play();
+      if(start)start.catch(()=>{if(active===audio)active=null;});
     }catch{}
   }
-  if(ctx&&navigator.getAutoplayPolicy?.('audiocontext')==='allowed')unlock();
   const selector='button,a[href],[data-open],[role="button"],summary,select,input[type="radio"],input[type="checkbox"]';
-  const backSelector='#closeProductModal,#closeCart,#clearCart,[data-remove-index],#highlightPrev,.footer-top-float,[data-cancel],[data-back],[data-close],a[href="#vitrine"]';
-  function control(node){
-    if(!(node instanceof Element))return null;
-    const target=node.closest(selector);
-    return target&&!target.closest('[disabled],[aria-disabled="true"]')?target:null;
-  }
+  const backSelector='#closeProductModal,#closeCart,#clearCart,[data-remove-index],#highlightPrev,[data-cancel],[data-back],[data-close]';
+  function control(node){if(!(node instanceof Element))return null;const target=node.closest(selector);return target&&!target.closest('[disabled],[aria-disabled="true"]')?target:null;}
   function isBack(target){
     if(target.matches(backSelector))return true;
     if(target.matches('#clubMenuToggle,#menuToggle')&&target.getAttribute('aria-expanded')==='true')return true;
-    if(target.matches('[data-page]')){
-      const current=document.querySelector('#catalogPagination .page-number.active');
-      return Boolean(current&&Number(target.dataset.page)<Number(current.dataset.page));
-    }
+    if(target.matches('[data-page]')){const current=document.querySelector('#catalogPagination .page-number.active');return Boolean(current&&Number(target.dataset.page)<Number(current.dataset.page));}
     const text=(target.getAttribute('aria-label')||target.textContent||'').trim();
     return /^(voltar|cancelar|fechar|anterior|remover)(\s|$)/i.test(text);
   }
-  // Unlock on the earliest permitted physical gesture.
-  // The first intentional action also unlocks audio. Do not consume it silently.
-  document.addEventListener('pointerdown',e=>{
-    if(!e.isTrusted)return;
-    unlock();
-    if(e.pointerType!=='mouse'||e.button!==0)return;
-    const target=control(e.target);
-    if(!target||target.matches('select,input[type="radio"],input[type="checkbox"]')||e.target.closest('input,textarea,select,label'))return;
-    const kind=isBack(target)?'back':'select';
-    pressed={target,kind,time:performance.now()};
-    play(kind);
-  },true);
-  document.addEventListener('pointerup',e=>{if(e.isTrusted&&e.pointerType!=='mouse')unlock();},true);
-  document.addEventListener('keydown',e=>{if(e.isTrusted&&!e.repeat&&e.key!=='Escape')unlock();},true);
+  document.addEventListener('pointerdown',e=>{if(e.isTrusted)unlock();},true);
+  document.addEventListener('pointerup',e=>{if(e.isTrusted)unlock();},true);
   document.addEventListener('pointerover',e=>{
     if(!e.isTrusted||e.pointerType!=='mouse')return;
-    const target=control(e.target);
-    if(target&&control(e.relatedTarget)!==target)play('hover');
+    const target=control(e.target);if(target&&control(e.relatedTarget)!==target)play('hover');
   },true);
   document.addEventListener('click',e=>{
-    if(!e.isTrusted||!(e.target instanceof Element))return;
-    unlock();
-    if(e.target.matches('#drawerBackdrop,#productModalBackdrop')){
-      if(e.target.classList.contains('open'))play('back');
-      return;
-    }
+    if(!e.isTrusted||!(e.target instanceof Element))return;unlock();
+    if(e.target.matches('#drawerBackdrop,#productModalBackdrop')){if(e.target.classList.contains('open'))play('back');return;}
     const target=control(e.target);
     if(!target||target.matches('select,input[type="radio"],input[type="checkbox"]')||e.target.closest('input,textarea,select,label'))return;
-    const kind=isBack(target)?'back':'select';
-    if(pressed&&pressed.target===target&&performance.now()-pressed.time<800){pressed=null;return;}
-    pressed=null;
-    play(kind);
+    play(isBack(target)?'back':'select');
   },true);
-  document.addEventListener('change',e=>{
-    if(e.isTrusted&&e.target instanceof Element&&e.target.matches('select,input[type="radio"],input[type="checkbox"]')&&!e.target.disabled){unlock();play('select');}
-  },true);
+  document.addEventListener('change',e=>{if(e.isTrusted&&e.target instanceof Element&&e.target.matches('select,input[type="radio"],input[type="checkbox"]')&&!e.target.disabled)play('select');},true);
   document.addEventListener('keydown',e=>{
-    if(!e.isTrusted||e.repeat)return;
-    if(e.key==='Escape'&&document.querySelector('#productModalBackdrop.open,#drawerBackdrop.open,#clubMenu.open,#mainNav.open')){unlock();play('back');return;}
-    if(['Enter',' '].includes(e.key)){
-      unlock();
-      const target=control(e.target);
-      if(target?.matches('[role="button"]:not(button):not(a)'))play(isBack(target)?'back':'select');
-    }
+    if(!e.isTrusted||e.repeat)return;unlock();
+    if(e.key==='Escape'&&document.querySelector('#productModalBackdrop.open,#drawerBackdrop.open,#clubMenu.open,#mainNav.open')){play('back');return;}
+    if(['Enter',' '].includes(e.key)){const target=control(e.target);if(target?.matches('[role="button"]:not(button):not(a)'))play(isBack(target)?'back':'select');}
   },true);
-  window.addEventListener('popstate',()=>{if(ctx?.state==='running'&&performance.now()-lastAction>120)play('back');});
+  window.addEventListener('popstate',()=>{if(ctx?.state==='running')play('back');});
 })();
