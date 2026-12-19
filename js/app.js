@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  if (window.STORE_CATALOG_READY) await window.STORE_CATALOG_READY;
   const products = Array.isArray(window.STORE_PRODUCTS) ? window.STORE_PRODUCTS : [];
   const config = window.STORE_CONFIG || {};
   const $ = (s, root=document) => root.querySelector(s);
@@ -7,7 +8,7 @@
   const countBadge = $('#cartCount'), drawer = $('#cartDrawer'), backdrop = $('#drawerBackdrop'), toast = $('#toast');
   const clubFilters = $('#clubFilters'), pagination = $('#catalogPagination');
   const headerSearch = $('#headerSearch');
-  const clubs = [["atletico-mineiro","Atlético Mineiro"],["corinthians","Corinthians"],["cruzeiro","Cruzeiro"],["flamengo","Flamengo"],["fluminense","Fluminense"],["gremio","Grêmio"],["internacional","Internacional"],["palmeiras","Palmeiras"],["santos","Santos"],["sao-paulo","São Paulo"],["vasco","Vasco da Gama"],["bahia","Bahia"],["botafogo","Botafogo"],["sport-recife","Sport Recife"],["sporting-cp","Sporting CP"],["cruz-azul","Cruz Azul"],["real-oviedo","Real Oviedo"],["sporting-gijon","Sporting de Gijón"],["brasil","Seleção Brasileira"],["manchester-city","Manchester City"],["ceara","Ceará"],["santa-cruz","Santa Cruz"],["nautico","Náutico"],["botafogo-sp","Botafogo-SP"],["esportivos","Esportivos"],["santa-clara","Santa Clara"],["remo","Remo"]];
+  const clubs = window.STORE_CLUBS || [["atletico-mineiro","Atlético Mineiro"],["corinthians","Corinthians"],["cruzeiro","Cruzeiro"],["flamengo","Flamengo"],["fluminense","Fluminense"],["gremio","Grêmio"],["internacional","Internacional"],["palmeiras","Palmeiras"],["santos","Santos"],["sao-paulo","São Paulo"],["vasco","Vasco da Gama"],["bahia","Bahia"],["botafogo","Botafogo"],["sport-recife","Sport Recife"],["sporting-cp","Sporting CP"],["cruz-azul","Cruz Azul"],["real-oviedo","Real Oviedo"],["sporting-gijon","Sporting de Gijón"],["brasil","Seleção Brasileira"],["manchester-city","Manchester City"],["ceara","Ceará"],["santa-cruz","Santa Cruz"],["nautico","Náutico"],["botafogo-sp","Botafogo-SP"],["esportivos","Esportivos"],["santa-clara","Santa Clara"],["remo","Remo"]];
   let activeFilter = 'all', activeTypeFilter = 'all', activeProduct = null, currentPage = 1, pageSize = 10, toastTimer;
   function loadCart() {
     try {
@@ -65,6 +66,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
   function productPriceCents(product) {
+    if (Number.isInteger(product.price) && product.price >= 0) return product.price;
     const name = normalizeSearch(product.name || '');
     if (/\bnba\b/.test(name)) return 20990;
     if (/\bshorts?\b|bermuda/.test(name)) return 13990;
@@ -369,6 +371,7 @@
       title.textContent = [clubName, typeName].filter(Boolean).join(' — ') || 'Escolha seu manto';
     }
     const totalPages=Math.max(1,Math.ceil(list.length/pageSize)); currentPage=Math.min(currentPage,totalPages);
+    if(window.STORE_CATALOG_UNAVAILABLE){grid.innerHTML='<div class="no-results">Catálogo temporariamente indisponível. Recarregue a página ou fale com a loja.</div>';renderPagination(0);return;}
     if(!list.length){grid.innerHTML='<div class="no-results"><strong>Nenhum modelo encontrado.</strong>Experimente outro clube ou termo de busca.</div>';renderPagination(0);return;}
     const start=(currentPage-1)*pageSize; grid.innerHTML=list.slice(start,start+pageSize).map(productCardMarkup).join(''); bindCardImageMotion(); renderPagination(totalPages);
   }
@@ -427,11 +430,12 @@
     $('#modalClub').textContent = p.club;
     $('#modalTitle').textContent = p.name;
     $('#modalDescription').textContent = 'Modelo ' + p.club + '. Frete grátis para todo o Brasil. Consulte a disponibilidade final com nossa equipe.';
-    const sizes = Array.isArray(p.sizes) ? p.sizes.map(translateSizeLabel) : [];
+    const sizes = Array.isArray(p.sizes) ? p.sizes.filter(size => !p.stockBySize || p.stockBySize[size] !== 0).map(translateSizeLabel) : [];
     const select = $('#modalSizeSelect');
-    select.innerHTML = sizes.length
+    select.innerHTML = p.sizes?.length && !sizes.length ? '<option value="" selected disabled>Sem estoque disponível</option>' : sizes.length
       ? '<option value="" selected disabled>Selecione um tamanho</option>' + sizes.map(size => '<option value="' + esc(size) + '">' + esc(size) + '</option>').join('')
       : '<option value="A confirmar">Tamanho a confirmar com a loja</option>';
+    $('#modalAddButton').disabled = Boolean(p.sizes?.length && !sizes.length);
     $('#modalQuantity').value = 1;
     $('#modalNameNumberToggle').checked = false;
     $('#modalExtraCustomizationToggle').checked = false;
