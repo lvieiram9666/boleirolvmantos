@@ -515,64 +515,15 @@
   }
   function openWhatsApp(message) { const number = (config.whatsappNumber || '').replace(/\D/g,''); if (!number) { toastMsg('WhatsApp ainda não configurado. Veja js/config.js.'); return; } window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener'); }
   function contactMessage() { openWhatsApp('Olá! Gostaria de consultar os modelos da Boleiro LV Mantos.'); }
-  function checkout(event) {
-    if (event) event.preventDefault();
-    if (!cart.length) { toastMsg('Adicione pelo menos um produto ao carrinho.'); return; }
-    const form = $('#checkoutForm');
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const customer = {
-      name: String(data.get('customerName') || '').trim(),
-      cpf: String(data.get('cpf') || '').trim(),
-      address: String(data.get('address') || '').trim(),
-      city: String(data.get('city') || '').trim(),
-      state: String(data.get('state') || '').trim().toUpperCase(),
-      cep: String(data.get('cep') || '').trim()
-    };
-    if (!validCPF(customer.cpf)) { toastMsg('Confira o CPF informado.'); $('#checkoutCpf').focus(); return; }
-    if (!/^\d{5}-?\d{3}$/.test(customer.cep)) { toastMsg('Confira o CEP informado.'); $('#checkoutCep').focus(); return; }
-    if (!/^[A-Z]{2}$/.test(customer.state)) { toastMsg('Informe a UF com duas letras.'); $('#checkoutState').focus(); return; }
-
-    const totals = cartTotals();
-    const lines = cart.map(item => {
-      const product = products.find(x => x.id === item.id);
-      if (!product) return '';
-      const base = productPriceCents(product);
-      const extras = cartItemExtrasCents(item);
-      const custom = [
-        item.customName && item.customNumber ? 'nome + número: ' + item.customName + ' / ' + item.customNumber : '',
-        item.extraCustomization ? 'personalização adicional: ' + item.extraCustomization : '',
-        sizeSurchargeCents(item.size) ? 'acréscimo de tamanho: ' + formatPrice(sizeSurchargeCents(item.size)) : ''
-      ].filter(Boolean);
-      return '• ' + product.name + ' | tamanho: ' + translateSizeLabel(item.size) + ' | ' + item.qty + ' un. × ' + formatPrice(base + extras) + ' = ' + formatPrice((base + extras) * item.qty) +
-        (custom.length ? ' | ' + custom.join('; ') : '');
-    }).filter(Boolean);
-    const message = [
-      'Olá! Quero finalizar meu pedido na Boleiro LV Mantos.',
-      '',
-      'DADOS DO CLIENTE',
-      'Nome: ' + customer.name,
-      'CPF: ' + customer.cpf,
-      'Endereço: ' + customer.address,
-      'Cidade/UF: ' + customer.city + '/' + customer.state,
-      'CEP: ' + customer.cep,
-      '',
-      'PRODUTOS',
-      ...lines,
-      '',
-      'Subtotal (inclui personalizações e tamanhos especiais): ' + formatPrice(totals.subtotal),
-      ...(totals.discount > 0 ? ['Desconto do combo de 3 camisas: -' + formatPrice(totals.discount)] : []),
-      'Frete: GRÁTIS para todo o Brasil',
-      'Total estimado: ' + formatPrice(totals.total),
-      '',
-      'Aguardo a confirmação de tamanho, disponibilidade e prazo. Sei que o pedido só será confirmado após o atendimento.'
-    ].join('\n');
-    openWhatsApp(message);
-  }
   const mpButton=$('#mpCheckoutButton'),mpStatus=$('#mpCheckoutStatus');
-  let paymentAttempt=null;
-  fetch('/api/mercadopago/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(mpButton)mpButton.hidden=s.enabled!==true;}).catch(()=>{});
-  mpButton?.addEventListener('click',async()=>{
+  let paymentAttempt=null,paymentEnabled=false;
+  fetch('/api/mercadopago/status',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(s=>{
+    paymentEnabled=s.enabled===true;mpButton.disabled=!paymentEnabled;
+    mpStatus.textContent=paymentEnabled?'':'Pagamento online temporariamente indisponível.';
+  }).catch(()=>{mpButton.disabled=true;mpStatus.textContent='Pagamento online temporariamente indisponível.';});
+  $('#checkoutForm').addEventListener('submit',async(event)=>{
+    event.preventDefault();
+    if(!paymentEnabled||mpButton.disabled)return;
     const form=$('#checkoutForm');if(!cart.length||!form.reportValidity())return;
     const d=new FormData(form),delivery={name:String(d.get('customerName')||''),cpf:String(d.get('cpf')||''),address:String(d.get('address')||''),city:String(d.get('city')||''),state:String(d.get('state')||''),cep:String(d.get('cep')||'')};
     if(!validCPF(delivery.cpf)){mpStatus.textContent='Confira o CPF.';return;}
@@ -587,7 +538,7 @@
       const result=await res.json();if(!res.ok)throw Error(result.error||'Pagamento indisponível.');
       const dest=new URL(result.checkout_url);if(dest.protocol!=='https:'||dest.hostname!=='www.mercadopago.com.br')throw Error('Endereço de pagamento inválido.');
       location.assign(dest.href);
-    }catch(e){mpStatus.textContent=e.message||'Não foi possível abrir o pagamento.';}finally{mpButton.disabled=false;}
+    }catch(e){mpStatus.textContent=e.message||'Não foi possível abrir o pagamento.';}finally{mpButton.disabled=!paymentEnabled;}
   });
   document.addEventListener('click', e => {
     const favoriteButton = e.target.closest('[data-favorite]');
@@ -718,7 +669,7 @@
   $('#modalFavoriteButton').addEventListener('click', () => { if (activeProduct) toggleFavorite(activeProduct.id); });
   $('#qtyMinus').addEventListener('click', () => $('#modalQuantity').value = Math.max(1, (parseInt($('#modalQuantity').value,10) || 1) - 1));
   $('#qtyPlus').addEventListener('click', () => $('#modalQuantity').value = Math.min(10, (parseInt($('#modalQuantity').value,10) || 1) + 1));
-  $('#checkoutForm').addEventListener('submit', checkout); $('#clearCart').addEventListener('click', () => { cart = []; saveCart(); toastMsg('Carrinho esvaziado.'); });
+  $('#clearCart').addEventListener('click', () => { cart = []; saveCart(); toastMsg('Carrinho esvaziado.'); });
   $('#checkoutCpf').addEventListener('input', e => { e.target.value = maskCPF(e.target.value); });
   $('#checkoutCep').addEventListener('input', e => { e.target.value = maskCEP(e.target.value); });
   $('#checkoutState').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^a-z]/gi,'').slice(0,2).toUpperCase(); });

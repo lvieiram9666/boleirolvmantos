@@ -57,7 +57,7 @@ async function quote(e,b){
 function validCheckout(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.mercadopago.com.br'&&u.pathname.startsWith('/checkout/');}catch{return false;}}
 async function create(e,req){
  if(req.headers.get('Origin')!==ORIGIN)fail(403,'Origem inválida.');
- if(!await enabled(e))fail(503,'Pagamento online em configuração. Finalize pelo WhatsApp.');
+ if(!await enabled(e))fail(503,'Pagamento online temporariamente indisponível.');
  const u=await auth(e,req),b=normalize(await readBody(req));
  const fingerprint=hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify({user:u.id,email:u.email,...b}))));
  const saved=(await db(e,'orders?select=id,user_id,checkout_fingerprint,total_cents,payment_status,mp_order_id,payment_checkout_url,created_at&id=eq.'+b.id))[0];
