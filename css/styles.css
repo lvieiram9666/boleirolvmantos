@@ -1476,3 +1476,10 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
 
 /* A página inicial mostra as vitrines; o catálogo é aberto por navegação ou busca. */
 #camisas[hidden]{display:none!important}
+
+/* Créditos das fotografias reunidos no rodapé, sem interferir nas vitrines. */
+.store-footer .footer-image-credits{max-width:1100px;margin:8px auto 0;padding:0 24px;color:#b6b6bc;font:400 11px/1.6 Inter,Arial,sans-serif;text-align:center}
+.store-footer .footer-image-credits summary{cursor:pointer;width:max-content;max-width:100%;margin:0 auto;text-decoration:underline;text-underline-offset:3px}
+.store-footer .footer-image-credits-body{margin:12px auto;text-align:left;max-width:780px}
+.store-footer .footer-image-credits-body a{color:#e0e0e3;text-decoration:underline}
+.store-footer .footer-image-credits-body ul{padding-left:18px}
