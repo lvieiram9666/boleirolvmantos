@@ -10,7 +10,7 @@
   try{if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}}catch{ctx=null;}
   // One early fetch per cue. Reuse its bytes for both decoded PCM and HTMLAudio fallback.
   for(const kind of kinds){
-    const path='/api/menu-sounds/'+kind;
+    const path=kind==='back'?'/assets/audio/gta-menu-back.mp3':'/api/menu-sounds/'+kind;
     fetch(path,{cache:'force-cache',credentials:'same-origin'}).then(async response=>{
       if(!response.ok)throw Error('Sound unavailable: '+kind);
       const bytes=await response.arrayBuffer();
