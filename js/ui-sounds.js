@@ -1,76 +1,98 @@
-/* Short menu sound from a public soundboard; synthesized fallback if the external audio is unavailable. */
+/* Three short interface cues; game-menu audio references with distinct synthesized fallbacks. */
 (function(){
   'use strict';
   const Audio=window.AudioContext||window.webkitAudioContext;
-  const toggle=document.getElementById('storeSoundToggle');
-  if(!toggle)return;
-  const key='boleiro-ui-sound-v1';
-  let enabled=true,ctx=null,last=-Infinity;
-  const menuSound=new window.Audio('https://www.myinstants.com/media/sounds/gta-sa-menu.mp3');
-  const confirmSound=new window.Audio('https://www.myinstants.com/media/sounds/gta-san-andreas-menu-sound-1.mp3');
-  for(const sound of [menuSound,confirmSound]){sound.preload='auto';sound.volume=.32;}
-  let activeSound=null,playSequence=0;
-  try{enabled=localStorage.getItem(key)!=='off';}catch{}
-  function update(){
-    toggle.setAttribute('aria-pressed',String(enabled));
-    toggle.querySelector('span').textContent='Som das seleções: '+(enabled?'ligado':'desligado');
+  const urls={
+    hover:'https://www.myinstants.com/media/sounds/gta-sa-menu.mp3',
+    select:'https://www.myinstants.com/media/sounds/gta-san-andreas-menu-sound-1.mp3',
+    back:'https://www.myinstants.com/media/sounds/gta-menu.mp3'
+  };
+  const volume={hover:.18,select:.32,back:.26};
+  const sounds={};
+  for(const [kind,url] of Object.entries(urls)){
+    const audio=new window.Audio(url);audio.preload='auto';audio.volume=volume[kind];sounds[kind]=audio;
   }
-  async function fallback(confirm){
-    if(!enabled||!Audio)return;
+  let unlocked=false,ctx=null,active=null,timer=null,sequence=0,lastHover=-Infinity,lastAction=-Infinity;
+  const selector='button,a[href],[data-open],[role="button"],summary,select,input[type="radio"],input[type="checkbox"]';
+  const backSelector='#closeProductModal,#closeCart,#clearCart,[data-remove-index],#highlightPrev,.footer-top-float,[data-cancel],[data-back],[data-close]';
+  function unlock(){
+    unlocked=true;
+    try{if(Audio&&!ctx)ctx=new Audio();if(ctx?.state==='suspended')ctx.resume().catch(()=>{});}catch{}
+  }
+  function fallback(kind){
+    if(!ctx||ctx.state!=='running')return;
     try{
-      if(!ctx)ctx=new Audio();
-      if(ctx.state==='suspended')await ctx.resume();
-      if(!enabled||ctx.state!=='running')return;
-      const start=ctx.currentTime;
-      const osc=ctx.createOscillator(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
-      const duration=confirm ? .105 : .075;
-      osc.type='triangle';
-      osc.frequency.setValueAtTime(confirm?520:390,start);
-      osc.frequency.exponentialRampToValueAtTime(confirm?780:235,start+.037);
-      osc.frequency.exponentialRampToValueAtTime(confirm?580:180,start+duration);
-      filter.type='lowpass';filter.frequency.value=1900;filter.Q.value=.6;
-      gain.gain.setValueAtTime(.0001,start);
-      gain.gain.exponentialRampToValueAtTime(.055,start+.004);
-      gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-      osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
-      osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};
-      osc.start(start);osc.stop(start+duration+.008);
-    }catch{/* Audio restrictions must never interfere with purchases. */}
+      const settings={hover:[420,290,200,.065,.035],select:[470,800,650,.13,.075],back:[530,220,115,.15,.06]}[kind];
+      const [from,mid,to,duration,level]=settings;
+      const start=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+      osc.type='triangle';osc.frequency.setValueAtTime(from,start);osc.frequency.exponentialRampToValueAtTime(mid,start+duration*.4);osc.frequency.exponentialRampToValueAtTime(to,start+duration);
+      filter.type='lowpass';filter.frequency.value=1800;
+      gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(level,start+.005);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};osc.start();osc.stop(start+duration+.008);
+    }catch{}
   }
-  function play(confirm){
-    if(!enabled)return;
+  function play(kind){
+    if(!unlocked)return;
     const now=performance.now();
-    if(now-last<95)return;
-    last=now;
-    const sequence=++playSequence;
+    if(kind==='hover'){
+      if(now-lastHover<130||now-lastAction<260)return;
+      lastHover=now;
+    }else{
+      if(now-lastAction<95)return;
+      lastAction=now;
+    }
+    const id=++sequence;
+    if(timer)clearTimeout(timer);
     try{
-      if(activeSound){activeSound.pause();activeSound.currentTime=0;}
-      const sound=confirm?confirmSound:menuSound;
-      activeSound=sound;
-      sound.currentTime=0;
-      const playing=sound.play();
-      if(playing)playing.catch(()=>{if(enabled&&sequence===playSequence)fallback(confirm);});
-    }catch{fallback(confirm);}
+      if(active){active.pause();active.currentTime=0;}
+      active=sounds[kind];active.currentTime=0;
+      const result=active.play();
+      if(result)result.then(()=>{
+        if(id!==sequence)return;
+        timer=setTimeout(()=>{if(id===sequence)active.pause();},kind==='hover'?230:420);
+      }).catch(()=>{if(id===sequence)fallback(kind);});
+    }catch{fallback(kind);}
   }
-  toggle.hidden=false;update();
-  toggle.addEventListener('click',()=>{
-    enabled=!enabled;
-    try{localStorage.setItem(key,enabled?'on':'off');}catch{}
-    update();if(enabled){last=-Infinity;play(true);}else{playSequence++;if(activeSound)activeSound.pause();}
-  });
-  const selector='button,a[href],[data-open],[role="button"],summary';
+  function control(node){
+    if(!(node instanceof Element))return null;
+    const target=node.closest(selector);
+    return target&&!target.closest('[disabled],[aria-disabled="true"]')?target:null;
+  }
+  function isBack(target){
+    if(target.matches(backSelector))return true;
+    if(target.matches('#clubMenuToggle,#menuToggle')&&target.getAttribute('aria-expanded')==='true')return true;
+    if(target.matches('[data-page]')){
+      const current=document.querySelector('#catalogPagination .page-number.active');
+      return Boolean(current&&Number(target.dataset.page)<Number(current.dataset.page));
+    }
+    const text=(target.getAttribute('aria-label')||target.textContent||'').trim();
+    return /^(voltar|cancelar|fechar|anterior|remover)(\s|$)/i.test(text);
+  }
+  document.addEventListener('pointerdown',e=>{if(e.isTrusted)unlock();},true);
+  document.addEventListener('pointerover',e=>{
+    if(!e.isTrusted||e.pointerType!=='mouse')return;
+    const target=control(e.target);
+    if(!target||control(e.relatedTarget)===target)return;
+    play('hover');
+  },true);
   document.addEventListener('click',e=>{
     if(!e.isTrusted||!(e.target instanceof Element))return;
-    const target=e.target.closest(selector);
-    if(!target||target===toggle||target.closest('[disabled],[aria-disabled="true"]'))return;
-    if(e.target.closest('input,select,textarea,label'))return;
-    play(target.matches('#modalAddButton,[data-open],.product-shipping'));
+    unlock();
+    if(e.target.matches('#drawerBackdrop,#productModalBackdrop')){if(e.target.classList.contains('open'))play('back');return;}
+    const target=control(e.target);
+    if(!target||target.matches('select,input[type="radio"],input[type="checkbox"]')||e.target.closest('input,textarea,select,label'))return;
+    play(isBack(target)?'back':'select');
   },true);
   document.addEventListener('change',e=>{
-    if(e.isTrusted&&e.target instanceof Element&&e.target.matches('select,input[type="checkbox"],input[type="radio"]')&&!e.target.disabled)play(false);
+    if(e.isTrusted&&e.target instanceof Element&&e.target.matches('select,input[type="radio"],input[type="checkbox"]')&&!e.target.disabled){unlock();play('select');}
   },true);
   document.addEventListener('keydown',e=>{
-    if(!e.isTrusted||e.repeat||!['Enter',' '].includes(e.key)||!(e.target instanceof Element))return;
-    if(e.target.matches('[role="button"]:not(button):not(a)')&&!e.target.closest('[aria-disabled="true"]'))play(true);
+    if(!e.isTrusted||e.repeat)return;
+    if(e.key==='Escape'&&document.querySelector('#productModalBackdrop.open,#drawerBackdrop.open,#clubMenu.open,#mainNav.open')){unlock();play('back');return;}
+    if(['Enter',' '].includes(e.key)){
+      const target=control(e.target);
+      if(target?.matches('[role="button"]:not(button):not(a)')){unlock();play(isBack(target)?'back':'select');}
+    }
   },true);
+  window.addEventListener('popstate',()=>play('back'));
 })();
