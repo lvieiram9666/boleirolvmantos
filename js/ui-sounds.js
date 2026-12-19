@@ -4,7 +4,7 @@
   const Audio=window.AudioContext||window.webkitAudioContext;
   const direct={"hover":"https://www.myinstants.com/media/sounds/gta-sa-menu.mp3","select":"https://www.myinstants.com/media/sounds/gta-menu.mp3","back":"https://www.myinstants.com/media/sounds/menu_click.mp3"};
   const buffers={},media={};
-  let ctx=null,master=null,voice=null,activeMedia=null,unlocked=false,resuming=null,pending=null,sequence=0;
+  let ctx=null,master=null,voice=null,activeMedia=null,resuming=null,pending=null,sequence=0,hoverBlocked=false;
   let lastHover=-Infinity,lastAction=-Infinity,lastKind='',lastTime=-Infinity;
   try{
     if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}
@@ -29,19 +29,18 @@
     }
     const audio=media[kind];
     // Do not enqueue a sound that would play late if the file has not loaded.
-    if(!audio||audio.readyState<2)return;
-    try{activeMedia=audio;audio.currentTime=0;const result=audio.play();if(result)result.catch(()=>{if(id===sequence&&activeMedia===audio)activeMedia=null;});}catch{}
+    if(!audio||(kind==='hover'&&audio.readyState<2))return;
+    try{activeMedia=audio;audio.currentTime=0;const result=audio.play();if(result)result.catch(error=>{if(id===sequence&&activeMedia===audio)activeMedia=null;if(kind==='hover'&&error?.name==='NotAllowedError')hoverBlocked=true;});}catch{}
   }
   function unlock(){
-    unlocked=true;
+    hoverBlocked=false;
     if(!ctx||ctx.state==='running'||resuming)return;
-    try{resuming=ctx.resume().then(()=>{resuming=null;if(pending){const next=pending;pending=null;if(performance.now()-next.time<150)emit(next.kind);}},()=>{resuming=null;pending=null;});}catch{}
+    try{resuming=ctx.resume().then(()=>{resuming=null;if(pending){const next=pending;pending=null;if(performance.now()-next.time<400)emit(next.kind);}},()=>{resuming=null;pending=null;});}catch{}
   }
   function play(kind){
-    if(!unlocked)return;
     const now=performance.now();
     if(kind==='hover'){
-      if(now-lastHover<65||now-lastAction<150)return;
+      if((hoverBlocked&&ctx?.state!=='running')||now-lastHover<65||now-lastAction<150)return;
       lastHover=now;
     }else{
       if(kind===lastKind&&now-lastTime<40)return;
@@ -53,6 +52,8 @@
     }
     emit(kind);
   }
+  // Respect browsers that already allow audible autoplay; no artificial click gate.
+  if(ctx?.state==='running'||navigator.getAutoplayPolicy?.('audiocontext')==='allowed')unlock();
   const selector='button,a[href],[data-open],[role="button"],summary,select,input[type="radio"],input[type="checkbox"]';
   const backSelector='#closeProductModal,#closeCart,#clearCart,[data-remove-index],#highlightPrev,.footer-top-float,[data-cancel],[data-back],[data-close],a[href="#vitrine"]';
   function control(node){
@@ -72,6 +73,8 @@
   }
   // Unlock on the earliest permitted physical gesture.
   document.addEventListener('pointerdown',e=>{if(e.isTrusted)unlock();},true);
+  document.addEventListener('pointerup',e=>{if(e.isTrusted&&e.pointerType!=='mouse')unlock();},true);
+  document.addEventListener('keydown',e=>{if(e.isTrusted&&!e.repeat&&e.key!=='Escape')unlock();},true);
   document.addEventListener('pointerover',e=>{
     if(!e.isTrusted||e.pointerType!=='mouse')return;
     const target=control(e.target);
@@ -100,5 +103,5 @@
       if(target?.matches('[role="button"]:not(button):not(a)'))play(isBack(target)?'back':'select');
     }
   },true);
-  window.addEventListener('popstate',()=>{if(unlocked&&performance.now()-lastAction>120)play('back');});
+  window.addEventListener('popstate',()=>{if(ctx?.state==='running'&&performance.now()-lastAction>120)play('back');});
 })();
