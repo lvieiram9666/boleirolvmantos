@@ -50,7 +50,7 @@ async function quote(e,b){
  const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size)&id=in.('+ids.join(',')+')');
  const map=new Map(rows.map(p=>[p.id,p]));const lines=b.items.map(i=>{
   const p=map.get(i.id);if(!p?.active)fail(409,'Produto indisponível.');
-  const variant=p.product_variants?.find(v=>v.size===i.size);if(!variant)fail(409,'Tamanho indisponível no catálogo. Atualize sua seleção.');
+  const variants=p.product_variants||[];const variant=variants.find(v=>v.size===i.size);if(!variant&&!(variants.length===0&&i.size==='A confirmar'))fail(409,'Tamanho indisponível no catálogo. Atualize sua seleção.');
   const {name,base}=priceFor(p),extra=extraFor(i);return {product_id:p.id,product_name:name,source_name:p.name,source_price:p.price_cents,size:i.size,quantity:i.qty,unit_price_cents:base+extra,base,extra,customization:{customName:i.customName,customNumber:i.customNumber,extraCustomization:i.extraCustomization}};
  });const total=totalsFor(lines);if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return lines;
 }
