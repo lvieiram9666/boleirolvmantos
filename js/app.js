@@ -658,6 +658,7 @@
     const menu = $('#clubMenu');
     const open = menu.classList.toggle('open');
     $('#clubMenuToggle').setAttribute('aria-expanded', String(open));
+    if(open){ $('#mainNav').classList.remove('open'); $('#menuToggle').setAttribute('aria-expanded','false'); }
   });
   document.addEventListener('click', e => {
     if (e.target.closest('.nav-club-dropdown')) return;
@@ -724,7 +725,8 @@
   $$('[data-contact]').forEach(b => b.addEventListener('click', contactMessage));
   $('#year').textContent = new Date().getFullYear();
   $('#menuToggle').addEventListener('click', () => { const nav = $('#mainNav'); const open = nav.classList.toggle('open'); $('#menuToggle').setAttribute('aria-expanded', String(open)); $('#clubMenu').classList.remove('open'); $('#clubMenuToggle').setAttribute('aria-expanded','false'); });
-  $$('#mainNav a').forEach(a => a.addEventListener('click', () => { $('#mainNav').classList.remove('open'); $('#menuToggle').setAttribute('aria-expanded','false'); }));
+  $$('#mainNav a').forEach(a => a.addEventListener('click', closeCatalogMenus));
+  document.addEventListener('click', e => { if (!e.target.closest('#mainNav')) closeCatalogMenus(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeDrawer(); closeProduct(); closeCatalogMenus(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.product-image[data-open]')) {

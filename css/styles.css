@@ -1483,32 +1483,35 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
 .store-footer .footer-image-credits-body a{color:#e0e0e3;text-decoration:underline}
 .store-footer .footer-image-credits-body ul{padding-left:18px}
 
-/* Mobile: as cinco categorias essenciais ficam visíveis desde a abertura.
-   O botão de menu revela as demais opções, sem duplicar elementos ou IDs. */
+/* Menu compacto: mesma barra escura do desktop, com opções extras em Mais. */
 .nav-mobile-label{display:none}
+.header-nav .main-nav > .nav-more-toggle{display:none}
 @media(max-width:800px){
+  .site-header .header-top{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto}
+  .site-header .header-top .header-actions{grid-column:2;grid-row:1}
   .site-header .header-nav{display:block;height:auto;position:relative;overflow:visible;background:#141418}
-  .site-header .header-nav .main-nav,
-  .site-header .header-nav .main-nav.open{
+  .site-header .header-nav .main-nav,.site-header .header-nav .main-nav.open{
     display:grid;position:static;inset:auto;width:100%;max-width:none;height:auto;
-    grid-template-columns:repeat(10,minmax(0,1fr));align-items:center;
-    justify-content:stretch;gap:0;padding:0 6px;margin:0;border:0;overflow:visible;
-    background:#141418
+    grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;justify-content:stretch;
+    gap:0;padding:0 5px;margin:0;border:0;overflow:visible;background:#141418
   }
-  .site-header .header-nav .main-nav > *{grid-column:span 2;min-width:0}
-  .site-header .header-nav .main-nav > :nth-child(n+6){display:none}
-  .site-header .header-nav .main-nav.open > :nth-child(n+6){
-    display:flex;grid-column:span 5;border-top:1px solid #333338;
-    white-space:normal;text-align:center;padding:6px 4px;height:auto;min-height:42px
-  }
-  .site-header .header-nav .main-nav.open > :last-child{grid-column:1/-1}
+  .site-header .header-nav .main-nav > *{min-width:0}
   .site-header .header-nav .main-nav > .nav-link,
   .site-header .header-nav .main-nav > .nav-club-dropdown > .nav-club-toggle{
     display:flex;width:100%;min-width:0;min-height:44px;height:44px;justify-content:center;align-items:center;
-    font:600 clamp(11px,3.2vw,14px)/1.2 Inter,Arial,sans-serif;padding:0 2px;letter-spacing:0
+    font:600 clamp(10px,3vw,13px)/1.2 Inter,Arial,sans-serif;padding:0 2px;letter-spacing:0;
+    border:0;background:transparent;color:#fff;white-space:nowrap
   }
   .site-header .nav-desktop-label{display:none}
   .site-header .nav-mobile-label{display:inline}
+  .site-header .header-nav .main-nav > .nav-more-toggle{display:flex;cursor:pointer}
+  .site-header .header-nav .main-nav > .nav-more-toggle[aria-expanded="true"]{background:#303035}
+  .site-header .header-nav .main-nav > .nav-extra{display:none}
+  .site-header .header-nav .main-nav.open > .nav-extra{
+    display:flex;grid-column:1/-1;min-height:44px;height:auto;padding:10px 16px;
+    justify-content:flex-start;border-top:1px solid #333338;white-space:normal;
+    font:600 13px/1.3 Inter,Arial,sans-serif;text-align:left
+  }
   .site-header .header-nav .nav-club-dropdown{position:static;display:flex;height:44px;width:100%;align-items:center}
   .site-header .header-nav .nav-club-menu{
     position:absolute;z-index:40;top:44px;left:8px;right:8px;width:auto;
@@ -1516,12 +1519,5 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
     box-shadow:0 12px 24px #0005
   }
   .site-header .nav-club-menu .filter-chip{min-height:40px;font-size:13px;padding:9px 12px}
-  .header-top .menu-toggle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:36px;height:36px;padding:5px;flex:none}
-  .header-top .menu-toggle span{width:21px;height:2px;margin:0;background:#141418;flex:none}
-  .header-top .menu-toggle[aria-expanded="true"]{background:#ededee}
   html{scroll-padding-top:180px}
-}
-@media(max-width:350px){
-  .site-header .header-nav .main-nav{padding-inline:2px}
-  .site-header .header-nav .main-nav > .nav-link,.site-header .header-nav .nav-club-toggle{font-size:11px}
 }
