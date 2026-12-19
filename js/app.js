@@ -330,6 +330,8 @@
     closeCatalogMenus();
     const catalog = $('#camisas');
     if (!catalog) return;
+    catalog.hidden = false;
+    if (location.hash !== '#camisas') history.pushState(null, '', '#camisas');
     requestAnimationFrame(() => {
       const header = $('.site-header');
       const top = catalog.getBoundingClientRect().top + window.scrollY - (header ? header.getBoundingClientRect().height : 0) - 12;
@@ -368,7 +370,7 @@
     if (title) {
       const clubName = clubs.find(c => c[0] === activeFilter)?.[1];
       const typeName = {shirts:'Camisas de futebol',retro:'Mantos retrô','non-retro':'Não retrô',kids:'Infantil',women:'Feminino',shorts:'Shorts'}[activeTypeFilter];
-      title.textContent = [clubName, typeName].filter(Boolean).join(' — ') || 'Escolha seu manto';
+      title.textContent = [clubName, typeName].filter(Boolean).join(' — ') || 'Catálogo de produtos';
     }
     const totalPages=Math.max(1,Math.ceil(list.length/pageSize)); currentPage=Math.min(currentPage,totalPages);
     if(window.STORE_CATALOG_UNAVAILABLE){grid.innerHTML='<div class="no-results">Catálogo temporariamente indisponível. Recarregue a página ou fale com a loja.</div>';renderPagination(0);return;}
@@ -604,6 +606,12 @@
       selectCatalog('all', query === 'retro' ? 'retro' : 'all', query === 'retro' ? '' : query);
       return;
     }
+    const catalogLink = e.target.closest('a[href="#camisas"]');
+    if (catalogLink) {
+      e.preventDefault();
+      selectCatalog('all', 'all');
+      return;
+    }
     const carouselNav = e.target.closest('[data-carousel-index]');
     if (carouselNav) {
       e.preventDefault();
@@ -717,5 +725,14 @@
       bindCardImageMotion(featured);
     }
   }
+  function syncCatalogVisibility() {
+    const catalog = $('#camisas');
+    if (!catalog) return;
+    catalog.hidden = location.hash !== '#camisas';
+    if (!catalog.hidden) goToCatalog();
+  }
+  window.addEventListener('hashchange', syncCatalogVisibility);
+  window.addEventListener('popstate', syncCatalogVisibility);
   renderClubFilters(); renderProducts(); renderHomeShelves(); initHomeCarousel(); updateCart(); syncFavoriteButtons();
+  syncCatalogVisibility();
 })();

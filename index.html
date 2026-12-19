@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261219-som">
+  <link rel="stylesheet" href="css/styles.css?v=20261219-home-vitrines">
 </head>
 <body id="topo">
   <header class="site-header">
@@ -129,9 +129,9 @@
 
 <section class="store-shelf" id="lancamentos" aria-labelledby="launch-title"><div class="shelf-heading"><h2 id="launch-title">LANÇAMENTOS</h2><a href="#camisas">Ver todas as camisas →</a></div><div class="shelf-grid" id="launchGrid"></div></section>
     <section class="store-shelf" id="mantos-destaque" aria-labelledby="featured-title"><div class="shelf-heading"><h2 id="featured-title">MANTOS EM DESTAQUE</h2><a href="#camisas">Ver catálogo →</a></div><div class="shelf-grid" id="featuredGrid"></div></section>
-    <section class="catalog section-wrap" id="camisas">
+    <section class="catalog section-wrap" id="camisas" hidden>
       <div class="catalog-topline"><span id="visibleCount" hidden aria-live="polite">0</span>
-        <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Escolha seu manto</h2></div>
+        <div class="catalog-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 5 2 5-2 4 3-3 4v9H6v-9L3 7l4-3Z"/><path d="m7 4 5 2 5-2M9 6l3 5 3-5"/></svg><h2>Catálogo de produtos</h2></div>
         <label class="sort-control">ORDENAR POR <select id="sortSelect" aria-label="Ordenar camisas"><option value="default">Mais recentes</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>
       </div>
       <div class="catalog-filter-bar" aria-label="Filtros do catálogo">
@@ -265,7 +265,7 @@
   <script src="js/config.js?v=20261218-contatos"></script>
   <script src="js/products.js?v=20261218-vitrine2" defer></script>
   <script src="js/catalog-data.js?v=1" defer></script>
-  <script src="js/app.js?v=20261219-erp" defer></script>
+  <script src="js/app.js?v=20261219-home-vitrines" defer></script>
   <script src="js/ui-sounds.js?v=1" defer></script>
   <script>
     (() => {
