@@ -1,59 +1,80 @@
-/* Exact Myinstants selections: 4 = hover, 5 = select, 1 = back. */
+/* Preload each chosen sound once; play directly on the first genuine interaction. */
 (function(){
   'use strict';
   const Audio=window.AudioContext||window.webkitAudioContext;
-  const direct={"hover":"https://www.myinstants.com/media/sounds/gta-sa-menu.mp3","select":"https://www.myinstants.com/media/sounds/gta-menu.mp3","back":"https://www.myinstants.com/media/sounds/menu_click.mp3"};
+  const kinds=['hover','select','back'];
   const buffers={},media={};
-  let ctx=null,master=null,voice=null,activeMedia=null,resuming=null,pending=null,sequence=0,hoverBlocked=false;
+  let ctx=null,master=null,voice=null,activeMedia=null,pressed=null;
   let lastHover=-Infinity,lastAction=-Infinity,lastKind='',lastTime=-Infinity;
-  try{
-    if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}
-  }catch{ctx=null;}
-  // Start all three downloads and decoding as soon as the page script is loaded.
-  for(const kind of Object.keys(direct)){
+  let resumeRequest=null,hoverBlocked=false,scheduledAt=0;
+  try{if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}}catch{ctx=null;}
+  // One early fetch per cue. Reuse its bytes for both decoded PCM and HTMLAudio fallback.
+  for(const kind of kinds){
     const path='/api/menu-sounds/'+kind;
-    const audio=new window.Audio();audio.preload='auto';audio.volume=1;
-    audio.addEventListener('error',()=>{if(audio.getAttribute('src')!==direct[kind]){audio.src=direct[kind];audio.load();}});
-    audio.src=path;audio.load();media[kind]=audio;
-    if(ctx)fetch(path,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{buffers[kind]=buffer;}).catch(()=>{});
+    fetch(path,{cache:'force-cache',credentials:'same-origin'}).then(async response=>{
+      if(!response.ok)throw Error('Sound unavailable: '+kind);
+      const bytes=await response.arrayBuffer();
+      if(!bytes.byteLength)throw Error('Empty sound');
+      const audio=new window.Audio();
+      audio.preload='auto';audio.volume=1;
+      audio.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+      audio.load();media[kind]=audio;
+      if(ctx){
+        try{buffers[kind]=await ctx.decodeAudioData(bytes);}catch{}
+      }
+    }).catch(error=>console.warn('[Boleiro audio]',kind,error.message));
+  }
+  function unlock(){
+    hoverBlocked=false;
+    if(!ctx||ctx.state==='running')return;
+    // Retry resume from every genuine user activation, rather than holding a stale pending promise.
+    try{
+      const request=ctx.resume();
+      resumeRequest=request;
+      request.then(()=>{if(resumeRequest===request)resumeRequest=null;},()=>{if(resumeRequest===request)resumeRequest=null;});
+    }catch{}
   }
   function stopVoice(){
     if(voice){try{voice.stop();}catch{}voice=null;}
     if(activeMedia){try{activeMedia.pause();activeMedia.currentTime=0;}catch{}activeMedia=null;}
   }
-  function emit(kind){
-    const id=++sequence;
-    stopVoice();
-    if(ctx?.state==='running'&&buffers[kind]){
-      try{const src=ctx.createBufferSource();src.buffer=buffers[kind];src.connect(master);voice=src;src.onended=()=>{src.disconnect();if(voice===src)voice=null;};src.start();return;}catch{}
-    }
-    const audio=media[kind];
-    // Do not enqueue a sound that would play late if the file has not loaded.
-    if(!audio||(kind==='hover'&&audio.readyState<2))return;
-    try{activeMedia=audio;audio.currentTime=0;const result=audio.play();if(result)result.catch(error=>{if(id===sequence&&activeMedia===audio)activeMedia=null;if(kind==='hover'&&error?.name==='NotAllowedError')hoverBlocked=true;});}catch{}
-  }
-  function unlock(){
-    hoverBlocked=false;
-    if(!ctx||ctx.state==='running'||resuming)return;
-    try{resuming=ctx.resume().then(()=>{resuming=null;if(pending){const next=pending;pending=null;if(performance.now()-next.time<400)emit(next.kind);}},()=>{resuming=null;pending=null;});}catch{}
-  }
   function play(kind){
     const now=performance.now();
     if(kind==='hover'){
-      if((hoverBlocked&&ctx?.state!=='running')||now-lastHover<65||now-lastAction<150)return;
+      if((hoverBlocked&&ctx?.state!=='running')||now-lastHover<60||now-lastAction<120)return;
       lastHover=now;
+      if(ctx&&ctx.state!=='running'){hoverBlocked=true;return;}
     }else{
       if(kind===lastKind&&now-lastTime<40)return;
       lastAction=now;
+      unlock();
     }
+    if(!buffers[kind]&&!media[kind])return;
     lastKind=kind;lastTime=now;
-    if(ctx&&ctx.state!=='running'&&buffers[kind]&&kind!=='hover'){
-      pending={kind,time:now};unlock();return;
+    stopVoice();
+    if(ctx&&buffers[kind]){
+      try{
+        const src=ctx.createBufferSource();
+        src.buffer=buffers[kind];src.connect(master);voice=src;
+        src.onended=()=>{src.disconnect();if(voice===src)voice=null;};
+        scheduledAt=performance.now();
+        // Scheduling synchronously inside pointerdown/click allows the first gesture to sound,
+        // even when the browser resumes the context asynchronously.
+        src.start(0);
+        if(ctx.state!=='running'){
+          setTimeout(()=>{if(voice===src&&ctx.state!=='running'){try{src.stop();}catch{}voice=null;}},300);
+        }
+        return;
+      }catch{}
     }
-    emit(kind);
+    const audio=media[kind];
+    if(!audio)return;
+    try{
+      activeMedia=audio;audio.currentTime=0;
+      audio.play().catch(error=>{if(activeMedia===audio)activeMedia=null;if(kind==='hover'&&error?.name==='NotAllowedError')hoverBlocked=true;});
+    }catch{}
   }
-  // Respect browsers that already allow audible autoplay; no artificial click gate.
-  if(ctx?.state==='running'||navigator.getAutoplayPolicy?.('audiocontext')==='allowed')unlock();
+  if(ctx&&navigator.getAutoplayPolicy?.('audiocontext')==='allowed')unlock();
   const selector='button,a[href],[data-open],[role="button"],summary,select,input[type="radio"],input[type="checkbox"]';
   const backSelector='#closeProductModal,#closeCart,#clearCart,[data-remove-index],#highlightPrev,.footer-top-float,[data-cancel],[data-back],[data-close],a[href="#vitrine"]';
   function control(node){
@@ -72,7 +93,17 @@
     return /^(voltar|cancelar|fechar|anterior|remover)(\s|$)/i.test(text);
   }
   // Unlock on the earliest permitted physical gesture.
-  document.addEventListener('pointerdown',e=>{if(e.isTrusted)unlock();},true);
+  // The first intentional action also unlocks audio. Do not consume it silently.
+  document.addEventListener('pointerdown',e=>{
+    if(!e.isTrusted)return;
+    unlock();
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    const target=control(e.target);
+    if(!target||target.matches('select,input[type="radio"],input[type="checkbox"]')||e.target.closest('input,textarea,select,label'))return;
+    const kind=isBack(target)?'back':'select';
+    pressed={target,kind,time:performance.now()};
+    play(kind);
+  },true);
   document.addEventListener('pointerup',e=>{if(e.isTrusted&&e.pointerType!=='mouse')unlock();},true);
   document.addEventListener('keydown',e=>{if(e.isTrusted&&!e.repeat&&e.key!=='Escape')unlock();},true);
   document.addEventListener('pointerover',e=>{
@@ -89,7 +120,10 @@
     }
     const target=control(e.target);
     if(!target||target.matches('select,input[type="radio"],input[type="checkbox"]')||e.target.closest('input,textarea,select,label'))return;
-    play(isBack(target)?'back':'select');
+    const kind=isBack(target)?'back':'select';
+    if(pressed&&pressed.target===target&&performance.now()-pressed.time<800){pressed=null;return;}
+    pressed=null;
+    play(kind);
   },true);
   document.addEventListener('change',e=>{
     if(e.isTrusted&&e.target instanceof Element&&e.target.matches('select,input[type="radio"],input[type="checkbox"]')&&!e.target.disabled){unlock();play('select');}

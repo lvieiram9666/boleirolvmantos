@@ -22,7 +22,15 @@ async function menuSound(request, kind, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/menu-sounds/")) return menuSound(request,url.pathname.slice("/api/menu-sounds/".length),ctx);
+    if (url.pathname.startsWith("/api/menu-sounds/")) {
+      const kind=url.pathname.slice("/api/menu-sounds/".length);
+      if (kind==="back" && ["GET","HEAD"].includes(request.method)) {
+        const localUrl=new URL("/assets/audio/gta-menu-back.mp3",request.url);
+        const local=await env.ASSETS.fetch(new Request(localUrl,request));
+        if(local.ok && /^audio\//i.test(local.headers.get("Content-Type")||"")) return local;
+      }
+      return menuSound(request,kind,ctx);
+    }
     if (url.pathname === "/api/health") {
       if (request.method !== "GET" && request.method !== "HEAD") {
         return new Response(null, {status:405, headers:{Allow:"GET, HEAD"}});
