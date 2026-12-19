@@ -1521,3 +1521,5 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
   .site-header .nav-club-menu .filter-chip{min-height:40px;font-size:13px;padding:9px 12px}
   html{scroll-padding-top:180px}
 }
+
+.checkout-payment-info{margin:14px 0 12px;padding:13px;border:1px solid #dedee2;border-radius:7px;background:#f8f8fa;color:#26262b;font-size:12px;line-height:1.5}.checkout-payment-info strong{font-size:13px}.checkout-payment-options{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.checkout-payment-options span{border:1px solid #d7d7dd;border-radius:4px;background:white;padding:5px 8px;font-weight:600;color:#29292f}.checkout-payment-info p{margin:6px 0 0;color:#525259}

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261219-mobile-mais">
+  <link rel="stylesheet" href="css/styles.css?v=20261219-payment-methods">
   <link rel="preload" href="/api/menu-sounds/hover?v=10" as="fetch" crossorigin="anonymous" fetchpriority="high">
   <link rel="preload" href="/api/menu-sounds/select?v=10" as="fetch" crossorigin="anonymous" fetchpriority="high">
   <link rel="preload" href="/assets/audio/gta-menu-back.mp3" as="fetch" crossorigin="anonymous" fetchpriority="high">
@@ -219,6 +219,7 @@
           <label>UF<input id="checkoutState" type="text" name="state" autocomplete="address-level1" placeholder="RJ" maxlength="2" required></label>
         </div>
         <label>CEP<input id="checkoutCep" type="text" name="cep" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9" required></label>
+        <div class="checkout-payment-info"><strong>Formas de pagamento</strong><div class="checkout-payment-options"><span>Pix</span><span>Cartão de crédito</span><span>Cartão de débito</span></div><p>Escolha o meio de pagamento na próxima tela do Mercado Pago, conforme a disponibilidade para sua compra.</p></div>
         <button class="btn btn-primary full-width checkout-submit" id="mpCheckoutButton" type="submit" disabled>PAGAR</button><p id="mpCheckoutStatus" role="status" aria-live="polite">Verificando disponibilidade do pagamento…</p>
         <p class="checkout-note"><strong>Produtos sob demanda:</strong> não mantemos estoque próprio. Consulte o prazo de fornecimento e entrega com a loja antes de pagar.</p>
       </form>

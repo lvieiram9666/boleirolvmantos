@@ -14,7 +14,7 @@ async function db(e,path,opts={}){
  const headers={apikey:e.SUPABASE_SECRET_KEY,'Content-Type':'application/json',...(opts.headers||{})};
  if(!e.SUPABASE_SECRET_KEY?.startsWith('sb_secret_'))headers.Authorization='Bearer '+e.SUPABASE_SECRET_KEY;
  const r=await fetch(e.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers,signal:AbortSignal.timeout(8000)});
- if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
  return r.status===204?null:r.json();
 }
 async function auth(e,req){
@@ -95,14 +95,27 @@ async function webhook(e,req,url){
  if(!orderId.test(dataId))return json({ok:true});
  await sync(e,dataId);return json({ok:true});
 }
+async function adminOrderAction(e,req){
+ if(req.headers.get('Origin')!==ORIGIN)fail(403,'Origem inválida.');
+ const u=await auth(e,req);
+ const membership=await db(e,'store_admins?select=user_id&user_id=eq.'+u.id);
+ if(!membership.length)fail(403,'Acesso restrito.');
+ const body=await readBody(req);
+ if(!body||!uuid.test(body.id)||!['archive','restore','ship','deliver'].includes(body.action))fail(400,'Ação inválida.');
+ const result=await db(e,'rpc/erp_manage_order',{method:'POST',body:JSON.stringify({p_id:body.id,p_action:body.action})});
+ return json({ok:true,result});
+}
 async function diagnosis(e,req){
  const u=await auth(e,req);const membership=await db(e,'store_admins?select=user_id&user_id=eq.'+u.id);if(!membership.length)fail(403,'Acesso restrito.');
  let mpOk=false;try{const m=await mp(e,'/users/me');mpOk=Boolean(m.id);}catch{}
  let pix={checked:false,available:false,min_cents:null,max_cents:null,status:null};
+ let cards={checked:false,credit:[],debit:[]};
  try{
    const methods=await mp(e,'/v1/payment_methods');
    if(Array.isArray(methods)){
      const method=methods.find(m=>m.id==='pix');
+     const list=type=>methods.filter(m=>m.payment_type_id===type&&m.status==='active').map(m=>({id:m.id,name:m.name,min_cents:m.min_allowed_amount==null?null:cents(m.min_allowed_amount),max_cents:m.max_allowed_amount==null?null:cents(m.max_allowed_amount)}));
+     cards={checked:true,credit:list('credit_card'),debit:list('debit_card')};
      pix={checked:true,available:Boolean(method&&method.status==='active'),min_cents:method?.min_allowed_amount==null?null:cents(method.min_allowed_amount),max_cents:method?.max_allowed_amount==null?null:cents(method.max_allowed_amount),status:method?.status||null};
    }
  }catch{}
@@ -117,12 +130,13 @@ async function diagnosis(e,req){
      latest.payment_methods=(order.transactions?.payments||[]).map(p=>({id:p.payment_method?.id||null,status:p.status||null,detail:p.status_detail||null}));
    }
  }catch{}
- return json({secrets:hasSecrets(e),database:true,mercado_pago:mpOk,live:await enabled(e),pix,latest});
+ return json({secrets:hasSecrets(e),database:true,mercado_pago:mpOk,live:await enabled(e),pix,cards,latest});
 }
 export async function paymentRoute(req,e){
  const url=new URL(req.url),path=url.pathname;
  try{
   if(path==='/api/mercadopago/status'&&req.method==='GET')return json({enabled:await enabled(e)});
+  if(path==='/api/mercadopago/admin/order-action'&&req.method==='POST')return await adminOrderAction(e,req);
   if(path==='/api/mercadopago/diagnostics'&&req.method==='GET')return await diagnosis(e,req);
   if(path==='/api/mercadopago/checkout'&&req.method==='POST')return await create(e,req);
   if(path==='/api/mercadopago/webhook'&&req.method==='POST')return await webhook(e,req,url);
