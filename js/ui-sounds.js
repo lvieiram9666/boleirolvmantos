@@ -1,21 +1,22 @@
-/* Original arcade-style interface sound; no game audio or external files. */
+/* Short menu sound from a public soundboard; synthesized fallback if the external audio is unavailable. */
 (function(){
   'use strict';
   const Audio=window.AudioContext||window.webkitAudioContext;
   const toggle=document.getElementById('storeSoundToggle');
-  if(!Audio||!toggle)return;
+  if(!toggle)return;
   const key='boleiro-ui-sound-v1';
-  let enabled=true,ctx=null,last=0;
+  let enabled=true,ctx=null,last=-Infinity;
+  const menuSound=new window.Audio('https://www.myinstants.com/media/sounds/gta-sa-menu.mp3');
+  const confirmSound=new window.Audio('https://www.myinstants.com/media/sounds/gta-san-andreas-menu-sound-1.mp3');
+  for(const sound of [menuSound,confirmSound]){sound.preload='auto';sound.volume=.32;}
+  let activeSound=null,playSequence=0;
   try{enabled=localStorage.getItem(key)!=='off';}catch{}
   function update(){
     toggle.setAttribute('aria-pressed',String(enabled));
     toggle.querySelector('span').textContent='Som das seleções: '+(enabled?'ligado':'desligado');
   }
-  async function play(confirm){
-    if(!enabled)return;
-    const now=performance.now();
-    if(now-last<90)return;
-    last=now;
+  async function fallback(confirm){
+    if(!enabled||!Audio)return;
     try{
       if(!ctx)ctx=new Audio();
       if(ctx.state==='suspended')await ctx.resume();
@@ -36,11 +37,26 @@
       osc.start(start);osc.stop(start+duration+.008);
     }catch{/* Audio restrictions must never interfere with purchases. */}
   }
+  function play(confirm){
+    if(!enabled)return;
+    const now=performance.now();
+    if(now-last<95)return;
+    last=now;
+    const sequence=++playSequence;
+    try{
+      if(activeSound){activeSound.pause();activeSound.currentTime=0;}
+      const sound=confirm?confirmSound:menuSound;
+      activeSound=sound;
+      sound.currentTime=0;
+      const playing=sound.play();
+      if(playing)playing.catch(()=>{if(enabled&&sequence===playSequence)fallback(confirm);});
+    }catch{fallback(confirm);}
+  }
   toggle.hidden=false;update();
   toggle.addEventListener('click',()=>{
     enabled=!enabled;
     try{localStorage.setItem(key,enabled?'on':'off');}catch{}
-    update();if(enabled)play(true);
+    update();if(enabled){last=-Infinity;play(true);}else{playSequence++;if(activeSound)activeSound.pause();}
   });
   const selector='button,a[href],[data-open],[role="button"],summary';
   document.addEventListener('click',e=>{
