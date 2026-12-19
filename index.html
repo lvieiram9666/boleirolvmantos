@@ -219,7 +219,7 @@
           <label>UF<input id="checkoutState" type="text" name="state" autocomplete="address-level1" placeholder="RJ" maxlength="2" required></label>
         </div>
         <label>CEP<input id="checkoutCep" type="text" name="cep" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9" required></label>
-        <button class="btn btn-primary full-width checkout-submit" id="checkoutButton" type="submit">FINALIZAR PEDIDO ↗</button>
+        <button class="btn btn-primary full-width checkout-submit" id="mpCheckoutButton" type="button" hidden>PAGAR COM MERCADO PAGO ↗</button><p id="mpCheckoutStatus" role="status" aria-live="polite"></p><button class="btn btn-primary full-width checkout-submit" id="checkoutButton" type="submit">FINALIZAR PELO WHATSAPP ↗</button>
         <p class="checkout-note">Ao continuar, seus dados e produtos serão preparados em uma mensagem para o WhatsApp da loja. O pedido só será confirmado após o atendimento.</p>
       </form>
       <button class="clear-list" id="clearCart" type="button">Esvaziar carrinho</button>
@@ -270,7 +270,7 @@
   <script src="js/config.js?v=20261218-contatos"></script>
   <script src="js/products.js?v=20261218-vitrine2" defer></script>
   <script src="js/catalog-data.js?v=1" defer></script>
-  <script src="js/app.js?v=20261219-home-vitrines" defer></script>
+  <script src="js/app.js?v=20261219-payments" defer></script>
   <script>
     (() => {
       const banner = document.getElementById('heroBannerFinal');

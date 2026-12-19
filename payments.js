@@ -1,0 +1,118 @@
+import {priceFor,extraFor,totalsFor} from './payment-pricing.js';
+const ORIGIN='https://loja.boleirolvmantos.workers.dev';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const orderId=/^ORD[A-Z0-9]{8,80}$/i;
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
+const fail=(status,message)=>{throw new HttpError(status,message);};
+const hasSecrets=e=>Boolean(e.MP_ACCESS_TOKEN&&e.MP_WEBHOOK_SECRET&&e.SUPABASE_SECRET_KEY&&e.SUPABASE_URL);
+const enc=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const cents=v=>{if(!/^\d{1,10}(\.\d{1,2})?$/.test(String(v)))return null;return Math.round(Number(v)*100);};
+const money=n=>(n/100).toFixed(2);
+async function db(e,path,opts={}){
+ const headers={apikey:e.SUPABASE_SECRET_KEY,'Content-Type':'application/json',...(opts.headers||{})};
+ if(!e.SUPABASE_SECRET_KEY?.startsWith('sb_secret_'))headers.Authorization='Bearer '+e.SUPABASE_SECRET_KEY;
+ const r=await fetch(e.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers,signal:AbortSignal.timeout(8000)});
+ if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Estoque não confirmado ou insuficiente. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ return r.status===204?null:r.json();
+}
+async function auth(e,req){
+ const token=req.headers.get('Authorization');if(!token||!/^Bearer [A-Za-z0-9._-]+$/.test(token))fail(401,'Entre na sua conta para pagar.');
+ const r=await fetch(e.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:e.SUPABASE_PUBLISHABLE_KEY,Authorization:token},signal:AbortSignal.timeout(6000)});
+ if(!r.ok)fail(401,'Sessão inválida. Entre novamente.');
+ const u=await r.json();if(!uuid.test(u.id)||!u.email||!u.email_confirmed_at)fail(401,'Confirme seu e-mail antes de pagar.');return u;
+}
+async function mp(e,path,opts={}){
+ const r=await fetch('https://api.mercadopago.com'+path,{...opts,headers:{Authorization:'Bearer '+e.MP_ACCESS_TOKEN,'Content-Type':'application/json',Accept:'application/json',...(opts.headers||{})},signal:AbortSignal.timeout(10000)});
+ if(!r.ok)fail(502,'Mercado Pago indisponível ou configuração inválida. Tente novamente com o mesmo pedido.');
+ return r.json();
+}
+async function enabled(e){if(!hasSecrets(e))return false;const rows=await db(e,'store_payment_settings?select=live_enabled&id=eq.true');return rows[0]?.live_enabled===true;}
+async function readBody(req){if(!req.headers.get('Content-Type')?.includes('application/json'))fail(415,'Formato inválido.');const t=await req.text();if(t.length>32000)fail(413,'Pedido muito grande.');try{return JSON.parse(t);}catch{fail(400,'Pedido inválido.');}}
+function field(v,max,min=0){if(typeof v!=='string'||v.trim().length<min||v.trim().length>max)fail(400,'Confira os dados do pedido.');return v.trim();}
+function cpfValid(v){if(!/^\d{11}$/.test(v)||/^([0-9])\1{10}$/.test(v))return false;for(const n of [9,10]){let sum=0;for(let i=0;i<n;i++)sum+=Number(v[i])*(n+1-i);if((sum*10%11)%10!==Number(v[n]))return false;}return true;}
+function normalize(body){
+ if(!body||!uuid.test(body.id)||!Array.isArray(body.items)||body.items.length<1||body.items.length>50||!Number.isSafeInteger(body.total)||body.total<1||body.total>10000000)fail(400,'Carrinho inválido.');
+ const d=body.delivery||{},cpf=field(d.cpf,14,11).replace(/\D/g,''),cep=field(d.cep,9,8).replace(/\D/g,''),state=field(d.state,2,2).toUpperCase();
+ if(!cpfValid(cpf)||!/^\d{8}$/.test(cep)||!['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].includes(state))fail(400,'Confira CPF, CEP e UF.');
+ const delivery={name:field(d.name,120,3),cpf,address:field(d.address,240,5),city:field(d.city,100,2),state,cep};
+ let quantity=0;const items=body.items.map(i=>{
+  if(!i||!(/^(album-\d+|manual-[0-9a-f-]{36})$/i.test(i.id))||!Number.isInteger(i.qty)||i.qty<1||i.qty>10)fail(400,'Produto ou quantidade inválidos.');
+  quantity+=i.qty;const size=field(i.size,24,1),customName=field(i.customName||'',50),customNumber=field(i.customNumber||'',3),extraCustomization=field(i.extraCustomization||'',100);
+  if(Boolean(customName)!==Boolean(customNumber)||customNumber&&!/^\d{1,3}$/.test(customNumber))fail(400,'Confira nome e número da personalização.');
+  return {id:i.id,qty:i.qty,size,customName,customNumber,extraCustomization};
+ });
+ if(quantity>50)fail(400,'Limite de 50 unidades por pedido.');
+ return {id:body.id,items,total:body.total,delivery};
+}
+async function quote(e,b){
+ const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size,stock)&id=in.('+ids.join(',')+')');
+ const map=new Map(rows.map(p=>[p.id,p]));const lines=b.items.map(i=>{
+  const p=map.get(i.id);if(!p?.active)fail(409,'Produto indisponível.');
+  const variant=p.product_variants?.find(v=>v.size===i.size);if(!variant||variant.stock===null||variant.stock<i.qty)fail(409,'Estoque não confirmado ou insuficiente. Consulte a loja.');
+  const {name,base}=priceFor(p),extra=extraFor(i);return {product_id:p.id,product_name:name,source_name:p.name,source_price:p.price_cents,size:i.size,quantity:i.qty,unit_price_cents:base+extra,base,extra,customization:{customName:i.customName,customNumber:i.customNumber,extraCustomization:i.extraCustomization}};
+ });const total=totalsFor(lines);if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return lines;
+}
+function validCheckout(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.mercadopago.com.br'&&u.pathname.startsWith('/checkout/');}catch{return false;}}
+async function create(e,req){
+ if(req.headers.get('Origin')!==ORIGIN)fail(403,'Origem inválida.');
+ if(!await enabled(e))fail(503,'Pagamento online em configuração. Finalize pelo WhatsApp.');
+ const u=await auth(e,req),b=normalize(await readBody(req));
+ const fingerprint=hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify({user:u.id,email:u.email,...b}))));
+ const saved=(await db(e,'orders?select=id,user_id,checkout_fingerprint,total_cents,payment_status,mp_order_id,payment_checkout_url,created_at&id=eq.'+b.id))[0];
+ if(saved&&(saved.user_id!==u.id||saved.checkout_fingerprint!==fingerprint))fail(409,'Este pedido já foi registrado com outros dados.');
+ if(saved&&saved.payment_status!=='creating'&&saved.payment_status!=='pending')fail(409,'Pedido já processado. Consulte sua conta.');
+ if(saved?.payment_checkout_url&&validCheckout(saved.payment_checkout_url))return json({id:b.id,checkout_url:saved.payment_checkout_url});
+ if(saved&&Date.now()-Date.parse(saved.created_at)>3600000)fail(409,'Pedido em revisão. Fale com a loja antes de repetir o pagamento.');
+ if(!saved){const lines=await quote(e,b);await db(e,'rpc/payment_create_order',{method:'POST',body:JSON.stringify({p_id:b.id,p_user:u.id,p_total:b.total,p_fingerprint:fingerprint,p_delivery:b.delivery,p_items:lines})});}
+ // Use the stored order total, not a client-supplied amount. One aggregate item preserves the exact combo discount.
+ const total=saved?.total_cents??b.total,amount=money(total);
+ const ret=ORIGIN+'/pagamento.html?pedido='+b.id;
+ const result=await mp(e,'/v1/orders',{method:'POST',headers:{'X-Idempotency-Key':b.id},body:JSON.stringify({type:'online',processing_mode:'manual',total_amount:amount,external_reference:b.id,payer:{email:u.email},items:[{title:'Boleiro LV Mantos - pedido '+b.id.slice(0,8),quantity:1,unit_price:amount}],config:{online:{success_url:ret,failure_url:ret,pending_url:ret,auto_return:'all'}}})});
+ if(!orderId.test(result.id)||result.external_reference!==b.id||cents(result.total_amount)!==total||result.currency!=='BRL'||!validCheckout(result.checkout_url))fail(502,'Pagamento em revisão. Não repita com outro pedido.');
+ await db(e,'orders?id=eq.'+b.id+'&payment_status=eq.creating',{method:'PATCH',body:JSON.stringify({mp_order_id:result.id,payment_checkout_url:result.checkout_url,payment_status:'pending'})});
+ return json({id:b.id,checkout_url:result.checkout_url});
+}
+function statusOf(o){if(o.status==='processed'&&o.status_detail==='accredited')return 'paid';if(o.status==='processed'&&o.status_detail==='partially_refunded')return 'review';if(o.status==='canceled')return o.status_detail==='expired'?'expired':'cancelled';if(o.status==='expired')return 'expired';if(o.status==='failed')return 'rejected';if(o.status==='refunded')return 'refunded';if(o.status==='charged_back')return 'charged_back';if(['created','processing','action_required'].includes(o.status))return 'pending';return 'review';}
+async function sync(e,mpId){
+ if(!orderId.test(mpId))fail(400,'Order inválida.');
+ const o=await mp(e,'/v1/orders/'+encodeURIComponent(mpId));
+ if(!uuid.test(o.external_reference)||o.id.toLowerCase()!==mpId.toLowerCase())return false;
+ const total=cents(o.total_amount),paid=cents(o.total_paid_amount),updated=Date.parse(o.last_updated_date);
+ if(o.currency!=='BRL'||total===null||paid===null||!Number.isFinite(updated))fail(502,'Dados do pagamento incompletos.');
+ return db(e,'rpc/payment_sync_order',{method:'POST',body:JSON.stringify({p_id:o.external_reference,p_mp_id:o.id,p_status:statusOf(o),p_total:total,p_paid:paid,p_currency:o.currency,p_updated:new Date(updated).toISOString()})});
+}
+async function webhook(e,req,url){
+ if(!hasSecrets(e))fail(503,'Configuração indisponível.');
+ const dataId=url.searchParams.get('data.id'),rid=req.headers.get('x-request-id'),sig=req.headers.get('x-signature')||'';
+ const ts=sig.match(/(?:^|,)\s*ts=(\d+)(?:,|$)/)?.[1],v1=sig.match(/(?:^|,)\s*v1=([a-f0-9]{64})(?:,|$)/i)?.[1];
+ if(!dataId||!rid||!ts||!v1)fail(401,'Assinatura ausente.');
+ const key=await crypto.subtle.importKey('raw',enc.encode(e.MP_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+ const bytes=Uint8Array.from(v1.match(/../g),s=>parseInt(s,16));
+ if(!await crypto.subtle.verify('HMAC',key,bytes,enc.encode('id:'+dataId.toLowerCase()+';request-id:'+rid+';ts:'+ts+';')))fail(401,'Assinatura inválida.');
+ // Only authenticated notifications; fetch the authoritative order, never trust body status.
+ if(!orderId.test(dataId))return json({ok:true});
+ await sync(e,dataId);return json({ok:true});
+}
+async function diagnosis(e,req){
+ const u=await auth(e,req);const membership=await db(e,'store_admins?select=user_id&user_id=eq.'+u.id);if(!membership.length)fail(403,'Acesso restrito.');
+ let mpOk=false;try{const m=await mp(e,'/users/me');mpOk=Boolean(m.id);}catch{}
+ return json({secrets:hasSecrets(e),database:true,mercado_pago:mpOk,live:await enabled(e)});
+}
+export async function paymentRoute(req,e){
+ const url=new URL(req.url),path=url.pathname;
+ try{
+  if(path==='/api/mercadopago/status'&&req.method==='GET')return json({enabled:await enabled(e)});
+  if(path==='/api/mercadopago/diagnostics'&&req.method==='GET')return await diagnosis(e,req);
+  if(path==='/api/mercadopago/checkout'&&req.method==='POST')return await create(e,req);
+  if(path==='/api/mercadopago/webhook'&&req.method==='POST')return await webhook(e,req,url);
+  if(path==='/api/mercadopago/order'&&req.method==='GET'){
+   const u=await auth(e,req),id=url.searchParams.get('id');if(!uuid.test(id))fail(400,'Pedido inválido.');
+   let o=(await db(e,'orders?select=id,status,total_cents,payment_status,mp_order_id&id=eq.'+id+'&user_id=eq.'+u.id))[0];if(!o)fail(404,'Pedido não encontrado.');
+   if(o.mp_order_id&&hasSecrets(e))try{await sync(e,o.mp_order_id);o=(await db(e,'orders?select=id,status,total_cents,payment_status&id=eq.'+id+'&user_id=eq.'+u.id))[0];}catch{}
+   return json({id:o.id,status:o.status,total_cents:o.total_cents,payment_status:o.payment_status});
+  }
+  return json({error:'Rota ou método não permitido.'},405);
+ }catch(err){return json({error:err instanceof HttpError?err.message:'Não foi possível concluir a operação.'},err instanceof HttpError?err.status:502);}
+}

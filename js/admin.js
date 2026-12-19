@@ -31,6 +31,7 @@ $('#loginForm').addEventListener('submit',async e=>{
  }catch(e){gate(false);message(e.message||'Não foi possível entrar.');}
  finally{$('#loginPassword').value='';submit.disabled=false;}
 });
+$('#paymentDiagnostics')?.addEventListener('click',async()=>{const target=$('#paymentDiagnosticResult');target.textContent='Verificando…';try{const s=await client.auth.getSession();const response=await fetch('/api/mercadopago/diagnostics',{headers:{Authorization:'Bearer '+s.data.session.access_token}});const d=await response.json();if(!response.ok)throw Error(d.error);target.textContent='Segredos: '+(d.secrets?'presentes':'incompletos')+' | Banco: '+(d.database?'OK':'falha')+' | Mercado Pago: '+(d.mercado_pago?'credencial aceita':'não validada')+' | Cobranças: '+(d.live?'ativas':'bloqueadas para testes');}catch{target.textContent='Não foi possível verificar a integração.';}});
 $('#logout').onclick=async()=>{request++;gate(false);await client.auth.signOut();message('Sessão encerrada.');};
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){request++;gate(false);}});
 function tab(id){if(!allowed)return;document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);}
@@ -43,7 +44,7 @@ async function load(){
  readAll(()=>client.from('products').select(fields).order('sort_order').order('id')),
  readAll(()=>client.from('clubs').select('id,name').order('name')),
  readAll(()=>client.from('categories').select('id,name').order('name')),
- readAll(()=>client.from('orders').select('id,status,total_cents,created_at').order('created_at',{ascending:false}).order('id'))]);
+ readAll(()=>client.from('orders').select('id,status,total_cents,created_at,payment_status,payment_provider,delivery_data,mp_order_id').order('created_at',{ascending:false}).order('id'))]);
  if(!allowed||generation!==request)return;
  [rows,clubs,cats,orders]=data;render();message('');
  }catch{message('Não foi possível carregar os dados do ERP.');}
@@ -89,8 +90,8 @@ $('#productForm').onsubmit=async e=>{
 };
 function renderOrders(){
  const body=$('#orderRows');body.replaceChildren();
- for(const o of orders){const row=el('tr');cell(row,o.id.slice(0,8));cell(row,new Date(o.created_at).toLocaleDateString('pt-BR'));cell(row,money(o.total_cents));const sel=el('select');for(const [k,v] of Object.entries(states)){const opt=el('option',v);opt.value=k;sel.append(opt);}sel.value=o.status;cell(row,'').append(sel);const save=el('button','Salvar');save.onclick=async()=>{if(!allowed)return;save.disabled=true;try{const {error}=await client.from('orders').update({status:sel.value}).eq('id',o.id).select('id').single();if(error)throw error;await load();message('Status atualizado.');}catch{message('Não foi possível atualizar o pedido.');}finally{save.disabled=false;}};cell(row,'').append(save);body.append(row);}
- if(!orders.length){const tr=el('tr'),td=cell(tr,'Nenhum pedido registrado no banco.');td.colSpan=5;body.append(tr);}
+ for(const o of orders){const row=el('tr');cell(row,o.id.slice(0,8));cell(row,new Date(o.created_at).toLocaleDateString('pt-BR'));cell(row,money(o.total_cents));const paymentLabels={not_started:'Sem pagamento',creating:'Criando',pending:'Aguardando pagamento',paid:'Pago',rejected:'Recusado',cancelled:'Cancelado',expired:'Expirado',refunded:'Reembolsado',charged_back:'Contestação',review:'Revisar'};cell(row,paymentLabels[o.payment_status]||'Revisar');const detail=cell(row,'');if(o.delivery_data){const btn=el('button','Entrega');btn.onclick=()=>{const d=o.delivery_data;alert([d.name,d.cpf,d.address,d.city+' / '+d.state,d.cep].join('\n'));};detail.append(btn);}const sel=el('select');for(const [k,v] of Object.entries(states)){const opt=el('option',v);opt.value=k;sel.append(opt);}sel.value=o.status;cell(row,'').append(sel);const save=el('button','Salvar');save.onclick=async()=>{if(!allowed)return;save.disabled=true;try{const {error}=await client.from('orders').update({status:sel.value}).eq('id',o.id).select('id').single();if(error)throw error;await load();message('Status atualizado.');}catch{message('Não foi possível atualizar o pedido.');}finally{save.disabled=false;}};cell(row,'').append(save);body.append(row);}
+ if(!orders.length){const tr=el('tr'),td=cell(tr,'Nenhum pedido registrado no banco.');td.colSpan=7;body.append(tr);}
 }
 verify().catch(()=>message('Não foi possível verificar a sessão.'));
 })();

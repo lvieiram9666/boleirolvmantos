@@ -13,3 +13,5 @@ supabase/
 
 worker.js
 /scripts/
+/payments.js
+/payment-pricing.js

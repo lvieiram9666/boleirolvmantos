@@ -1,3 +1,4 @@
+import { paymentRoute } from './payments.js';
 const MENU_SOUNDS = Object.freeze({"hover":"https://www.myinstants.com/media/sounds/gta-sa-menu.mp3","select":"https://www.myinstants.com/media/sounds/gta-menu.mp3"});
 const LOCAL_SOUNDS=Object.freeze({hover:"/assets/audio/gta-menu-hover.mp3",select:"/assets/audio/gta-menu-select.mp3",back:"/assets/audio/gta-menu-back.mp3"});
 async function menuSound(request,kind,env,ctx){
@@ -26,6 +27,7 @@ async function menuSound(request,kind,env,ctx){
 export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
+    if(url.pathname.startsWith("/api/mercadopago/"))return paymentRoute(request,env);
     if(url.pathname.startsWith("/api/menu-sounds/"))return menuSound(request,url.pathname.slice("/api/menu-sounds/".length),env,ctx);
     if(url.pathname==="/api/health"){
       if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});

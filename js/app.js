@@ -569,6 +569,26 @@
     ].join('\n');
     openWhatsApp(message);
   }
+  const mpButton=$('#mpCheckoutButton'),mpStatus=$('#mpCheckoutStatus');
+  let paymentAttempt=null;
+  fetch('/api/mercadopago/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{if(mpButton)mpButton.hidden=s.enabled!==true;}).catch(()=>{});
+  mpButton?.addEventListener('click',async()=>{
+    const form=$('#checkoutForm');if(!cart.length||!form.reportValidity())return;
+    const d=new FormData(form),delivery={name:String(d.get('customerName')||''),cpf:String(d.get('cpf')||''),address:String(d.get('address')||''),city:String(d.get('city')||''),state:String(d.get('state')||''),cep:String(d.get('cep')||'')};
+    if(!validCPF(delivery.cpf)){mpStatus.textContent='Confira o CPF.';return;}
+    const items=cart.map(i=>({id:i.id,qty:i.qty,size:i.size,customName:i.customName||'',customNumber:i.customNumber||'',extraCustomization:i.extraCustomization||''}));
+    const payload={items,total:cartTotals().total,delivery};
+    mpButton.disabled=true;mpStatus.textContent='Preparando pagamento seguro…';
+    try{
+      const session=await window.BOLEIRO_AUTH.auth.getSession();const token=session.data.session?.access_token;
+      if(!token){mpStatus.textContent='Entre em Minha conta para pagar online.';return;}
+      const fingerprint=JSON.stringify(payload);if(!paymentAttempt||paymentAttempt.fingerprint!==fingerprint)paymentAttempt={id:crypto.randomUUID(),fingerprint};
+      const res=await fetch('/api/mercadopago/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({id:paymentAttempt.id,...payload})});
+      const result=await res.json();if(!res.ok)throw Error(result.error||'Pagamento indisponível.');
+      const dest=new URL(result.checkout_url);if(dest.protocol!=='https:'||dest.hostname!=='www.mercadopago.com.br')throw Error('Endereço de pagamento inválido.');
+      location.assign(dest.href);
+    }catch(e){mpStatus.textContent=e.message||'Não foi possível abrir o pagamento.';}finally{mpButton.disabled=false;}
+  });
   document.addEventListener('click', e => {
     const favoriteButton = e.target.closest('[data-favorite]');
     if (favoriteButton) { e.preventDefault(); e.stopPropagation(); toggleFavorite(favoriteButton.dataset.favorite); return; }
