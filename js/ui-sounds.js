@@ -7,12 +7,12 @@
   let ctx=null,master=null,voice=null,activeMedia=null,unlocked=false,resuming=null,pending=null,sequence=0;
   let lastHover=-Infinity,lastAction=-Infinity,lastKind='',lastTime=-Infinity;
   try{
-    if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);}
+    if(Audio){ctx=new Audio({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);}
   }catch{ctx=null;}
   // Start all three downloads and decoding as soon as the page script is loaded.
   for(const kind of Object.keys(direct)){
     const path='/api/menu-sounds/'+kind;
-    const audio=new window.Audio();audio.preload='auto';audio.volume=.5;
+    const audio=new window.Audio();audio.preload='auto';audio.volume=1;
     audio.addEventListener('error',()=>{if(audio.getAttribute('src')!==direct[kind]){audio.src=direct[kind];audio.load();}});
     audio.src=path;audio.load();media[kind]=audio;
     if(ctx)fetch(path,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{buffers[kind]=buffer;}).catch(()=>{});
