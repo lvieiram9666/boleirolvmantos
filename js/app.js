@@ -62,7 +62,7 @@
     syncFavoriteButtons();
     toastMsg(isFavorite(id) ? 'Produto adicionado aos favoritos.' : 'Produto removido dos favoritos.');
   }
-  function saveCart() { try { localStorage.setItem('boleiro_lv_list', JSON.stringify(cart)); } catch (e) { console.warn('Não foi possível salvar o carrinho neste navegador.', e); } updateCart(); }
+  function saveCart() { try { localStorage.setItem('boleiro_lv_list', JSON.stringify(cart)); window.BOLEIRO_CART_PAYMENT?.changed(); } catch (e) { console.warn('Não foi possível salvar o carrinho neste navegador.', e); } updateCart(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function normalizeSearch(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
   function productPriceCents(product) {
@@ -529,6 +529,7 @@
     if(!validCPF(delivery.cpf)){mpStatus.textContent='Confira o CPF.';return;}
     const items=cart.map(i=>({id:i.id,qty:i.qty,size:i.size,customName:i.customName||'',customNumber:i.customNumber||'',extraCustomization:i.extraCustomization||''}));
     const payload={items,total:cartTotals().total,delivery};
+    const cartSnapshot=window.BOLEIRO_CART_PAYMENT?.capture();
     mpButton.disabled=true;mpStatus.textContent='Preparando pagamento seguro…';
     try{
       const session=await window.BOLEIRO_AUTH.auth.getSession();const token=session.data.session?.access_token;
@@ -537,6 +538,8 @@
       const res=await fetch('/api/mercadopago/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({id:paymentAttempt.id,...payload})});
       const result=await res.json();if(!res.ok)throw Error(result.error||'Pagamento indisponível.');
       const dest=new URL(result.checkout_url);if(dest.protocol!=='https:'||dest.hostname!=='www.mercadopago.com.br')throw Error('Endereço de pagamento inválido.');
+      if(result.id!==paymentAttempt.id)throw Error('Identificação do pedido inválida.');
+      window.BOLEIRO_CART_PAYMENT?.remember(result.id,session.data.session.user.id,cartSnapshot);
       location.assign(dest.href);
     }catch(e){mpStatus.textContent=e.message||'Não foi possível abrir o pagamento.';}finally{mpButton.disabled=!paymentEnabled;}
   });
@@ -708,4 +711,12 @@
   window.addEventListener('popstate', syncCatalogVisibility);
   renderClubFilters(); renderProducts(); renderHomeShelves(); initHomeCarousel(); updateCart(); syncFavoriteButtons();
   syncCatalogVisibility();
+  function reloadLocalCart(){if(window.STORE_CATALOG_UNAVAILABLE)return;cart=loadCart();updateCart();}
+  window.addEventListener('boleiro:cart-paid',()=>{reloadLocalCart();toastMsg('Pagamento confirmado. Carrinho esvaziado.');});
+  window.addEventListener('storage',e=>{if(e.key==='boleiro_lv_list'||e.key===null)reloadLocalCart();});
+  const reconcilePaidCart=()=>window.BOLEIRO_CART_PAYMENT?.reconcile();
+  window.addEventListener('pageshow',e=>{if(e.persisted)reloadLocalCart();reconcilePaidCart();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){reloadLocalCart();reconcilePaidCart();}});
+  reconcilePaidCart();
+  setInterval(()=>{if(document.visibilityState==='visible')reconcilePaidCart();},30000);
 })();

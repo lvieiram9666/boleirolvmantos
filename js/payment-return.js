@@ -16,7 +16,8 @@
     not_started:['Pagamento não iniciado','neutral','Ainda não há confirmação de pagamento para este pedido.']
   };
   const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-  let busy=false,loaded=false;
+  let busy=false,loaded=false,poll=true;
+  const finished=new Set(['paid','cancelled','expired','refunded','charged_back']);
   function show(label,tone,description){target.textContent=label;badge.dataset.tone=tone;help.textContent=description;}
   async function refresh(){
     if(busy)return;busy=true;button.disabled=true;button.querySelector('span').textContent='CONSULTANDO…';error.hidden=true;
@@ -28,6 +29,11 @@
       const d=await r.json();if(!r.ok)throw Error(d.error||'Não foi possível consultar o pedido.');
       show(...(states[d.payment_status]||['Aguardando confirmação','pending','Atualize a situação para consultar o andamento mais recente.']));
       if(Number.isSafeInteger(d.total_cents)&&d.total_cents>=0){amount.textContent=money.format(d.total_cents/100);total.hidden=false;}else{total.hidden=true;}
+      if(d.id===id){
+        const cleared=window.BOLEIRO_CART_PAYMENT?.settle(d,session.data.session.user.id);
+        if(cleared)help.textContent='Seu pagamento foi confirmado pelo Mercado Pago e o carrinho foi esvaziado. Obrigado pela compra!';
+        poll=!finished.has(d.payment_status);
+      }
       loaded=true;
     }catch(e){
       if(!loaded)show('Consulta indisponível','neutral','Não foi possível verificar a situação do pagamento agora.');
@@ -36,4 +42,6 @@
     }finally{busy=false;button.disabled=false;button.querySelector('span').textContent='ATUALIZAR SITUAÇÃO';}
   }
   button.addEventListener('click',refresh);refresh();
+  document.addEventListener('visibilitychange',()=>{if(poll&&document.visibilityState==='visible')refresh();});
+  setInterval(()=>{if(poll&&document.visibilityState==='visible'&&id)refresh();},15000);
 })();
