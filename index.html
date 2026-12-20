@@ -49,7 +49,7 @@
           <div class="nav-club-menu" id="clubMenu"><div class="club-filters" id="clubFilters" aria-label="Filtrar por clube"></div></div>
         </div>
         <a href="#camisas" class="nav-link" data-type-link="shirts"><span class="nav-desktop-label">Camisas de futebol</span><span class="nav-mobile-label">Catálogo</span></a>
-        <a href="#camisas" class="nav-link" data-club-link="brasil">Seleções</a>
+        <a href="#camisas" class="nav-link" data-type-link="national">Seleções</a>
         <a href="#camisas" class="nav-link" data-type-link="shorts"><span class="nav-desktop-label">Shorts de futebol</span><span class="nav-mobile-label">Shorts</span></a>
         <button class="nav-link nav-more-toggle" id="menuToggle" type="button" aria-label="Mais opções do menu" aria-controls="mainNav" aria-expanded="false">Mais</button>
         <a href="#inicio" class="nav-link nav-extra" data-carousel-index="0">Promoções</a>
@@ -140,7 +140,7 @@
       </div>
       <div class="catalog-filter-bar" aria-label="Filtros do catálogo">
         <label class="catalog-filter-control"><span>TIME</span><select id="catalogClubFilter" aria-label="Filtrar por time"><option value="all">Todos os times</option></select></label>
-        <label class="catalog-filter-control"><span>TIPO DE CAMISA</span><select id="shirtTypeFilter" aria-label="Filtrar por tipo de camisa"><option value="all">Todos os modelos</option><option value="shirts">Camisas de futebol</option><option value="retro">Retrô</option><option value="non-retro">Não retrô</option><option value="kids">Infantil</option><option value="women">Feminino</option><option value="shorts">Shorts</option></select></label>
+        <label class="catalog-filter-control"><span>TIPO DE CAMISA</span><select id="shirtTypeFilter" aria-label="Filtrar por tipo de camisa"><option value="all">Todos os modelos</option><option value="shirts">Camisas de futebol</option><option value="retro">Retrô</option><option value="non-retro">Não retrô</option><option value="kids">Infantil</option><option value="women">Feminino</option><option value="shorts">Shorts</option><option value="national">Seleções nacionais</option></select></label>
       </div>
       <p id="catalogLoadStatus" role="status" aria-live="polite" style="color:#444;font-size:14px">Carregando catálogo…</p><div class="product-grid" id="productGrid" aria-live="polite"></div><nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
     </section>
@@ -272,7 +272,7 @@
   <script src="js/products.js?v=20261218-vitrine2" defer></script>
   <script src="js/catalog-data.js?v=1" defer></script>
   <script src="js/cart-payment.js?v=1" defer></script>
-  <script src="js/app.js?v=20261220-paid-cart" defer></script>
+  <script src="js/app.js?v=20261220-national-catalog" defer></script>
   <script>
     (() => {
       const banner = document.getElementById('heroBannerFinal');

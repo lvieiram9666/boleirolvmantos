@@ -369,7 +369,7 @@
     const title = $('#camisas .catalog-title h2');
     if (title) {
       const clubName = clubs.find(c => c[0] === activeFilter)?.[1];
-      const typeName = {shirts:'Camisas de futebol',retro:'Mantos retrô','non-retro':'Não retrô',kids:'Infantil',women:'Feminino',shorts:'Shorts'}[activeTypeFilter];
+      const typeName = {shirts:'Camisas de futebol',retro:'Mantos retrô','non-retro':'Não retrô',kids:'Infantil',women:'Feminino',shorts:'Shorts',national:'Seleções nacionais'}[activeTypeFilter];
       title.textContent = [clubName, typeName].filter(Boolean).join(' — ') || 'Catálogo de produtos';
     }
     const totalPages=Math.max(1,Math.ceil(list.length/pageSize)); currentPage=Math.min(currentPage,totalPages);
