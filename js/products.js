@@ -159,6 +159,9 @@
     "252122730": [
       "https://vintagejointza.com/cdn/shop/files/IMG_4483.webp?v=1744725539"
     ],
+    "252131974": [
+      "https://gmmnfmaoyidnwxeknwvl.supabase.co/storage/v1/object/public/catalogo-produtos/web-renovacao/album-252131974/1-49adf0356312e5d904b8.jpg"
+    ],
     "252132741": [
       "https://static3.tcdn.com.br/img/img_prod/398440/adidas_flamengo_away_2019_jersey_63912_1_20211018181917.jpg"
     ],
