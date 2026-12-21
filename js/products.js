@@ -162,8 +162,26 @@
     "252132741": [
       "https://static3.tcdn.com.br/img/img_prod/398440/adidas_flamengo_away_2019_jersey_63912_1_20211018181917.jpg"
     ],
+    "252137328": [
+      "https://thumblr.uniid.it/product/377064/e69e546e6eaf.jpg"
+    ],
+    "252138177": [
+      "https://cdn.footballkitarchive.com/2021/03/18/s4zvsgw42R00ouC.jpg"
+    ],
+    "252138235": [
+      "https://static.wixstatic.com/media/625184_53e64d64ce2c414fa3e890abf85a781e~mv2.png/v1/fill/w_980%2Ch_883%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/625184_53e64d64ce2c414fa3e890abf85a781e~mv2.png"
+    ],
     "252138246": [
       "https://acdn-us.mitiendanube.com/stores/858/533/products/corinthians-2013-away-nike-544785-fanatico-3076c05f16bd57003717499072566518-1024-1024.webp"
+    ],
+    "252138266": [
+      "https://static.wixstatic.com/media/625184_0f2ce24c4d564de5aa1d2b221de90307~mv2.png/v1/fill/w_480%2Ch_421%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/625184_0f2ce24c4d564de5aa1d2b221de90307~mv2.png"
+    ],
+    "252138278": [
+      "https://acdn-us.mitiendanube.com/stores/003/790/434/products/camisa-palmeiras-1996-away-rhumell-frente-8338ceb4975add64a417406902928501-640-0.webp"
+    ],
+    "252138302": [
+      "https://www.classicfootballshirts.co.uk/cdn-cgi/image/fit%3Dpad%2Cq%3D80%2Cw%3D1000%2Ch%3D1000%2Cf%3Dwebp/pub/media/catalog/product/0/4/040226917316-1_f55h7essuirmlnuy.jpg"
     ],
     "252139502": [
       "https://acdn-us.mitiendanube.com/stores/001/055/309/products/camisa-flamengo-2002-2003-away-reserva-2-retro-torcedor-nike-masculina-vermelha-preta-branca-original-oficial-confiavel-51-5cecb09c4c3dccd77216860747019817-1024-1024.webp"
