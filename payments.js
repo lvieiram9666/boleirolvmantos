@@ -14,7 +14,7 @@ async function db(e,path,opts={}){
  const headers={apikey:e.SUPABASE_SECRET_KEY,'Content-Type':'application/json',...(opts.headers||{})};
  if(!e.SUPABASE_SECRET_KEY?.startsWith('sb_secret_'))headers.Authorization='Bearer '+e.SUPABASE_SECRET_KEY;
  const r=await fetch(e.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers,signal:AbortSignal.timeout(8000)});
- if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(code==='coupon_invalid')fail(409,'Cupom inválido ou inativo.');if(code==='payout_unavailable')fail(409,'Comissão indisponível para registro de repasse.');if(code.includes('affiliate_coupons_pkey'))fail(409,'Este cupom já existe.');if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
  return r.status===204?null:r.json();
 }
 async function auth(e,req){
@@ -44,7 +44,15 @@ function normalize(body){
   return {id:i.id,qty:i.qty,size,customName,customNumber,extraCustomization};
  });
  if(quantity>50)fail(400,'Limite de 50 unidades por pedido.');
- return {id:body.id,items,total:body.total,delivery};
+ const coupon=body.coupon==null||body.coupon===''?'':couponCode(body.coupon);
+ return {id:body.id,items,total:body.total,delivery,...(coupon?{coupon}:{})};
+}
+function couponCode(value){const code=field(value,32,3).toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code))fail(400,'Cupom inválido.');return code;}
+async function couponActive(e,code){return Boolean((await db(e,'affiliate_coupons?select=code&active=eq.true&code=eq.'+encodeURIComponent(code)))[0]);}
+async function couponPreview(e,req,url){
+ const code=couponCode(url.searchParams.get('code'));
+ if(!await couponActive(e,code))fail(404,'Cupom inválido ou inativo.');
+ return json({code,discount_percent:5});
 }
 async function quote(e,b){
  const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size)&id=in.('+ids.join(',')+')');
@@ -52,7 +60,12 @@ async function quote(e,b){
   const p=map.get(i.id);if(!p?.active)fail(409,'Produto indisponível.');
   const variants=p.product_variants||[];const variant=variants.find(v=>v.size===i.size);if(!variant&&!(variants.length===0&&i.size==='A confirmar'))fail(409,'Tamanho indisponível no catálogo. Atualize sua seleção.');
   const {name,base}=priceFor(p),extra=extraFor(i);return {product_id:p.id,product_name:name,source_name:p.name,source_price:p.price_cents,size:i.size,quantity:i.qty,unit_price_cents:base+extra,base,extra,customization:{customName:i.customName,customNumber:i.customNumber,extraCustomization:i.extraCustomization}};
- });const total=totalsFor(lines);if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return lines;
+ });const original=totalsFor(lines);
+ const undiscounted=lines.reduce((sum,i)=>sum+(i.base+i.extra)*i.quantity,0);
+ if(b.coupon&&original<undiscounted)fail(409,'Cupom não cumulativo com o desconto do combo.');
+ if(b.coupon&&!await couponActive(e,b.coupon))fail(409,'Cupom inválido ou inativo.');
+ const total=original-(b.coupon?Math.round(original*5/100):0);
+ if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return {lines,original,total};
 }
 function validCheckout(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.mercadopago.com.br'&&u.pathname.startsWith('/checkout/');}catch{return false;}}
 async function create(e,req){
@@ -65,7 +78,7 @@ async function create(e,req){
  if(saved&&saved.payment_status!=='creating'&&saved.payment_status!=='pending')fail(409,'Pedido já processado. Consulte sua conta.');
  if(saved?.payment_checkout_url&&validCheckout(saved.payment_checkout_url))return json({id:b.id,checkout_url:saved.payment_checkout_url});
  if(saved&&Date.now()-Date.parse(saved.created_at)>3600000)fail(409,'Pedido em revisão. Fale com a loja antes de repetir o pagamento.');
- if(!saved){const lines=await quote(e,b);await db(e,'rpc/payment_create_order',{method:'POST',body:JSON.stringify({p_id:b.id,p_user:u.id,p_total:b.total,p_fingerprint:fingerprint,p_delivery:b.delivery,p_items:lines})});}
+ if(!saved){const {lines,original,total}=await quote(e,b);await db(e,b.coupon?'rpc/payment_create_affiliate_order':'rpc/payment_create_order',{method:'POST',body:JSON.stringify({p_id:b.id,p_user:u.id,p_total:total,p_fingerprint:fingerprint,p_delivery:b.delivery,p_items:lines,...(b.coupon?{p_code:b.coupon,p_original:original}:{})})});}
  // Use the stored order total, not a client-supplied amount. One aggregate item preserves the exact combo discount.
  const total=saved?.total_cents??b.total,amount=money(total);
  const ret=ORIGIN+'/pagamento.html?pedido='+b.id;
@@ -105,6 +118,33 @@ async function adminOrderAction(e,req){
  const result=await db(e,'rpc/erp_manage_order',{method:'POST',body:JSON.stringify({p_id:body.id,p_action:body.action})});
  return json({ok:true,result});
 }
+async function affiliatesAdmin(e,req){
+ const u=await auth(e,req);
+ if(!(await db(e,'store_admins?select=user_id&user_id=eq.'+u.id)).length)fail(403,'Acesso restrito.');
+ if(req.method==='GET'){
+  const url=new URL(req.url),offset=Number(url.searchParams.get('offset')||0);
+  if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)fail(400,'Página inválida.');
+  const [coupons,commissions]=await Promise.all([
+   db(e,'affiliate_coupons?select=code,influencer_name,pix_key,active,created_at&order=code&limit=1000'),
+   db(e,'affiliate_commissions?select=order_id,code,original_cents,discount_cents,commission_cents,delivered_at,paid_out_at,payout_reference,created_at,orders!inner(payment_status,status,total_cents)&order=created_at.desc,order_id.desc&limit=51&offset='+offset)
+  ]);
+  return json({coupons,commissions:commissions.slice(0,50),has_more:commissions.length>50});
+ }
+ if(req.method!=='POST'||req.headers.get('Origin')!==ORIGIN)fail(403,'Origem inválida.');
+ const b=await readBody(req);
+ if(b.action==='create'){
+  const code=couponCode(b.code),influencer_name=field(b.name,120,1),pix_key=field(b.pix_key||'',150);
+  if((await db(e,'affiliate_coupons?select=code&code=eq.'+encodeURIComponent(code))).length)fail(409,'Este cupom já existe.');
+  await db(e,'affiliate_coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,influencer_name,pix_key})});
+ }else if(b.action==='toggle'){
+  const code=couponCode(b.code);if(typeof b.active!=='boolean')fail(400,'Ação inválida.');
+  await db(e,'affiliate_coupons?code=eq.'+encodeURIComponent(code),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.active})});
+ }else if(b.action==='payout'){
+  if(!uuid.test(b.id))fail(400,'Pedido inválido.');
+  await db(e,'rpc/affiliate_record_payout',{method:'POST',body:JSON.stringify({p_id:b.id,p_admin:u.id,p_reference:field(b.reference,150,3)})});
+ }else fail(400,'Ação inválida.');
+ return json({ok:true});
+}
 async function diagnosis(e,req){
  const u=await auth(e,req);const membership=await db(e,'store_admins?select=user_id&user_id=eq.'+u.id);if(!membership.length)fail(403,'Acesso restrito.');
  let mpOk=false;try{const m=await mp(e,'/users/me');mpOk=Boolean(m.id);}catch{}
@@ -135,6 +175,8 @@ async function diagnosis(e,req){
 export async function paymentRoute(req,e){
  const url=new URL(req.url),path=url.pathname;
  try{
+  if(path==='/api/mercadopago/coupon'&&req.method==='GET')return await couponPreview(e,req,url);
+  if(path==='/api/mercadopago/admin/affiliates'&&['GET','POST'].includes(req.method))return await affiliatesAdmin(e,req);
   if(path==='/api/mercadopago/status'&&req.method==='GET')return json({enabled:await enabled(e)});
   if(path==='/api/mercadopago/admin/order-action'&&req.method==='POST')return await adminOrderAction(e,req);
   if(path==='/api/mercadopago/diagnostics'&&req.method==='GET')return await diagnosis(e,req);

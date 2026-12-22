@@ -25,6 +25,7 @@
     } catch { return []; }
   }
   let cart = loadCart();
+  let appliedCoupon='',couponRequest=0;
   function loadFavorites() {
     try {
       const stored = JSON.parse(localStorage.getItem('boleiro_lv_favorites') || '[]');
@@ -130,11 +131,13 @@
     const discount = baseSubtotal - promotionalBase;
     const subtotal = baseSubtotal + extrasSubtotal;
     const quantity = basePrices.length;
+    const couponDiscount=appliedCoupon&&discount===0?Math.round((promotionalBase+extrasSubtotal)*5/100):0;
     return {
+      couponDiscount,
       subtotal,
       discount,
       shipping: 0,
-      total: promotionalBase + extrasSubtotal,
+      total: promotionalBase + extrasSubtotal - couponDiscount,
       quantity,
       bundles: Math.floor(quantity / 3),
       extras: extrasSubtotal
@@ -378,6 +381,9 @@
     const start=(currentPage-1)*pageSize; grid.innerHTML=list.slice(start,start+pageSize).map(productCardMarkup).join(''); bindCardImageMotion(); renderPagination(totalPages);
   }
   function updateCart() {
+    if(appliedCoupon&&(!cart.length||cartTotals().discount>0)){
+      appliedCoupon='';couponRequest++;$('#affiliateCoupon').value='';$('#affiliateCouponStatus').textContent='Cupom removido: não cumulativo com o desconto do combo.';
+    }
     countBadge.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
     if ($('#headerCartTotal')) $('#headerCartTotal').textContent = formatPrice(cartTotals().total);
     const target = $('#drawerItems');
@@ -407,6 +413,7 @@
         summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
           (totals.discount > 0 ? '<div class="combo-discount-line"><span>Desconto do combo</span><strong>−' + formatPrice(totals.discount) + '</strong></div>' : '') +
           (totals.extras > 0 ? '<div><span>Personalizações e tamanhos</span><strong>' + formatPrice(totals.extras) + '</strong></div>' : '') +
+          (totals.couponDiscount>0 ? '<div class="combo-discount-line"><span>Cupom '+esc(appliedCoupon)+' (5%)</span><strong>−'+formatPrice(totals.couponDiscount)+'</strong></div>' : '')+
           '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
           '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>' +
           (totals.bundles > 0 ? '<small class="combo-note">A cada 3 camisas, o combo sai por R$ 300. Personalizações e tamanhos especiais são cobrados à parte.</small>' : '<small class="combo-note">Adicione 3 camisas para ativar o combo de R$ 300.</small>');
@@ -516,6 +523,24 @@
   function openWhatsApp(message) { const number = (config.whatsappNumber || '').replace(/\D/g,''); if (!number) { toastMsg('WhatsApp ainda não configurado. Veja js/config.js.'); return; } window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener'); }
   function contactMessage() { openWhatsApp('Olá! Gostaria de consultar os modelos da Boleiro LV Mantos.'); }
   const mpButton=$('#mpCheckoutButton'),mpStatus=$('#mpCheckoutStatus');
+  const couponInput=$('#affiliateCoupon'),couponStatus=$('#affiliateCouponStatus'),couponApply=$('#affiliateCouponApply');
+  couponInput.addEventListener('input',()=>{couponRequest++;appliedCoupon='';couponStatus.textContent='';updateCart();});
+  couponInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();couponApply.click();}});
+  couponApply.addEventListener('click',async()=>{
+    const seq=++couponRequest,code=couponInput.value.trim().toUpperCase();
+    appliedCoupon='';updateCart();
+    if(!code){couponStatus.textContent='Cupom removido.';return;}
+    if(!cart.length||cartTotals().discount>0){couponStatus.textContent='Cupom não cumulativo com o desconto do combo.';return;}
+    if(!/^[A-Z0-9_-]{3,32}$/.test(code)){couponStatus.textContent='Cupom inválido.';return;}
+    couponApply.disabled=true;couponStatus.textContent='Validando cupom…';
+    try{
+      const r=await fetch('/api/mercadopago/coupon?code='+encodeURIComponent(code),{cache:'no-store'});
+      const d=await r.json();if(!r.ok||d.code!==code||d.discount_percent!==5)throw Error(d.error||'Cupom inválido.');
+      if(seq!==couponRequest)return;
+      if(!cart.length||cartTotals().discount>0)throw Error('Cupom não cumulativo com o desconto do combo.');
+      appliedCoupon=code;couponInput.value=code;couponStatus.textContent='Cupom aplicado: 5% de desconto.';updateCart();
+    }catch(e){if(seq===couponRequest)couponStatus.textContent=e.message||'Não foi possível validar o cupom.';}finally{couponApply.disabled=false;}
+  });
   let paymentAttempt=null,paymentEnabled=false;
   fetch('/api/mercadopago/status',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(s=>{
     paymentEnabled=s.enabled===true;mpButton.disabled=!paymentEnabled;
@@ -528,7 +553,7 @@
     const d=new FormData(form),delivery={name:String(d.get('customerName')||''),cpf:String(d.get('cpf')||''),address:String(d.get('address')||''),city:String(d.get('city')||''),state:String(d.get('state')||''),cep:String(d.get('cep')||'')};
     if(!validCPF(delivery.cpf)){mpStatus.textContent='Confira o CPF.';return;}
     const items=cart.map(i=>({id:i.id,qty:i.qty,size:i.size,customName:i.customName||'',customNumber:i.customNumber||'',extraCustomization:i.extraCustomization||''}));
-    const payload={items,total:cartTotals().total,delivery};
+    const payload={items,total:cartTotals().total,delivery,...(appliedCoupon?{coupon:appliedCoupon}:{})};
     const cartSnapshot=window.BOLEIRO_CART_PAYMENT?.capture();
     mpButton.disabled=true;mpStatus.textContent='Preparando pagamento seguro…';
     try{

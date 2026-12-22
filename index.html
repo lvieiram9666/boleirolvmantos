@@ -210,6 +210,7 @@
       <div class="shipping-promise"><span>✓</span><div><strong>FRETE GRÁTIS PARA TODO O BRASIL</strong></div></div>
       <div class="cart-summary" id="cartSummary"></div>
       <form class="checkout-form" id="checkoutForm">
+        <label for="affiliateCoupon">Cupom de desconto</label><div style="display:flex;gap:8px;align-items:center"><input id="affiliateCoupon" type="text" maxlength="32" autocomplete="off" placeholder="Código do influencer" style="min-width:0;flex:1;text-transform:uppercase"><button id="affiliateCouponApply" type="button" class="btn btn-primary">Aplicar</button></div><p id="affiliateCouponStatus" role="status" aria-live="polite"></p>
         <h4>Dados para entrega</h4><button type="button" id="useSavedDelivery" class="saved-delivery-button" hidden>USAR MEUS DADOS SALVOS</button><p id="savedDeliveryStatus" role="status" aria-live="polite"></p>
         <label>Nome completo<input type="text" name="customerName" autocomplete="name" placeholder="Seu nome completo" required minlength="3"></label>
         <label>CPF<input id="checkoutCpf" type="text" name="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></label>
@@ -272,7 +273,7 @@
   <script src="js/products.js?v=20261218-vitrine2" defer></script>
   <script src="js/catalog-data.js?v=1" defer></script>
   <script src="js/cart-payment.js?v=1" defer></script>
-  <script src="js/app.js?v=20261220-national-catalog" defer></script>
+  <script src="js/app.js?v=20261222-affiliates1" defer></script>
   <script>
     (() => {
       const banner = document.getElementById('heroBannerFinal');
