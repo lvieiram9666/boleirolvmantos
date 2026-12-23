@@ -177,6 +177,11 @@ export async function paymentRoute(req,e){
  try{
   if(path==='/api/mercadopago/coupon'&&req.method==='GET')return await couponPreview(e,req,url);
   if(path==='/api/mercadopago/admin/affiliates'&&['GET','POST'].includes(req.method))return await affiliatesAdmin(e,req);
+  if(path==='/api/mercadopago/admin/supplier-dispatches'&&req.method==='GET'){
+   const u=await auth(e,req);if(!(await db(e,'store_admins?select=user_id&user_id=eq.'+u.id)).length)fail(403,'Acesso restrito.');
+   const rows=await db(e,'supplier_whatsapp_dispatches?select=order_id,state,created_at,finished_at,error_code&order=created_at.desc&limit=100');
+   return json({enabled:e.WA_SUPPLIER_ENABLED==='true',rows});
+  }
   if(path==='/api/mercadopago/status'&&req.method==='GET')return json({enabled:await enabled(e)});
   if(path==='/api/mercadopago/admin/order-action'&&req.method==='POST')return await adminOrderAction(e,req);
   if(path==='/api/mercadopago/diagnostics'&&req.method==='GET')return await diagnosis(e,req);

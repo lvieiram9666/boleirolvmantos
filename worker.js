@@ -1,4 +1,5 @@
 import { paymentRoute } from './payments.js';
+import { dispatchSupplierOrders } from './supplier-whatsapp.js';
 const MENU_SOUNDS = Object.freeze({"hover":"https://www.myinstants.com/media/sounds/gta-sa-menu.mp3","select":"https://www.myinstants.com/media/sounds/gta-menu.mp3"});
 const LOCAL_SOUNDS=Object.freeze({hover:"/assets/audio/gta-menu-hover.mp3",select:"/assets/audio/gta-menu-select.mp3",back:"/assets/audio/gta-menu-back.mp3"});
 async function menuSound(request,kind,env,ctx){
@@ -25,6 +26,7 @@ async function menuSound(request,kind,env,ctx){
   }catch{return new Response("Audio unavailable",{status:502,headers:{"Cache-Control":"no-store"}});}
 }
 export default {
+  async scheduled(controller,env,ctx){ctx.waitUntil(dispatchSupplierOrders(env));},
   async fetch(request,env,ctx){
     const url=new URL(request.url);
     if(url.pathname.startsWith("/api/mercadopago/"))return paymentRoute(request,env);
