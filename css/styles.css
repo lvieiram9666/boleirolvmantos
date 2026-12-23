@@ -1523,3 +1523,37 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
 }
 
 .checkout-payment-info{margin:14px 0 12px;padding:13px;border:1px solid #dedee2;border-radius:7px;background:#f8f8fa;color:#26262b;font-size:12px;line-height:1.5}.checkout-payment-info strong{font-size:13px}.checkout-payment-options{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.checkout-payment-options span{border:1px solid #d7d7dd;border-radius:4px;background:white;padding:5px 8px;font-weight:600;color:#29292f}.checkout-payment-info p{margin:6px 0 0;color:#525259}
+
+
+/* Acesso ao ERP ao lado do carrinho, mantendo a busca e o menu responsivos. */
+.site-header .header-admin{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:5px;color:#17171b;font:700 12px/1.2 Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap;flex:none}
+.site-header .header-admin svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-header .header-admin:hover{color:#c9142b}
+.site-header .header-admin:focus-visible{outline:2px solid #c9142b;outline-offset:2px;border-radius:4px}
+.site-header .header-admin-mobile{display:none}
+@media(min-width:801px){
+  .site-header .header-top{grid-template-columns:auto minmax(125px,1fr) auto;gap:clamp(12px,1.5vw,22px)}
+  .site-header .header-top .header-search{max-width:440px;min-width:0;justify-self:center}
+  .site-header .header-top .header-actions{gap:clamp(8px,1.2vw,16px);min-width:0}
+}
+@media(min-width:801px) and (max-width:1020px){
+  .site-header .header-admin-label{display:none}
+  .site-header .header-admin-mobile{display:inline}
+}
+@media(max-width:800px){
+  .site-header .header-top .header-search{grid-column:1/-1;max-width:none;width:100%;justify-self:stretch}
+  .site-header .header-top .header-actions{gap:8px}
+  .site-header .header-admin{padding:3px;min-height:40px}
+  .site-header .header-admin-label{display:none}
+  .site-header .header-admin-mobile{display:inline}
+}
+@media(max-width:520px){
+  .site-header .header-top .header-actions{gap:3px}
+  .site-header .header-admin{flex-direction:column;gap:2px;min-width:36px;min-height:40px;font-size:10px}
+  .site-header .header-admin svg{width:22px;height:22px}
+}
+@media(max-width:390px){
+  .site-header .header-top .brand-wordmark{flex-direction:column;align-items:flex-start;gap:1px;font-size:15px}
+  .site-header .header-top .brand img{width:32px;height:32px;flex-basis:32px}
+  .site-header .header-top .header-actions{gap:1px}
+}
