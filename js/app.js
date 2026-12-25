@@ -538,7 +538,7 @@
       const d=await r.json();if(!r.ok||d.code!==code||d.discount_percent!==5)throw Error(d.error||'Cupom inválido.');
       if(seq!==couponRequest)return;
       if(!cart.length||cartTotals().discount>0)throw Error('Cupom não cumulativo com o desconto do combo.');
-      appliedCoupon=code;couponInput.value=code;couponStatus.textContent='Cupom aplicado: 5% de desconto.';updateCart();
+      appliedCoupon=code;couponInput.value=code;couponStatus.textContent='Desconto de 5% previsto. O CPF será conferido ao iniciar o pagamento.';updateCart();
     }catch(e){if(seq===couponRequest)couponStatus.textContent=e.message||'Não foi possível validar o cupom.';}finally{couponApply.disabled=false;}
   });
   let paymentAttempt=null,paymentEnabled=false;
@@ -561,7 +561,12 @@
       if(!token){mpStatus.textContent='Entre em Minha conta para pagar online.';return;}
       const fingerprint=JSON.stringify(payload);if(!paymentAttempt||paymentAttempt.fingerprint!==fingerprint)paymentAttempt={id:crypto.randomUUID(),fingerprint};
       const res=await fetch('/api/mercadopago/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({id:paymentAttempt.id,...payload})});
-      const result=await res.json();if(!res.ok)throw Error(result.error||'Pagamento indisponível.');
+      const result=await res.json();
+      if(!res.ok&&result.reason==='coupon_cpf_used'&&appliedCoupon===payload.coupon&&appliedCoupon){
+        appliedCoupon='';couponRequest++;couponInput.value='';updateCart();
+        couponStatus.textContent='Cupom removido. Confira o total antes de continuar.';
+      }
+      if(!res.ok)throw Error(result.error||'Pagamento indisponível.');
       const dest=new URL(result.checkout_url);if(dest.protocol!=='https:'||dest.hostname!=='www.mercadopago.com.br')throw Error('Endereço de pagamento inválido.');
       if(result.id!==paymentAttempt.id)throw Error('Identificação do pedido inválida.');
       window.BOLEIRO_CART_PAYMENT?.remember(result.id,session.data.session.user.id,cartSnapshot);

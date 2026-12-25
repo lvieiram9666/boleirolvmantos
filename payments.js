@@ -14,7 +14,13 @@ async function db(e,path,opts={}){
  const headers={apikey:e.SUPABASE_SECRET_KEY,'Content-Type':'application/json',...(opts.headers||{})};
  if(!e.SUPABASE_SECRET_KEY?.startsWith('sb_secret_'))headers.Authorization='Bearer '+e.SUPABASE_SECRET_KEY;
  const r=await fetch(e.SUPABASE_URL+'/rest/v1/'+path,{...opts,headers,signal:AbortSignal.timeout(8000)});
- if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(code==='coupon_invalid')fail(409,'Cupom inválido ou inativo.');if(code==='payout_unavailable')fail(409,'Comissão indisponível para registro de repasse.');if(code.includes('affiliate_coupons_pkey'))fail(409,'Este cupom já existe.');if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ if(!r.ok){let code='';try{code=(await r.json()).message||'';}catch{}if(code==='coupon_cpf_used'){
+   const err=new HttpError(409,'Este CPF já usou um cupom ou tem um pedido com desconto em andamento. Confira seus pedidos ou continue sem cupom.');
+   err.reason=code;
+   throw err;
+ }
+ if(code==='coupon_cpf_invalid')fail(400,'Confira o CPF para usar o cupom.');
+ if(code==='coupon_invalid')fail(409,'Cupom inválido ou inativo.');if(code==='payout_unavailable')fail(409,'Comissão indisponível para registro de repasse.');if(code.includes('affiliate_coupons_pkey'))fail(409,'Este cupom já existe.');if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
  return r.status===204?null:r.json();
 }
 async function auth(e,req){
@@ -194,5 +200,5 @@ export async function paymentRoute(req,e){
    return json({id:o.id,status:o.status,total_cents:o.total_cents,payment_status:o.payment_status});
   }
   return json({error:'Rota ou método não permitido.'},405);
- }catch(err){return json({error:err instanceof HttpError?err.message:'Não foi possível concluir a operação.'},err instanceof HttpError?err.status:502);}
+ }catch(err){return json({...(err instanceof HttpError&&err.reason?{reason:err.reason}:{}),error:err instanceof HttpError?err.message:'Não foi possível concluir a operação.'},err instanceof HttpError?err.status:502);}
 }
