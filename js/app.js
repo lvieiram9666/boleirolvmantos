@@ -1,6 +1,8 @@
 (async () => {
   if (window.STORE_CATALOG_READY) await window.STORE_CATALOG_READY;
   const products = Array.isArray(window.STORE_PRODUCTS) ? window.STORE_PRODUCTS : [];
+  // Keep cart and account records intact. Only the public shelves require a photo.
+  const visibleProducts = () => products.filter(p => p.images?.length);
   const config = window.STORE_CONFIG || {};
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -166,7 +168,7 @@
   function toastMsg(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
   function renderClubFilters() {
     const hasClub = Object.fromEntries(clubs.map(c => [
-      c[0], products.some(p => p.clubKey === c[0])
+      c[0], visibleProducts().some(p => p.clubKey === c[0])
     ]));
     clubFilters.innerHTML =
       '<button class="filter-chip selected" data-filter="all">Todos os clubes</button>' +
@@ -193,6 +195,15 @@
     if (name.includes("goleiro")) return "Modelo de goleiro para completar sua coleção.";
     return "Escolha seu modelo e consulte tamanhos, valor e disponibilidade com a gente.";
   }
+  // Retry the same file on the store domain, including cart and modal photos.
+  const rawPhotos = 'https://raw.githubusercontent.com/lvieiram9666/boleirolvmantos/main/assets/camisas/';
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.src.startsWith(rawPhotos)) {
+      event.stopPropagation();
+      img.src = '/assets/camisas/' + img.src.slice(rawPhotos.length);
+    }
+  }, true);
   function productGalleryMarkup(product) {
     const images = Array.isArray(product.images) ? product.images : [];
     const heart = '<button type="button" class="favorite-toggle' + (isFavorite(product.id) ? ' is-favorite' : '') + '" data-favorite="' + esc(product.id) + '" aria-label="' + (isFavorite(product.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos') + ' aria-pressed="' + String(isFavorite(product.id)) + '"><span aria-hidden="true">' + (isFavorite(product.id) ? '♥' : '♡') + '</span></button>';
@@ -210,12 +221,8 @@
   function bindCardImageMotion(root=grid) {
     $$('[data-image-rotator]', root).forEach(imageBox => {
       const track = $('.product-image-track', imageBox);
-      const total = Number(imageBox.dataset.imageCount || 1);
-      $$('img', imageBox).forEach(img => img.addEventListener('error', () => {
-        img.remove();
-        imageBox.classList.add('image-missing');
-      }));
-      if (!track || total < 2) return;
+      if (!track) return;
+      let total = track.children.length;
 
       let current = 0;
       const showSlide = index => {
@@ -224,6 +231,24 @@
         imageBox.dataset.activeImage = String(current + 1);
       };
 
+      for (const img of $$('img', track)) {
+        const failed = () => {
+          const index = Array.from(track.children).indexOf(img);
+          if (index < 0) return;
+          img.remove();
+          total = track.children.length;
+          imageBox.dataset.imageCount = String(total);
+          if (!total) {
+            imageBox.closest('.product-card').remove();
+            return;
+          }
+          track.style.setProperty('--slide-count', String(total));
+          showSlide(index < current ? current - 1 : current);
+        };
+        img.addEventListener('error', failed);
+        if (img.complete && !img.naturalWidth && !img.src.startsWith(rawPhotos)) failed();
+      }
+      if (total < 2) return;
       // A posição horizontal do ponteiro seleciona a foto correspondente.
       // Isso evita depender de temporizadores que podem falhar durante o hover.
       imageBox.addEventListener('pointermove', event => {
@@ -351,7 +376,7 @@
     goToCatalog();
   }
   function renderProducts() {
-    let list = products.slice();
+    let list = visibleProducts();
     const q = normalizeSearch(search.value);
     if (activeFilter !== 'all') list = list.filter(p => p.clubKey === activeFilter);
     if (activeTypeFilter !== 'all') {
@@ -727,7 +752,7 @@
     }
     if (featured) {
       const ids = ['252131982','266267914','266278775','263911414','266268038'];
-      featured.innerHTML = ids.map(id => products.find(p => p.supplierAlbumId === id)).filter(Boolean).map(productCardMarkup).join('');
+      featured.innerHTML = ids.map(id => visibleProducts().find(p => p.supplierAlbumId === id)).filter(Boolean).map(productCardMarkup).join('');
       bindCardImageMotion(featured);
     }
   }

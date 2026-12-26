@@ -13,7 +13,7 @@
     return {id:p.id,name:original&&p.name===original.supplierTitle?original.name:p.name,
       supplierTitle:original?.supplierTitle||p.name,club:p.clubs?.name||'Outros',clubKey:p.club_id||'',state:p.clubs?.state||'',
       supplierAlbumId:p.supplier_album_id,price:p.price_cents,order:p.sort_order,available:null,
-      categories:(p.product_categories||[]).map(c=>c.category_id),images:(p.product_images||[]).sort((a,b)=>a.position-b.position).map(x=>x.path),
+      categories:(p.product_categories||[]).map(c=>c.category_id),images:(p.product_images||[]).sort((a,b)=>a.position-b.position).map(x=>x.path?.trim()).filter(Boolean),
       sizes,stockBySize:Object.fromEntries(variants.map(v=>[v.size,v.stock]))};
   }
   window.BOLEIRO_CATALOG_MAP=mapProduct;
