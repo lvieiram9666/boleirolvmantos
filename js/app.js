@@ -40,7 +40,30 @@
     catch (error) { console.warn('Não foi possível salvar os favoritos neste navegador.', error); }
   }
   function isFavorite(id) { return favorites.includes(id); }
+  function renderFavorites() {
+    const saved = visibleProducts().filter(p => isFavorite(p.id));
+    $('#favoriteCount').textContent = String(saved.length);
+    $('#favoritesLink').setAttribute('aria-label', 'Favoritos (' + saved.length + ')');
+    if ($('#favoritos').hidden) return;
+    const list = $('#favoritesGrid');
+    $('#favoritesEmpty').hidden = saved.length > 0;
+    list.innerHTML = saved.map(productCardMarkup).join('');
+    bindCardImageMotion(list);
+  }
+  function showFavorites(open) {
+    $('#favoritos').hidden = !open;
+    if (!open) {
+      $('#favoritesLink').removeAttribute('aria-current');
+      return;
+    }
+    closeCatalogMenus();
+    $('#favoritesLink').setAttribute('aria-current', 'page');
+    renderFavorites();
+    $('#favoritesTitle').focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:'instant'});
+  }
   function syncFavoriteButtons() {
+    renderFavorites();
     $$('[data-favorite]').forEach(button => {
       const active = isFavorite(button.dataset.favorite);
       button.classList.toggle('is-favorite', active);
@@ -358,6 +381,7 @@
     closeCatalogMenus();
     const catalog = $('#camisas');
     if (!catalog) return;
+    showFavorites(false);
     catalog.hidden = false;
     if (location.hash !== '#camisas') history.pushState(null, '', '#camisas');
     requestAnimationFrame(() => {
@@ -481,7 +505,6 @@
     $('#modalCustomName').required = false;
     $('#modalCustomNumber').required = false;
     $('#modalExtraCustomization').required = false;
-    $('#modalFavoriteButton').dataset.favorite = p.id;
     $('#modalFavoriteButton').classList.toggle('is-favorite', isFavorite(p.id));
     $('#modalFavoriteButton').dataset.productId = p.id;
     $('#modalFavoriteButton').setAttribute('aria-pressed', String(isFavorite(p.id)));
@@ -759,9 +782,22 @@
   function syncCatalogVisibility() {
     const catalog = $('#camisas');
     if (!catalog) return;
+    showFavorites(location.hash === '#favoritos');
     catalog.hidden = location.hash !== '#camisas';
     if (!catalog.hidden) goToCatalog();
   }
+  $('#favoritesLink').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#favoritos') history.pushState(null, '', '#favoritos');
+    syncCatalogVisibility();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'boleiro_lv_favorites' || event.key === null) {
+      favorites = loadFavorites();
+      syncFavoriteButtons();
+    }
+  });
   window.addEventListener('hashchange', syncCatalogVisibility);
   window.addEventListener('popstate', syncCatalogVisibility);
   renderClubFilters(); renderProducts(); renderHomeShelves(); initHomeCarousel(); updateCart(); syncFavoriteButtons();

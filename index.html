@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261223-header-admin">
+  <link rel="stylesheet" href="css/styles.css?v=20261226-favoritos">
   <link rel="preload" href="/api/menu-sounds/hover?v=10" as="fetch" crossorigin="anonymous" fetchpriority="high">
   <link rel="preload" href="/api/menu-sounds/select?v=10" as="fetch" crossorigin="anonymous" fetchpriority="high">
   <link rel="preload" href="/assets/audio/gta-menu-back.mp3" as="fetch" crossorigin="anonymous" fetchpriority="high">
@@ -35,6 +35,10 @@
       <div class="header-actions">
         <a class="header-account" id="storeAccountLink" href="entrar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="storeAccountLabel">Entrar / Cadastrar</span></a>
         
+        <a class="header-favorites" id="favoritesLink" href="#favoritos" aria-controls="favoritos" aria-label="Favoritos" title="Favoritos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.5C-1 7.6 5.7.2 11 5.4l1 1 1-1C18.3.2 25 7.6 20.4 12.5Z"/></svg>
+          <span>Favoritos</span><b id="favoriteCount">0</b>
+        </a>
         <button class="cart-trigger" id="openCart" aria-label="Abrir carrinho">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
           <b id="cartCount">0</b><span class="header-cart-total" id="headerCartTotal">R$ 0,00</span>
@@ -62,6 +66,11 @@
   </header>
 
   <main>
+    <section class="store-shelf" id="favoritos" aria-labelledby="favoritesTitle" hidden>
+      <div class="shelf-heading"><h2 id="favoritesTitle" tabindex="-1">FAVORITOS</h2><a href="#camisas">Ver catálogo →</a></div>
+      <p id="favoritesEmpty" hidden>Você ainda não tem favoritos disponíveis. Toque no coração de um produto para salvá-lo aqui.</p>
+      <div class="shelf-grid" id="favoritesGrid" aria-live="polite"></div>
+    </section>
 
     <section class="hero-main" id="vitrine" aria-label="Seu manto, sua paixão">
       <a class="hero-banner-final" href="#camisas" hidden aria-label="Seu manto, sua paixão — explorar catálogo">
@@ -273,7 +282,7 @@
   <script src="js/products.js?v=20261218-vitrine2" defer></script>
   <script src="js/catalog-data.js?v=20261226-fotos" defer></script>
   <script src="js/cart-payment.js?v=1" defer></script>
-  <script src="js/app.js?v=20261226-fotos" defer></script>
+  <script src="js/app.js?v=20261226-favoritos" defer></script>
   <script>
     (() => {
       const banner = document.getElementById('heroBannerFinal');

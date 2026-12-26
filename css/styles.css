@@ -1557,3 +1557,16 @@ body.no-scroll .footer-whatsapp-float,body.no-scroll .footer-top-float{visibilit
   .site-header .header-top .brand img{width:32px;height:32px;flex-basis:32px}
   .site-header .header-top .header-actions{gap:1px}
 }
+
+.site-header .header-favorites{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;color:#17171b;text-decoration:none;font:700 12px/1.2 Inter,Arial,sans-serif;white-space:nowrap}
+.header-favorites svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.header-favorites b{background:#d5102c;color:#fff;min-width:19px;height:19px;border-radius:12px;padding:0 5px;font:800 11px/19px Inter,Arial,sans-serif;text-align:center}
+.site-header .header-favorites:is(:hover,:focus-visible,[aria-current]){color:#c9142b}
+.header-favorites[aria-current] svg{fill:currentColor}
+#favoritos[hidden]{display:none!important}
+#favoritesEmpty{font:500 16px/1.55 Inter,Arial,sans-serif;padding:20px 0}
+@media(max-width:1150px){.header-favorites span{display:none}}
+@media(max-width:800px){
+  .site-header .header-favorites{position:relative;width:38px;flex:none}
+  .header-favorites b{position:absolute;top:0;right:-1px;height:17px;min-width:17px;line-height:17px;font-size:10px;padding:0 4px}
+}
