@@ -20,7 +20,7 @@ async function db(e,path,opts={}){
    throw err;
  }
  if(code==='coupon_cpf_invalid')fail(400,'Confira o CPF para usar o cupom.');
- if(code==='coupon_invalid')fail(409,'Cupom inválido ou inativo.');if(code==='payout_unavailable')fail(409,'Comissão indisponível para registro de repasse.');if(code.includes('affiliate_coupons_pkey'))fail(409,'Este cupom já existe.');if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
+ if(code==='coupon_not_found')fail(404,'Cupom não encontrado.');if(code==='coupon_invalid')fail(409,'Cupom inválido ou inativo.');if(code==='payout_unavailable')fail(409,'Comissão indisponível para registro de repasse.');if(code.includes('affiliate_coupons_pkey'))fail(409,'Este cupom já existe.');if(code==='order_not_found')fail(404,'Pedido não encontrado.');if(code==='order_action_unavailable')fail(409,'Ação indisponível para a situação atual do pedido. Atualize a lista.');if(['stock_unavailable','product_unavailable','price_changed','checkout_conflict','payments_disabled'].includes(code))fail(409,code==='stock_unavailable'?'Produto ou tamanho indisponível. Consulte a loja.':code==='price_changed'?'Preço alterado. Atualize o catálogo.':'Não foi possível continuar este pedido.');fail(502,'Banco de pedidos indisponível.');}
  return r.status===204?null:r.json();
 }
 async function auth(e,req){
@@ -54,7 +54,7 @@ function normalize(body){
  return {id:body.id,items,total:body.total,delivery,...(coupon?{coupon}:{})};
 }
 function couponCode(value){const code=field(value,32,3).toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code))fail(400,'Cupom inválido.');return code;}
-async function couponActive(e,code){return (await db(e,'affiliate_coupons?select=code,discount_percent&active=eq.true&code=eq.'+encodeURIComponent(code)))[0];}
+async function couponActive(e,code){return (await db(e,'affiliate_coupons?select=code,discount_percent&active=eq.true&archived_at=is.null&code=eq.'+encodeURIComponent(code)))[0];}
 async function couponPreview(e,req,url){
  const code=couponCode(url.searchParams.get('code'));
  const coupon=await couponActive(e,code);
@@ -132,8 +132,9 @@ async function affiliatesAdmin(e,req){
  if(req.method==='GET'){
   const url=new URL(req.url),offset=Number(url.searchParams.get('offset')||0);
   if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)fail(400,'Página inválida.');
+  const showArchived=url.searchParams.get('archived')==='1';
   const [coupons,commissions]=await Promise.all([
-   db(e,'affiliate_coupons?select=code,influencer_name,pix_key,active,created_at,discount_percent&order=code&limit=1000'),
+   db(e,'affiliate_coupons?select=code,influencer_name,pix_key,active,created_at,discount_percent,archived_at&order=code&limit=1000'+(showArchived?'':'&archived_at=is.null')),
    db(e,'affiliate_commissions?select=order_id,code,original_cents,discount_cents,commission_cents,delivered_at,paid_out_at,payout_reference,created_at,orders!inner(payment_status,status,total_cents)&commission_cents=gt.0&order=created_at.desc,order_id.desc&limit=51&offset='+offset)
   ]);
   return json({coupons,commissions:commissions.slice(0,50),has_more:commissions.length>50});
@@ -148,7 +149,11 @@ async function affiliatesAdmin(e,req){
   await db(e,'affiliate_coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,influencer_name,pix_key,discount_percent})});
  }else if(b.action==='toggle'){
   const code=couponCode(b.code);if(typeof b.active!=='boolean')fail(400,'Ação inválida.');
-  await db(e,'affiliate_coupons?code=eq.'+encodeURIComponent(code),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.active})});
+  const updated=await db(e,'affiliate_coupons?archived_at=is.null&code=eq.'+encodeURIComponent(code),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({active:b.active})});
+  if(!updated?.length)fail(404,'Cupom excluído ou não encontrado.');
+ }else if(b.action==='delete'){
+  const result=await db(e,'rpc/affiliate_delete_coupon',{method:'POST',body:JSON.stringify({p_code:couponCode(b.code),p_admin:u.id})});
+  return json({ok:true,result});
  }else if(b.action==='payout'){
   if(!uuid.test(b.id))fail(400,'Pedido inválido.');
   await db(e,'rpc/affiliate_record_payout',{method:'POST',body:JSON.stringify({p_id:b.id,p_admin:u.id,p_reference:field(b.reference,150,3)})});

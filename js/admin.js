@@ -40,13 +40,13 @@ let affiliateOffset=0,affiliateGeneration=0,affiliateBusy=false;
 async function affiliateApi(payload){
  const s=await client.auth.getSession(),token=s.data.session?.access_token;
  if(!token||!allowed)throw Error('Sessão expirada.');
- const r=await fetch('/api/mercadopago/admin/affiliates'+(payload?'':'?offset='+affiliateOffset),{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'});
+ const r=await fetch('/api/mercadopago/admin/affiliates'+(payload?'':'?offset='+affiliateOffset+($('#showArchivedCoupons').checked?'&archived=1':'')),{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+token,...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),cache:'no-store'});
  const d=await r.json();if(!r.ok)throw Error(d.error||'Falha ao consultar afiliados.');return d;
 }
 async function affiliateAction(payload){
  if(affiliateBusy)return;
  affiliateBusy=true;const generation=request;$('#affiliateAdminStatus').textContent='Salvando…';
- try{await affiliateApi(payload);if(allowed&&generation===request){await loadAffiliates();return true;}}
+ try{const response=await affiliateApi(payload);if(allowed&&generation===request){await loadAffiliates();if(payload.action==='delete'&&allowed&&generation===request)$('#affiliateAdminStatus').textContent=response.result==='archived'?'Cupom excluído da loja. Histórico de pedidos preservado.':'Cupom apagado definitivamente.';return true;}}
  catch(e){if(allowed&&generation===request)$('#affiliateAdminStatus').textContent=e.message;}
  finally{affiliateBusy=false;}
  return false;
@@ -57,7 +57,7 @@ async function loadAffiliates(){
  try{
   const d=await affiliateApi();if(!allowed||generation!==request||seq!==affiliateGeneration)return;
   const coupons=$('#affiliateCoupons'),commissions=$('#affiliateCommissions');coupons.replaceChildren();commissions.replaceChildren();
-  for(const c of d.coupons){const row=el('tr');cell(row,c.code);cell(row,c.influencer_name);cell(row,c.discount_percent===10?'10% — sem comissão':'5% — comissão de 5%');cell(row,c.discount_percent===10?'Não se aplica':c.pix_key||'Não cadastrada');cell(row,c.active?'Ativo':'Inativo');const td=cell(row,'');const b=el('button',c.active?'Desativar':'Ativar');b.type='button';b.onclick=()=>affiliateAction({action:'toggle',code:c.code,active:!c.active});td.append(b);coupons.append(row);}
+  for(const c of d.coupons){const row=el('tr');cell(row,c.code);cell(row,c.influencer_name);cell(row,c.discount_percent===10?'10% — sem comissão':'5% — comissão de 5%');cell(row,c.discount_percent===10?'Não se aplica':c.pix_key||'Não cadastrada');cell(row,c.archived_at?'Excluído':c.active?'Ativo':'Inativo');const td=cell(row,'');if(c.archived_at){td.textContent='Histórico preservado';}else{const b=el('button',c.active?'Desativar':'Ativar');b.type='button';b.onclick=()=>affiliateAction({action:'toggle',code:c.code,active:!c.active});const del=el('button','Excluir');del.type='button';del.className='order-delete';del.onclick=()=>{if(confirm('Excluir o cupom '+c.code+'? Sem uso, será apagado definitivamente. Se houver pedidos associados, será arquivado para preservar o histórico.'))affiliateAction({action:'delete',code:c.code});};td.append(b,del);}coupons.append(row);}
   for(const c of d.commissions){
    const o=c.orders||{},paid=o.payment_status==='paid',eligible=paid&&o.status==='delivered'&&c.delivered_at&&Date.now()-Date.parse(c.delivered_at)>=7*86400000;
    const row=el('tr');cell(row,c.order_id.slice(0,8));cell(row,c.code);cell(row,money(o.total_cents));cell(row,money(c.commission_cents));
@@ -73,6 +73,7 @@ async function loadAffiliates(){
 $('#affiliateForm').addEventListener('submit',async e=>{e.preventDefault();if(await affiliateAction({action:'create',code:$('#affiliateCode').value,name:$('#affiliateName').value,pix_key:$('#affiliatePix').value,discount_percent:Number($('#affiliateDiscountType').value)})){e.target.reset();$('#affiliateDiscountType').dispatchEvent(new Event('change'));}});
 $('#affiliateDiscountType').addEventListener('change',()=>{const general=$('#affiliateDiscountType').value==='10';$('#affiliatePix').disabled=general;if(general)$('#affiliatePix').value='';});
 $('#refreshAffiliates').onclick=()=>loadAffiliates();
+$('#showArchivedCoupons').onchange=()=>loadAffiliates();
 $('#affiliatePrev').onclick=()=>{affiliateOffset=Math.max(0,affiliateOffset-50);loadAffiliates();};
 $('#affiliateNext').onclick=()=>{affiliateOffset+=50;loadAffiliates();};
 async function loadSupplier(){
