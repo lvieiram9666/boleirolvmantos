@@ -54,11 +54,12 @@ function normalize(body){
  return {id:body.id,items,total:body.total,delivery,...(coupon?{coupon}:{})};
 }
 function couponCode(value){const code=field(value,32,3).toUpperCase();if(!/^[A-Z0-9_-]{3,32}$/.test(code))fail(400,'Cupom inválido.');return code;}
-async function couponActive(e,code){return Boolean((await db(e,'affiliate_coupons?select=code&active=eq.true&code=eq.'+encodeURIComponent(code)))[0]);}
+async function couponActive(e,code){return (await db(e,'affiliate_coupons?select=code,discount_percent&active=eq.true&code=eq.'+encodeURIComponent(code)))[0];}
 async function couponPreview(e,req,url){
  const code=couponCode(url.searchParams.get('code'));
- if(!await couponActive(e,code))fail(404,'Cupom inválido ou inativo.');
- return json({code,discount_percent:5});
+ const coupon=await couponActive(e,code);
+ if(!coupon)fail(404,'Cupom inválido ou inativo.');
+ return json({code,discount_percent:coupon.discount_percent});
 }
 async function quote(e,b){
  const ids=[...new Set(b.items.map(i=>i.id))];const rows=await db(e,'products?select=id,name,price_cents,active,product_variants(size)&id=in.('+ids.join(',')+')');
@@ -69,8 +70,9 @@ async function quote(e,b){
  });const original=totalsFor(lines);
  const undiscounted=lines.reduce((sum,i)=>sum+(i.base+i.extra)*i.quantity,0);
  if(b.coupon&&original<undiscounted)fail(409,'Cupom não cumulativo com o desconto do combo.');
- if(b.coupon&&!await couponActive(e,b.coupon))fail(409,'Cupom inválido ou inativo.');
- const total=original-(b.coupon?Math.round(original*5/100):0);
+ const coupon=b.coupon?await couponActive(e,b.coupon):null;
+ if(b.coupon&&!coupon)fail(409,'Cupom inválido ou inativo.');
+ const total=original-(coupon?Math.round(original*coupon.discount_percent/100):0);
  if(total!==b.total)fail(409,'O preço mudou. Atualize o catálogo antes de pagar.');return {lines,original,total};
 }
 function validCheckout(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.mercadopago.com.br'&&u.pathname.startsWith('/checkout/');}catch{return false;}}
@@ -131,17 +133,19 @@ async function affiliatesAdmin(e,req){
   const url=new URL(req.url),offset=Number(url.searchParams.get('offset')||0);
   if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)fail(400,'Página inválida.');
   const [coupons,commissions]=await Promise.all([
-   db(e,'affiliate_coupons?select=code,influencer_name,pix_key,active,created_at&order=code&limit=1000'),
-   db(e,'affiliate_commissions?select=order_id,code,original_cents,discount_cents,commission_cents,delivered_at,paid_out_at,payout_reference,created_at,orders!inner(payment_status,status,total_cents)&order=created_at.desc,order_id.desc&limit=51&offset='+offset)
+   db(e,'affiliate_coupons?select=code,influencer_name,pix_key,active,created_at,discount_percent&order=code&limit=1000'),
+   db(e,'affiliate_commissions?select=order_id,code,original_cents,discount_cents,commission_cents,delivered_at,paid_out_at,payout_reference,created_at,orders!inner(payment_status,status,total_cents)&commission_cents=gt.0&order=created_at.desc,order_id.desc&limit=51&offset='+offset)
   ]);
   return json({coupons,commissions:commissions.slice(0,50),has_more:commissions.length>50});
  }
  if(req.method!=='POST'||req.headers.get('Origin')!==ORIGIN)fail(403,'Origem inválida.');
  const b=await readBody(req);
  if(b.action==='create'){
-  const code=couponCode(b.code),influencer_name=field(b.name,120,1),pix_key=field(b.pix_key||'',150);
+  const code=couponCode(b.code),influencer_name=field(b.name,120,1),discount_percent=b.discount_percent??5;
+   if(![5,10].includes(discount_percent))fail(400,'Tipo de cupom inválido.');
+   const pix_key=discount_percent===10?'':field(b.pix_key||'',150);
   if((await db(e,'affiliate_coupons?select=code&code=eq.'+encodeURIComponent(code))).length)fail(409,'Este cupom já existe.');
-  await db(e,'affiliate_coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,influencer_name,pix_key})});
+  await db(e,'affiliate_coupons',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({code,influencer_name,pix_key,discount_percent})});
  }else if(b.action==='toggle'){
   const code=couponCode(b.code);if(typeof b.active!=='boolean')fail(400,'Ação inválida.');
   await db(e,'affiliate_coupons?code=eq.'+encodeURIComponent(code),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:b.active})});

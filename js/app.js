@@ -27,7 +27,7 @@
     } catch { return []; }
   }
   let cart = loadCart();
-  let appliedCoupon='',couponRequest=0;
+  let appliedCoupon='',couponPercent=0,couponRequest=0;
   function loadFavorites() {
     try {
       const stored = JSON.parse(localStorage.getItem('boleiro_lv_favorites') || '[]');
@@ -156,7 +156,7 @@
     const discount = baseSubtotal - promotionalBase;
     const subtotal = baseSubtotal + extrasSubtotal;
     const quantity = basePrices.length;
-    const couponDiscount=appliedCoupon&&discount===0?Math.round((promotionalBase+extrasSubtotal)*5/100):0;
+    const couponDiscount=appliedCoupon&&discount===0?Math.round((promotionalBase+extrasSubtotal)*couponPercent/100):0;
     return {
       couponDiscount,
       subtotal,
@@ -462,7 +462,7 @@
         summary.innerHTML = '<div><span>Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
           (totals.discount > 0 ? '<div class="combo-discount-line"><span>Desconto do combo</span><strong>−' + formatPrice(totals.discount) + '</strong></div>' : '') +
           (totals.extras > 0 ? '<div><span>Personalizações e tamanhos</span><strong>' + formatPrice(totals.extras) + '</strong></div>' : '') +
-          (totals.couponDiscount>0 ? '<div class="combo-discount-line"><span>Cupom '+esc(appliedCoupon)+' (5%)</span><strong>−'+formatPrice(totals.couponDiscount)+'</strong></div>' : '')+
+          (totals.couponDiscount>0 ? '<div class="combo-discount-line"><span>Cupom '+esc(appliedCoupon)+' ('+couponPercent+'%)</span><strong>−'+formatPrice(totals.couponDiscount)+'</strong></div>' : '')+
           '<div><span>Frete</span><strong class="free-shipping-value">Grátis</strong></div>' +
           '<div class="cart-total-line"><span>Total estimado</span><strong>' + formatPrice(totals.total) + '</strong></div>' +
           (totals.bundles > 0 ? '<small class="combo-note">A cada 3 camisas, o combo sai por R$ 300. Personalizações e tamanhos especiais são cobrados à parte.</small>' : '<small class="combo-note">Adicione 3 camisas para ativar o combo de R$ 300.</small>');
@@ -583,10 +583,10 @@
     couponApply.disabled=true;couponStatus.textContent='Validando cupom…';
     try{
       const r=await fetch('/api/mercadopago/coupon?code='+encodeURIComponent(code),{cache:'no-store'});
-      const d=await r.json();if(!r.ok||d.code!==code||d.discount_percent!==5)throw Error(d.error||'Cupom inválido.');
+      const d=await r.json();if(!r.ok||d.code!==code||![5,10].includes(d.discount_percent))throw Error(d.error||'Cupom inválido.');
       if(seq!==couponRequest)return;
       if(!cart.length||cartTotals().discount>0)throw Error('Cupom não cumulativo com o desconto do combo.');
-      appliedCoupon=code;couponInput.value=code;couponStatus.textContent='Desconto de 5% previsto. O CPF será conferido ao iniciar o pagamento.';updateCart();
+      appliedCoupon=code;couponPercent=d.discount_percent;couponInput.value=code;couponStatus.textContent='Desconto de '+couponPercent+'% previsto. O CPF será conferido ao iniciar o pagamento.';updateCart();
     }catch(e){if(seq===couponRequest)couponStatus.textContent=e.message||'Não foi possível validar o cupom.';}finally{couponApply.disabled=false;}
   });
   let paymentAttempt=null,paymentEnabled=false;
